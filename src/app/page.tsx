@@ -42,10 +42,12 @@ export default function Home() {
   const highContrast = useAppStore((s) => s.highContrast)
   const reduceMotion = useAppStore((s) => s.reduceMotion)
   const isLoading = useAppStore((s) => s.isLoading)
+  const [mounted, setMounted] = useState(false)
   const [showLoading, setShowLoading] = useState(false)
 
-  // Auto-seed on first visit
+  // Auto-seed on first visit + mark as mounted
   useEffect(() => {
+    setMounted(true)
     fetch('/api/seed', { method: 'POST' }).catch(() => {})
   }, [])
 
@@ -55,6 +57,19 @@ export default function Home() {
     const timer = setTimeout(() => setShowLoading(false), 1800)
     return () => clearTimeout(timer)
   }, [])
+
+  // During SSR, render a simple static placeholder to avoid hydration mismatches
+  if (!mounted) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="text-center">
+          <div className="text-6xl mb-4 animate-bounce">🧒</div>
+          <h1 className="text-2xl font-black">BambinApp</h1>
+          <p className="text-muted-foreground mt-2">Chargement...</p>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className={`min-h-screen flex flex-col ${largeText ? 'large-text' : ''} ${highContrast ? 'high-contrast' : ''} ${reduceMotion ? 'reduce-motion' : ''}`}>
@@ -86,7 +101,7 @@ export default function Home() {
           animation: 'textGradientMove 3s linear infinite',
         }} />
         <div className="gradient-footer pt-5 pb-5 relative">
-          {/* Animated floating emojis - more playful, more emojis */}
+          {/* Animated floating emojis */}
           <div className="absolute inset-0 pointer-events-none overflow-hidden">
             {['🎮', '🚀', '⭐', '🤖', '🎨', '🧩', '💻', '🌐', '🛡️', '⚙️', '💡', '🏆', '🦄', '🌈', '🎯'].map((emoji, i) => (
               <span
@@ -124,9 +139,7 @@ function AnimatedTip() {
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
   const changeTip = useCallback(() => {
-    // Fade out
     setIsVisible(false)
-    // Wait for fade out, then change text and fade in
     setTimeout(() => {
       setCurrentIndex((prev) => (prev + 1) % educationalTips.length)
       setIsVisible(true)
