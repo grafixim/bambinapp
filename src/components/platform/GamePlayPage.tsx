@@ -23,6 +23,7 @@ export function GamePlayPage() {
   const [questions, setQuestions] = useState<QuestionData[]>([])
   const [currentIndex, setCurrentIndex] = useState(0)
   const [correctCount, setCorrectCount] = useState(0)
+  const [streak, setStreak] = useState(0)
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null)
   const [showExplanation, setShowExplanation] = useState(false)
   const [loading, setLoading] = useState(true)
@@ -121,6 +122,9 @@ export function GamePlayPage() {
     const isCorrect = answer === questions[currentIndex].correctAnswer
     if (isCorrect) {
       setCorrectCount((c) => c + 1)
+      setStreak((s) => s + 1)
+    } else {
+      setStreak(0)
     }
   }, [selectedAnswer, questions, currentIndex])
 
@@ -170,11 +174,13 @@ export function GamePlayPage() {
         totalQuestions={isQuiz ? questions.length : questions.length}
         correctCount={correctCount}
         color={color}
+        streak={streak}
         onReplay={() => {
           setGameFinished(false)
           setLastResult(null)
           setCurrentIndex(0)
           setCorrectCount(0)
+          setStreak(0)
           setSelectedAnswer(null)
           setShowExplanation(false)
           setTotalMoves(0)
@@ -225,21 +231,47 @@ export function GamePlayPage() {
               <span className="hidden sm:inline">{currentActivity.name}</span>
               <span className="sm:hidden">{currentActivity.name.slice(0, 20)}…</span>
             </span>
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-2">
+              {/* Animated timer icon */}
+              <span className="ticking-timer text-lg" title="Temps">⏱️</span>
               <span className="text-xs font-bold px-2 py-0.5 rounded-full uppercase" style={{ backgroundColor: `${color}20`, color }}>
                 {gameType}
               </span>
             </div>
           </div>
+          {/* Enhanced progress bar with gradient and glow */}
           {isQuiz && (
-            <div className="w-full h-2 rounded-full bg-black/5">
-              <motion.div
-                className={`h-full rounded-full progress-fill ${progressPercent > 80 ? 'progress-glow' : ''}`}
-                style={{ backgroundColor: color }}
-                animate={{ width: `${progressPercent}%` }}
-                transition={{ duration: 0.5 }}
-              />
+            <div className="flex items-center gap-3">
+              <div className="flex-1 h-3 rounded-full bg-black/5 progress-bar-gradient overflow-hidden">
+                <motion.div
+                  className="h-full rounded-full shimmer-progress"
+                  style={{ 
+                    background: `linear-gradient(90deg, ${color}, ${color}cc, ${color})`,
+                    width: `${progressPercent}%`,
+                  }}
+                  animate={{ width: `${progressPercent}%` }}
+                  transition={{ duration: 0.5 }}
+                />
+              </div>
+              <span className="text-xs font-bold shrink-0" style={{ color }}>
+                {currentIndex + (selectedAnswer ? 1 : 0)}/{questions.length}
+              </span>
             </div>
+          )}
+
+          {/* Streak indicator */}
+          {isQuiz && streak > 1 && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mt-1"
+            >
+              <div className="streak-fire">
+                <span className="text-sm">🔥</span>
+                <span className="text-xs font-bold text-coral">{streak} suite !</span>
+                <span className="text-sm">✨</span>
+              </div>
+            </motion.div>
           )}
         </div>
       </div>
@@ -255,6 +287,7 @@ export function GamePlayPage() {
             color={color}
             currentQuestion={questions[currentIndex]}
             isCorrect={selectedAnswer === questions[currentIndex]?.correctAnswer}
+            streak={streak}
             onAnswer={handleAnswer}
             onNext={handleNext}
           />
@@ -304,7 +337,7 @@ export function GamePlayPage() {
 
 function QuizEngine({
   questions, currentIndex, selectedAnswer, showExplanation, color,
-  currentQuestion, isCorrect, onAnswer, onNext
+  currentQuestion, isCorrect, streak, onAnswer, onNext
 }: {
   questions: QuestionData[]
   currentIndex: number
@@ -313,9 +346,32 @@ function QuizEngine({
   color: string
   currentQuestion: QuestionData
   isCorrect: boolean
+  streak: number
   onAnswer: (answer: string) => void
   onNext: () => void
 }) {
+  // Determine answer card class based on state
+  const getAnswerCardClass = (option: string, optionIndex: number) => {
+    let base = 'answer-card rounded-xl p-4 text-left transition-all duration-200 font-medium shadow-md hover:shadow-lg bg-white border-2 border-transparent'
+
+    if (selectedAnswer) {
+      if (option === currentQuestion.correctAnswer) {
+        base += ' answer-card-correct'
+      } else if (option === selectedAnswer && !isCorrect) {
+        base += ' answer-card-wrong shake'
+      } else {
+        base += ' opacity-50 border-2 border-border/30'
+      }
+    } else {
+      // Add left border color coding for unselected options
+      const answerColors = ['#FF6B6B', '#4D96FF', '#6BCB77', '#FF9A3C']
+      base += ` border-l-4`
+      base += ` hover:border-l-[${answerColors[optionIndex]}]`
+    }
+
+    return base
+  }
+
   return (
     <AnimatePresence mode="wait">
       <motion.div
@@ -327,8 +383,10 @@ function QuizEngine({
         className="w-full max-w-2xl"
       >
         {/* Question */}
-        <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-xl mb-6 text-center">
-          <div className="inline-block px-3 py-1 rounded-full text-xs font-bold mb-3" style={{ backgroundColor: `${color}15`, color }}>
+        <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-xl mb-6 text-center relative overflow-hidden">
+          {/* Decorative corner accent */}
+          <div className="absolute top-0 right-0 w-20 h-20 rounded-bl-full opacity-10" style={{ background: color }} />
+          <div className="inline-block px-3 py-1 rounded-full text-xs font-bold mb-3 magic-sparkle" style={{ backgroundColor: `${color}15`, color }}>
             Question {currentIndex + 1} sur {questions.length}
           </div>
           <h2 className="text-xl sm:text-2xl font-black leading-relaxed">
@@ -339,26 +397,19 @@ function QuizEngine({
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               transition={{ type: 'spring', stiffness: 300 }}
-              className="mt-4 text-5xl"
+              className="mt-4 text-5xl celebrate"
             >
               {currentQuestion.imageHint}
             </motion.div>
           )}
         </div>
 
-        {/* Options */}
+        {/* Options with left border color coding */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {currentQuestion.options.map((option, i) => {
-            let btnStyle = 'bg-white border-2 border-border/50 shadow-md hover:shadow-lg hover:scale-[1.02]'
-            if (selectedAnswer) {
-              if (option === currentQuestion.correctAnswer) {
-                btnStyle = 'border-2 border-lime bg-lime/10 shadow-lg'
-              } else if (option === selectedAnswer && !isCorrect) {
-                btnStyle = 'border-2 border-coral bg-coral/10'
-              } else {
-                btnStyle = 'opacity-50 border-2 border-border/30'
-              }
-            }
+            const answerColors = ['#FF6B6B', '#4D96FF', '#6BCB77', '#FF9A3C']
+            const isSelectedCorrect = selectedAnswer && option === currentQuestion.correctAnswer
+            const isSelectedWrong = selectedAnswer && option === selectedAnswer && !isCorrect
 
             return (
               <motion.button
@@ -369,7 +420,22 @@ function QuizEngine({
                 whileTap={!selectedAnswer ? { scale: 0.97 } : {}}
                 onClick={() => onAnswer(option)}
                 disabled={!!selectedAnswer}
-                className={`rounded-xl p-4 text-left transition-all duration-200 font-medium ${selectedAnswer && option === selectedAnswer ? 'jelly-bounce ' : ''}${btnStyle}`}
+                className={`rounded-xl p-4 text-left transition-all duration-200 font-medium ${
+                  selectedAnswer && isSelectedCorrect ? 'celebrate ' : ''
+                }${
+                  selectedAnswer && isSelectedWrong ? 'shake ' : ''
+                }${
+                  !selectedAnswer ? 'squish ' : ''
+                }${
+                  isSelectedCorrect 
+                    ? 'border-2 border-lime bg-lime/10 shadow-lg answer-card-correct' 
+                    : isSelectedWrong 
+                    ? 'border-2 border-coral bg-coral/10 answer-card-wrong' 
+                    : selectedAnswer 
+                    ? 'opacity-50 border-2 border-border/30' 
+                    : 'bg-white shadow-md hover:shadow-lg hover:scale-[1.02]'
+                }`}
+                style={!selectedAnswer ? { borderLeft: `4px solid ${answerColors[i]}` } as React.CSSProperties : undefined}
               >
                 <div className="flex items-center gap-3">
                   <span
@@ -377,10 +443,10 @@ function QuizEngine({
                     style={{
                       backgroundColor: selectedAnswer
                         ? option === currentQuestion.correctAnswer ? '#6BCB77' : option === selectedAnswer ? '#FF6B6B' : '#e0e0e0'
-                        : `${color}20`,
+                        : `${answerColors[i]}20`,
                       color: selectedAnswer
                         ? (option === currentQuestion.correctAnswer || option === selectedAnswer) ? 'white' : '#999'
-                        : color,
+                        : answerColors[i],
                     }}
                   >
                     {String.fromCharCode(65 + i)}
@@ -422,7 +488,7 @@ function QuizEngine({
             <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="mt-6 text-center">
               <button
                 onClick={onNext}
-                className="px-8 py-3 rounded-xl font-bold text-white shadow-lg hover:shadow-xl transition-all hover:scale-105 active:scale-95 gradient-shift"
+                className="px-8 py-3 rounded-xl font-bold text-white shadow-lg hover:shadow-xl transition-all hover:scale-105 active:scale-95 gradient-shift squish"
                 style={{ backgroundColor: color }}
               >
                 {currentIndex < questions.length - 1 ? 'Question suivante →' : 'Voir les résultats 🏆'}
@@ -439,7 +505,7 @@ function QuizEngine({
 
 function GameResultView({
   result, activityName, activityEmoji, totalQuestions, correctCount, color,
-  onReplay, onBack, onNextWorld,
+  streak, onReplay, onBack, onNextWorld,
 }: {
   result: GameResult
   activityName: string
@@ -447,6 +513,7 @@ function GameResultView({
   totalQuestions: number
   correctCount: number
   color: string
+  streak: number
   onReplay: () => void
   onBack: () => void
   onNextWorld: () => void
@@ -467,19 +534,38 @@ function GameResultView({
         transition={{ type: 'spring', stiffness: 200, damping: 15 }}
         className="max-w-md w-full"
       >
-        <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-2xl text-center border border-border/50">
+        <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-2xl text-center border border-border/50 relative overflow-hidden">
+          {/* Decorative gradient corner */}
+          <div className="absolute top-0 right-0 w-32 h-32 rounded-bl-full opacity-10" style={{ background: color }} />
+          <div className="absolute bottom-0 left-0 w-24 h-24 rounded-tr-full opacity-5" style={{ background: color }} />
+
           {/* Trophy */}
           <motion.div
             initial={{ y: -20, scale: 0 }}
             animate={{ y: 0, scale: 1 }}
             transition={{ delay: 0.2, type: 'spring', stiffness: 300 }}
-            className="mb-4"
+            className="mb-4 relative"
           >
-            <span className="text-7xl block">{result.starsEarned >= 2 ? '🏆' : result.starsEarned === 1 ? '⭐' : '💪'}</span>
+            {result.starsEarned >= 2 && <div className="celebrate" style={{ position: 'relative' }}><span className="text-7xl block">{result.starsEarned >= 2 ? '🏆' : result.starsEarned === 1 ? '⭐' : '💪'}</span></div>}
+            {result.starsEarned < 2 && <span className="text-7xl block">{result.starsEarned >= 2 ? '🏆' : result.starsEarned === 1 ? '⭐' : '💪'}</span>}
           </motion.div>
 
           <h1 className="text-3xl font-black mb-2" style={{ color }}>{titles[result.starsEarned]}</h1>
-          <p className="text-muted-foreground mb-6 text-sm">{messages[result.starsEarned]}</p>
+          <p className="text-muted-foreground mb-4 text-sm">{messages[result.starsEarned]}</p>
+
+          {/* Streak display */}
+          {streak > 2 && (
+            <motion.div
+              initial={{ scale: 0, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ delay: 0.3, type: 'spring' }}
+              className="mb-4 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-coral/10 border border-coral/20 streak-fire"
+            >
+              <span>🔥</span>
+              <span className="font-bold text-sm text-coral">{streak} réponses correctes d&apos;affilée !</span>
+              <span>✨</span>
+            </motion.div>
+          )}
 
           {/* Stars */}
           <div className="flex justify-center gap-3 mb-6">
@@ -498,15 +584,18 @@ function GameResultView({
 
           {/* Stats */}
           <div className="grid grid-cols-3 gap-3 mb-6">
-            <div className="slide-up-fade bg-lime/10 rounded-xl p-3" style={{ animationDelay: '0.5s' }}>
+            <div className="slide-up-fade bg-lime/10 rounded-xl p-3 stat-card-colored" style={{ animationDelay: '0.5s' }}>
+              <div className="absolute top-0 left-0 w-1 h-full rounded-l-xl bg-lime" />
               <div className="text-xl sm:text-2xl font-black text-gradient-animate">{correctCount}/{totalQuestions}</div>
               <div className="text-[10px] sm:text-xs text-muted-foreground">Correct</div>
             </div>
-            <div className="slide-up-fade bg-sun/10 rounded-xl p-3" style={{ animationDelay: '0.65s' }}>
+            <div className="slide-up-fade bg-sun/10 rounded-xl p-3 stat-card-colored" style={{ animationDelay: '0.65s' }}>
+              <div className="absolute top-0 left-0 w-1 h-full rounded-l-xl bg-sun" />
               <div className="text-xl sm:text-2xl font-black text-gradient-animate">+{result.xpGained}</div>
               <div className="text-[10px] sm:text-xs text-muted-foreground">XP</div>
             </div>
-            <div className="slide-up-fade bg-orange/10 rounded-xl p-3" style={{ animationDelay: '0.8s' }}>
+            <div className="slide-up-fade bg-orange/10 rounded-xl p-3 stat-card-colored" style={{ animationDelay: '0.8s' }}>
+              <div className="absolute top-0 left-0 w-1 h-full rounded-l-xl bg-orange" />
               <div className="text-xl sm:text-2xl font-black text-gradient-animate">+{result.coinsGained}</div>
               <div className="text-[10px] sm:text-xs text-muted-foreground">Pièces</div>
             </div>
@@ -519,7 +608,7 @@ function GameResultView({
 
           {/* Actions */}
           <div className="flex flex-col gap-2.5">
-            <button onClick={onReplay} className="w-full py-3 rounded-xl font-bold text-white shadow-lg hover:shadow-xl transition-all hover:scale-[1.02] active:scale-95" style={{ backgroundColor: color }}>
+            <button onClick={onReplay} className="w-full py-3 rounded-xl font-bold text-white shadow-lg hover:shadow-xl transition-all hover:scale-[1.02] active:scale-95 squish" style={{ backgroundColor: color }}>
               🔄 Rejouer
             </button>
             <button onClick={onBack} className="w-full py-3 rounded-xl font-bold bg-muted hover:bg-muted/80 transition-all">

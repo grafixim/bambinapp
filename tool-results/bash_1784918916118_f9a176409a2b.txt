@@ -1,0 +1,795 @@
+[info] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[log] [HMR] connected
+[error] A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:
+
+- A server/client branch `if (typeof window !== 'undefined')`.
+- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.
+- Date formatting in a user's locale which doesn't match the server.
+- External changing data without sending a snapshot of it along with the HTML.
+- Invalid HTML tag nesting.
+
+It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.
+
+%s%s https://react.dev/link/hydration-mismatch 
+
+  ...
+    <HTTPAccessFallbackBoundary notFound={<SegmentViewNode>} forbidden={undefined} unauthorized={undefined}>
+      <HTTPAccessFallbackErrorBoundary pathname="/" notFound={<SegmentViewNode>} forbidden={undefined} ...>
+        <RedirectBoundary>
+          <RedirectErrorBoundary router={{...}}>
+            <InnerLayoutRouter url="/" tree={[...]} params={{}} cacheNode={{rsc:<Fragment>, ...}} segmentPath={[...]} ...>
+              <SegmentViewNode type="page" pagePath="page.tsx">
+                <SegmentTrieNode>
+                <ClientPageRoot Component={function Home} serverProvidedParams={{...}}>
+                  <Home params={Promise} searchParams={Promise}>
+                    <div className={"min-h-sc..."}>
+                      <a>
+                      <main id="main-content" className="flex-1 rel...">
+                        <TutorialOverlay>
+                        <SoundToggle>
+                        <SettingsModal>
+                        <AchievementToast>
+                        <XPPopup>
+                        <Confetti>
+                        <WelcomePage>
+                          <div className="animated-b...">
+                            <div>
+                            <div>
+                            <div>
+                            <div>
+                            <div className="particles-bg">
+                              <div
+                                className="particle"
+                                style={{
++                                 width: 9.88609173897117
+-                                 width: "11.2306px"
++                                 height: 9.88609173897117
+-                                 height: "11.2306px"
++                                 left: "87.96700643860773%"
+-                                 left: "94.0984%"
++                                 backgroundColor: "#9B59B6"
++                                 animationDelay: "8.252914336831278s"
++                                 animationDuration: "11.449954128699718s"
+-                                 background-color: "rgb(255, 107, 107)"
+-                                 animation-delay: "8.98029s"
+-                                 animation-duration: "24.4593s"
+                                }}
+                              >
+                              <div
+                                className="particle"
+                                style={{
++                                 width: 6.414274631389836
+-                                 width: "11.4247px"
++                                 height: 6.414274631389836
+-                                 height: "11.4247px"
++                                 left: "12.185353635409202%"
+-                                 left: "96.4653%"
++                                 backgroundColor: "#4D96FF"
++                                 animationDelay: "5.771043551581325s"
++                                 animationDuration: "24.263176294184223s"
+-                                 background-color: "rgb(155, 89, 182)"
+-                                 animation-delay: "7.40124s"
+-                                 animation-duration: "22.0832s"
+                                }}
+                              >
+                              <div
+                                className="particle"
+                                style={{
++                                 width: 11.573067706738414
+-                                 width: "8.40088px"
++                                 height: 11.573067706738414
+-                                 height: "8.40088px"
++                                 left: "60.07926261214686%"
+-                                 left: "90.3596%"
++                                 backgroundColor: "#FF6B6B"
++                                 animationDelay: "8.462420575443854s"
++                                 animationDuration: "13.402957793189273s"
+-                                 background-color: "rgb(255, 133, 161)"
+-                                 animation-delay: "3.09762s"
+-                                 animation-duration: "15.5513s"
+                                }}
+                              >
+                              <div
+                                className="particle"
+                                style={{
++                                 width: 9.950367872895086
+-                                 width: "4.18053px"
++                                 height: 9.950367872895086
+-                                 height: "4.18053px"
++                                 left: "26.498546662389177%"
+-                                 left: "25.5487%"
++                                 backgroundColor: "#FF6B6B"
++                                 animationDelay: "8.659120781307516s"
++                                 animationDuration: "10.27165533206393s"
+-                                 background-color: "rgb(255, 217, 61)"
+-                                 animation-delay: "13.8987s"
+-                                 animation-duration: "18.1907s"
+                                }}
+                              >
+                              <div
+                                className="particle"
+                                style={{
++                                 width: 8.954637739332277
+-                                 width: "9.07969px"
++                                 height: 8.954637739332277
+-                                 height: "9.07969px"
++                                 left: "77.29281747685604%"
+-                                 left: "37.3036%"
++                                 backgroundColor: "#9B59B6"
++                                 animationDelay: "13.077813647879005s"
++                                 animationDuration: "17.59235613621403s"
+-                                 background-color: "rgb(255, 107, 107)"
+-                                 animation-delay: "12.1055s"
+-                                 animation-duration: "21.727s"
+                                }}
+                              >
+                              <div
+                                className="particle"
+                                style={{
++                                 width: 6.910399745681144
+-                                 width: "5.31168px"
++                                 height: 6.910399745681144
+-                                 height: "5.31168px"
++                                 left: "88.03360898676308%"
+-                                 left: "56.3669%"
++                                 backgroundColor: "#FFD93D"
++                                 animationDelay: "3.228993060274808s"
++                                 animationDuration: "18.904404314702568s"
+-                                 background-color: "rgb(107, 203, 119)"
+-                                 animation-delay: "12.6965s"
+-                                 animation-duration: "19.9901s"
+                                }}
+                              >
+                              <div
+                                className="particle"
+                                style={{
++                                 width: 6.210010190547378
+-                                 width: "4.48943px"
++                                 height: 6.210010190547378
+-                                 height: "4.48943px"
++                                 left: "51.20343510400082%"
+-                                 left: "5.25077%"
++                                 backgroundColor: "#FFD93D"
++                                 animationDelay: "8.884667657236795s"
++                                 animationDuration: "21.287657289757234s"
+-                                 background-color: "rgb(107, 203, 119)"
+-                                 animation-delay: "4.42637s"
+-                                 animation-duration: "19.8467s"
+                                }}
+                              >
+                              <div
+                                className="particle"
+                                style={{
++                                 width: 10.917971348896096
+-                                 width: "11.4296px"
++                                 height: 10.917971348896096
+-                                 height: "11.4296px"
++                                 left: "47.24284170313771%"
+-                                 left: "87.6291%"
++                                 backgroundColor: "#4D96FF"
++                                 animationDelay: "13.459176251105916s"
++                                 animationDuration: "16.26900947859346s"
+-                                 background-color: "rgb(77, 150, 255)"
+-                                 animation-delay: "3.26447s"
+-                                 animation-duration: "13.5423s"
+                                }}
+                              >
+                              <div
+                                className="particle"
+                                style={{
++                                 width: 11.350882819301301
+-                                 width: "9.90373px"
++                                 height: 11.350882819301301
+-                                 height: "9.90373px"
++                                 left: "4.038938472152564%"
+-                                 left: "42.29%"
++                                 backgroundColor: "#FF85A1"
++                                 animationDelay: "12.461782238133026s"
++                                 animationDuration: "21.451744469618763s"
+-                                 background-color: "rgb(255, 107, 107)"
+-                                 animation-delay: "9.52083s"
+-                                 animation-duration: "18.9013s"
+                                }}
+                              >
+                              <div
+                                className="particle"
+                                style={{
++                                 width: 9.14329163662353
+-                                 width: "11.9074px"
++                                 height: 9.14329163662353
+-                                 height: "11.9074px"
++                                 left: "55.584171990873955%"
+-                                 left: "84.5429%"
++                                 backgroundColor: "#9B59B6"
++                                 animationDelay: "11.104733519580389s"
++                                 animationDuration: "18.112174127207215s"
+-                                 background-color: "rgb(107, 203, 119)"
+-                                 animation-delay: "11.8768s"
+-                                 animation-duration: "26.6372s"
+                                }}
+                              >
+                              <div
+                                className="particle"
+                                style={{
++                                 width: 7.430136066469544
+-                                 width: "9.60395px"
++                                 height: 7.430136066469544
+-                                 height: "9.60395px"
++                                 left: "45.169117587136554%"
+-                                 left: "37.5361%"
++                                 backgroundColor: "#6BCB77"
++                                 animationDelay: "9.930140542980299s"
++                                 animationDuration: "18.806254962797876s"
+-                                 background-color: "rgb(255, 217, 61)"
+-                                 animation-delay: "0.706715s"
+-                                 animation-duration: "22.6832s"
+                                }}
+                              >
+                              <div
+                                className="particle"
+                                style={{
++                                 width: 4.694027989986269
+-                                 width: "11.3481px"
++                                 height: 4.694027989986269
+-                                 height: "11.3481px"
++                                 left: "84.83652549847538%"
+-                                 left: "59.4137%"
++                                 backgroundColor: "#FF85A1"
++                                 animationDelay: "12.75169207955828s"
++                                 animationDuration: "23.8152911730931s"
+-                                 background-color: "rgb(107, 203, 119)"
+-                                 animation-delay: "14.6138s"
+-                                 animation-duration: "20.8237s"
+                                }}
+                              >
+                              <div
+                                className="particle"
+                                style={{
++                                 width: 6.495466052236418
+-                                 width: "11.792px"
++                                 height: 6.495466052236418
+-                                 height: "11.792px"
++                                 left: "63.204590644595896%"
+-                                 left: "95.8397%"
++                                 backgroundColor: "#9B59B6"
++                                 animationDelay: "7.596347294062954s"
++                                 animationDuration: "20.837597017179625s"
+-                                 background-color: "rgb(255, 133, 161)"
+-                                 animation-delay: "11.3722s"
+-                                 animation-duration: "29.7155s"
+                                }}
+                              >
+                              <div
+                                className="particle"
+                                style={{
++                                 width: 6.770339235394359
+-                                 width: "10.6696px"
++                                 height: 6.770339235394359
+-                                 height: "10.6696px"
++                                 left: "38.10818477438293%"
+-                                 left: "1.41596%"
++                                 backgroundColor: "#FF6B6B"
++                                 animationDelay: "12.003415895070884s"
++                                 animationDuration: "14.297206375288328s"
+-                                 background-color: "rgb(255, 217, 61)"
+-                                 animation-delay: "8.65805s"
+-                                 animation-duration: "15.3428s"
+                                }}
+                              >
+                              <div
+                                className="particle"
+                                style={{
++                                 width: 11.411292817059959
+-                                 width: "4.6443px"
++                                 height: 11.411292817059959
+-                                 height: "4.6443px"
++                                 left: "53.63096136152573%"
+-                                 left: "9.42439%"
++                                 backgroundColor: "#FFD93D"
++                                 animationDelay: "13.305321948824123s"
++                                 animationDuration: "19.55230771160018s"
+-                                 background-color: "rgb(155, 89, 182)"
+-                                 animation-delay: "5.67046s"
+-                                 animation-duration: "28.2658s"
+                                }}
+                              >
+                              <div
+                                className="particle"
+                                style={{
++                                 width: 4.194305971876489
+-                                 width: "10.3376px"
++                                 height: 4.194305971876489
+-                                 height: "10.3376px"
++                                 left: "62.93896634099696%"
+-                                 left: "35.5123%"
++                                 backgroundColor: "#FFD93D"
++                                 animationDelay: "11.513249149061817s"
++                                 animationDuration: "18.748191737336022s"
+-                                 background-color: "rgb(255, 217, 61)"
+-                                 animation-delay: "7.49773s"
+-                                 animation-duration: "24.2369s"
+                                }}
+                              >
+                              <div
+                                className="particle"
+                                style={{
++                                 width: 7.391844540971153
+-                                 width: "7.34293px"
++                                 height: 7.391844540971153
+-                                 height: "7.34293px"
++                                 left: "54.06262666329067%"
+-                                 left: "2.78274%"
++                                 backgroundColor: "#6BCB77"
++                                 animationDelay: "5.970065792790251s"
++                                 animationDuration: "16.147181245348076s"
+-                                 background-color: "rgb(107, 203, 119)"
+-                                 animation-delay: "1.08559s"
+-                                 animation-duration: "21.1082s"
+                                }}
+                              >
+                              <div
+                                className="particle"
+                                style={{
++                                 width: 7.617795246493201
+-                                 width: "5.44473px"
++                                 height: 7.617795246493201
+-                                 height: "5.44473px"
++                                 left: "95.59069361268774%"
+-                                 left: "28.2283%"
++                                 backgroundColor: "#FF6B6B"
++                                 animationDelay: "3.626571653158019s"
++                                 animationDuration: "24.01063343057085s"
+-                                 background-color: "rgb(255, 217, 61)"
+-                                 animation-delay: "14.8148s"
+-                                 animation-duration: "12.2202s"
+                                }}
+                              >
+                              <div
+                                className="particle"
+                                style={{
++                                 width: 11.65866380589482
+-                                 width: "4.06174px"
++                                 height: 11.65866380589482
+-                                 height: "4.06174px"
++                                 left: "30.650575086664013%"
+-                                 left: "77.1827%"
++                                 backgroundColor: "#FF85A1"
++                                 animationDelay: "6.103245133497811s"
++                                 animationDuration: "18.883450145941524s"
+-                                 background-color: "rgb(107, 203, 119)"
+-                                 animation-delay: "0.718941s"
+-                                 animation-duration: "14.8505s"
+                                }}
+                              >
+                              <div
+                                className="particle"
+                                style={{
++                                 width: 7.880359164328527
+-                                 width: "6.906px"
++                                 height: 7.880359164328527
+-                                 height: "6.906px"
++                                 left: "63.15344357562452%"
+-                                 left: "86.394%"
++                                 backgroundColor: "#4D96FF"
++                                 animationDelay: "10.391225993471965s"
++                                 animationDuration: "27.625857953663136s"
+-                                 background-color: "rgb(255, 107, 107)"
+-                                 animation-delay: "3.74963s"
+-                                 animation-duration: "24.7556s"
+                                }}
+                              >
+                            ...
+                      ...
+              ...
+            ...
+
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 169ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 195ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 222ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 152ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 168ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 213ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 161ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 197ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 160ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 205ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 167ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 158ms
+[log] [Fast Refresh] rebuilding
+[log] [Fast Refresh] done in 186ms
+[info] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[log] [HMR] connected
+[error] A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:
+
+- A server/client branch `if (typeof window !== 'undefined')`.
+- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.
+- Date formatting in a user's locale which doesn't match the server.
+- External changing data without sending a snapshot of it along with the HTML.
+- Invalid HTML tag nesting.
+
+It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.
+
+%s%s https://react.dev/link/hydration-mismatch 
+
+  ...
+    <HTTPAccessFallbackBoundary notFound={<SegmentViewNode>} forbidden={undefined} unauthorized={undefined}>
+      <HTTPAccessFallbackErrorBoundary pathname="/" notFound={<SegmentViewNode>} forbidden={undefined} ...>
+        <RedirectBoundary>
+          <RedirectErrorBoundary router={{...}}>
+            <InnerLayoutRouter url="/" tree={[...]} params={{}} cacheNode={{rsc:<Fragment>, ...}} segmentPath={[...]} ...>
+              <SegmentViewNode type="page" pagePath="page.tsx">
+                <SegmentTrieNode>
+                <ClientPageRoot Component={function Home} serverProvidedParams={{...}}>
+                  <Home params={Promise} searchParams={Promise}>
+                    <div className={"min-h-sc..."}>
+                      <a>
+                      <main id="main-content" className="flex-1 rel...">
+                        <TutorialOverlay>
+                        <SoundToggle>
+                        <SettingsModal>
+                        <AchievementToast>
+                        <XPPopup>
+                        <Confetti>
+                        <WelcomePage>
+                          <div className="animated-b...">
+                            <div>
+                            <div>
+                            <div>
+                            <div>
+                            <div className="particles-bg">
+                              <div
+                                className="particle"
+                                style={{
++                                 width: 5.356234830820094
+-                                 width: "11.2306px"
++                                 height: 5.356234830820094
+-                                 height: "11.2306px"
++                                 left: "29.83690801561417%"
+-                                 left: "94.0984%"
++                                 backgroundColor: "#FFD93D"
++                                 animationDelay: "13.809453076363432s"
++                                 animationDuration: "17.41952504100736s"
+-                                 background-color: "rgb(255, 107, 107)"
+-                                 animation-delay: "8.98029s"
+-                                 animation-duration: "24.4593s"
+                                }}
+                              >
+                              <div
+                                className="particle"
+                                style={{
++                                 width: 8.75438956207167
+-                                 width: "11.4247px"
++                                 height: 8.75438956207167
+-                                 height: "11.4247px"
++                                 left: "71.99868304156499%"
+-                                 left: "96.4653%"
++                                 backgroundColor: "#6BCB77"
++                                 animationDelay: "5.948615757621666s"
++                                 animationDuration: "29.62322549554067s"
+-                                 background-color: "rgb(155, 89, 182)"
+-                                 animation-delay: "7.40124s"
+-                                 animation-duration: "22.0832s"
+                                }}
+                              >
+                              <div
+                                className="particle"
+                                style={{
++                                 width: 11.582824351016594
+-                                 width: "8.40088px"
++                                 height: 11.582824351016594
+-                                 height: "8.40088px"
++                                 left: "89.51956498366901%"
+-                                 left: "90.3596%"
++                                 backgroundColor: "#FFD93D"
++                                 animationDelay: "8.574436004648584s"
++                                 animationDuration: "16.328532279628778s"
+-                                 background-color: "rgb(255, 133, 161)"
+-                                 animation-delay: "3.09762s"
+-                                 animation-duration: "15.5513s"
+                                }}
+                              >
+                              <div
+                                className="particle"
+                                style={{
++                                 width: 10.088005113466595
+-                                 width: "4.18053px"
++                                 height: 10.088005113466595
+-                                 height: "4.18053px"
++                                 left: "56.7619174872092%"
+-                                 left: "25.5487%"
++                                 backgroundColor: "#FF6B6B"
++                                 animationDelay: "13.460582954622842s"
++                                 animationDuration: "21.76736359081102s"
+-                                 background-color: "rgb(255, 217, 61)"
+-                                 animation-delay: "13.8987s"
+-                                 animation-duration: "18.1907s"
+                                }}
+                              >
+                              <div
+                                className="particle"
+                                style={{
++                                 width: 7.450082437987068
+-                                 width: "9.07969px"
++                                 height: 7.450082437987068
+-                                 height: "9.07969px"
++                                 left: "38.394151862550316%"
+-                                 left: "37.3036%"
++                                 backgroundColor: "#FF6B6B"
++                                 animationDelay: "5.154717929277909s"
++                                 animationDuration: "16.306344409221687s"
+-                                 background-color: "rgb(255, 107, 107)"
+-                                 animation-delay: "12.1055s"
+-                                 animation-duration: "21.727s"
+                                }}
+                              >
+                              <div
+                                className="particle"
+                                style={{
++                                 width: 4.043011428718261
+-                                 width: "5.31168px"
++                                 height: 4.043011428718261
+-                                 height: "5.31168px"
++                                 left: "85.0211140770746%"
+-                                 left: "56.3669%"
++                                 backgroundColor: "#FF6B6B"
++                                 animationDelay: "0.6289943309062362s"
++                                 animationDuration: "13.353787674183861s"
+-                                 background-color: "rgb(107, 203, 119)"
+-                                 animation-delay: "12.6965s"
+-                                 animation-duration: "19.9901s"
+                                }}
+                              >
+                              <div
+                                className="particle"
+                                style={{
++                                 width: 6.584488621413889
+-                                 width: "4.48943px"
++                                 height: 6.584488621413889
+-                                 height: "4.48943px"
++                                 left: "68.59131832195906%"
+-                                 left: "5.25077%"
++                                 backgroundColor: "#FFD93D"
++                                 animationDelay: "9.347078760038588s"
++                                 animationDuration: "17.507471632430185s"
+-                                 background-color: "rgb(107, 203, 119)"
+-                                 animation-delay: "4.42637s"
+-                                 animation-duration: "19.8467s"
+                                }}
+                              >
+                              <div
+                                className="particle"
+                                style={{
++                                 width: 4.699056556460431
+-                                 width: "11.4296px"
++                                 height: 4.699056556460431
+-                                 height: "11.4296px"
++                                 left: "95.39709192763145%"
+-                                 left: "87.6291%"
++                                 backgroundColor: "#4D96FF"
++                                 animationDelay: "13.672831730628957s"
++                                 animationDuration: "10.855177023748968s"
+-                                 background-color: "rgb(77, 150, 255)"
+-                                 animation-delay: "3.26447s"
+-                                 animation-duration: "13.5423s"
+                                }}
+                              >
+                              <div
+                                className="particle"
+                                style={{
++                                 width: 8.608868231688986
+-                                 width: "9.90373px"
++                                 height: 8.608868231688986
+-                                 height: "9.90373px"
++                                 left: "14.046489757835134%"
+-                                 left: "42.29%"
++                                 backgroundColor: "#FF6B6B"
++                                 animationDelay: "2.9893465611104664s"
++                                 animationDuration: "10.797228474188096s"
+-                                 background-color: "rgb(255, 107, 107)"
+-                                 animation-delay: "9.52083s"
+-                                 animation-duration: "18.9013s"
+                                }}
+                              >
+                              <div
+                                className="particle"
+                                style={{
++                                 width: 11.394511504689898
+-                                 width: "11.9074px"
++                                 height: 11.394511504689898
+-                                 height: "11.9074px"
++                                 left: "41.129089824778454%"
+-                                 left: "84.5429%"
++                                 backgroundColor: "#6BCB77"
++                                 animationDelay: "0.49208720202504663s"
++                                 animationDuration: "24.828190297191835s"
+-                                 background-color: "rgb(107, 203, 119)"
+-                                 animation-delay: "11.8768s"
+-                                 animation-duration: "26.6372s"
+                                }}
+                              >
+                              <div
+                                className="particle"
+                                style={{
++                                 width: 5.037103532925869
+-                                 width: "9.60395px"
++                                 height: 5.037103532925869
+-                                 height: "9.60395px"
++                                 left: "71.43835257712526%"
+-                                 left: "37.5361%"
++                                 backgroundColor: "#4D96FF"
++                                 animationDelay: "14.408221055374534s"
++                                 animationDuration: "22.736572151690154s"
+-                                 background-color: "rgb(255, 217, 61)"
+-                                 animation-delay: "0.706715s"
+-                                 animation-duration: "22.6832s"
+                                }}
+                              >
+                              <div
+                                className="particle"
+                                style={{
++                                 width: 7.286823629562709
+-                                 width: "11.3481px"
++                                 height: 7.286823629562709
+-                                 height: "11.3481px"
++                                 left: "70.39793364337268%"
+-                                 left: "59.4137%"
++                                 backgroundColor: "#6BCB77"
++                                 animationDelay: "10.026690231654815s"
++                                 animationDuration: "23.861307253816832s"
+-                                 background-color: "rgb(107, 203, 119)"
+-                                 animation-delay: "14.6138s"
+-                                 animation-duration: "20.8237s"
+                                }}
+                              >
+                              <div
+                                className="particle"
+                                style={{
++                                 width: 5.839645167762451
+-                                 width: "11.792px"
++                                 height: 5.839645167762451
+-                                 height: "11.792px"
++                                 left: "82.14825438941885%"
+-                                 left: "95.8397%"
++                                 backgroundColor: "#6BCB77"
++                                 animationDelay: "12.008945098083567s"
++                                 animationDuration: "20.685348213936265s"
+-                                 background-color: "rgb(255, 133, 161)"
+-                                 animation-delay: "11.3722s"
+-                                 animation-duration: "29.7155s"
+                                }}
+                              >
+                              <div
+                                className="particle"
+                                style={{
++                                 width: 11.744201433615356
+-                                 width: "10.6696px"
++                                 height: 11.744201433615356
+-                                 height: "10.6696px"
++                                 left: "32.21775441539351%"
+-                                 left: "1.41596%"
++                                 backgroundColor: "#9B59B6"
++                                 animationDelay: "3.074697680747827s"
++                                 animationDuration: "20.171474463895173s"
+-                                 background-color: "rgb(255, 217, 61)"
+-                                 animation-delay: "8.65805s"
+-                                 animation-duration: "15.3428s"
+                                }}
+                              >
+                              <div
+                                className="particle"
+                                style={{
++                                 width: 5.118967302094347
+-                                 width: "4.6443px"
++                                 height: 5.118967302094347
+-                                 height: "4.6443px"
++                                 left: "34.75291844727122%"
+-                                 left: "9.42439%"
++                                 backgroundColor: "#FFD93D"
++                                 animationDelay: "6.7485548132119435s"
++                                 animationDuration: "10.264219731397406s"
+-                                 background-color: "rgb(155, 89, 182)"
+-                                 animation-delay: "5.67046s"
+-                                 animation-duration: "28.2658s"
+                                }}
+                              >
+                              <div
+                                className="particle"
+                                style={{
++                                 width: 6.761003566089296
+-                                 width: "10.3376px"
++                                 height: 6.761003566089296
+-                                 height: "10.3376px"
++                                 left: "94.64433663788803%"
+-                                 left: "35.5123%"
++                                 backgroundColor: "#6BCB77"
++                                 animationDelay: "7.688452023664227s"
++                                 animationDuration: "12.967997741399738s"
+-                                 background-color: "rgb(255, 217, 61)"
+-                                 animation-delay: "7.49773s"
+-                                 animation-duration: "24.2369s"
+                                }}
+                              >
+                              <div
+                                className="particle"
+                                style={{
++                                 width: 4.656918805499538
+-                                 width: "7.34293px"
++                                 height: 4.656918805499538
+-                                 height: "7.34293px"
++                                 left: "45.230034998425296%"
+-                                 left: "2.78274%"
++                                 backgroundColor: "#FFD93D"
++                                 animationDelay: "2.4371968367157097s"
++                                 animationDuration: "12.7740029451424s"
+-                                 background-color: "rgb(107, 203, 119)"
+-                                 animation-delay: "1.08559s"
+-                                 animation-duration: "21.1082s"
+                                }}
+                              >
+                              <div
+                                className="particle"
+                                style={{
++                                 width: 11.996154094734269
+-                                 width: "5.44473px"
++                                 height: 11.996154094734269
+-                                 height: "5.44473px"
++                                 left: "51.515779884573746%"
+-                                 left: "28.2283%"
++                                 backgroundColor: "#6BCB77"
++                                 animationDelay: "3.1987575089270743s"
++                                 animationDuration: "18.583898175880982s"
+-                                 background-color: "rgb(255, 217, 61)"
+-                                 animation-delay: "14.8148s"
+-                                 animation-duration: "12.2202s"
+                                }}
+                              >
+                              <div
+                                className="particle"
+                                style={{
++                                 width: 6.094522950900178
+-                                 width: "4.06174px"
++                                 height: 6.094522950900178
+-                                 height: "4.06174px"
++                                 left: "54.22744322194435%"
+-                                 left: "77.1827%"
++                                 backgroundColor: "#9B59B6"
++                                 animationDelay: "11.667801715037717s"
++                                 animationDuration: "18.01821186170491s"
+-                                 background-color: "rgb(107, 203, 119)"
+-                                 animation-delay: "0.718941s"
+-                                 animation-duration: "14.8505s"
+                                }}
+                              >
+                              <div
+                                className="particle"
+                                style={{
++                                 width: 5.458645981371546
+-                                 width: "6.906px"
++                                 height: 5.458645981371546
+-                                 height: "6.906px"
++                                 left: "16.16588567514029%"
+-                                 left: "86.394%"
++                                 backgroundColor: "#FFD93D"
++                                 animationDelay: "0.296238510915367s"
++                                 animationDuration: "12.674046956093314s"
+-                                 background-color: "rgb(255, 107, 107)"
+-                                 animation-delay: "3.74963s"
+-                                 animation-duration: "24.7556s"
+                                }}
+                              >
+                            ...
+                      ...
+              ...
+            ...

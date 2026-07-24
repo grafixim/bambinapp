@@ -73,7 +73,7 @@ const worldsData = [
 interface ActivityDef {
   name: string
   description: string
-  type: 'quiz' | 'memory' | 'dragdrop' | 'matching'
+  type: 'quiz' | 'memory' | 'dragdrop' | 'matching' | 'puzzle'
   emoji: string
   difficulty: number
   xpReward: number
@@ -319,6 +319,52 @@ const activitiesByWorld: Record<string, ActivityDef[]> = {
           options: ['Le port USB', 'Le port HDMI', 'Le port d\'alimentation de l\'ordinateur', 'Le port Ethernet'],
           correctAnswer: 'Le port d\'alimentation de l\'ordinateur',
           explanation: 'Le câble d\'alimentation fournit l\'électricité nécessaire pour faire fonctionner l\'ordinateur !',
+        },
+      ],
+    },
+    // ===== NEW: Devine le mot (puzzle) =====
+    {
+      name: 'Devine le mot : Matériel',
+      description: 'Remets les lettres dans le bon ordre pour trouver les mots !',
+      type: 'puzzle',
+      emoji: '🔤',
+      difficulty: 2,
+      xpReward: 15,
+      coinsReward: 8,
+      starsMax: 3,
+      minAge: 4,
+      maxAge: 10,
+      orderIndex: 6,
+      questions: [
+        {
+          question: 'Je suis l\'écran de l\'ordinateur, le moniteur...',
+          options: ['Moniteur', 'Écran', 'Clavier', 'Souris'],
+          correctAnswer: 'Moniteur',
+          explanation: 'Le moniteur est le nom technique de l\'écran d\'ordinateur !',
+        },
+        {
+          question: 'Je stocke toutes les données, le disque...',
+          options: ['Clavier', 'Dur', 'Disque', 'Écran'],
+          correctAnswer: 'Disque dur',
+          explanation: 'Le disque dur conserve tes fichiers, tes photos et tes jeux en sécurité !',
+        },
+        {
+          question: 'Je relie les appareils entre eux, je suis le...',
+          options: ['Routeur', 'Câble', 'Souris', 'Clavier'],
+          correctAnswer: 'Routeur',
+          explanation: 'Le routeur distribue Internet à tous tes appareils à la maison !',
+        },
+        {
+          question: 'Je tape du texte avec mes touches, je suis le...',
+          options: ['Souris', 'Clavier', 'Écran', 'Imprimante'],
+          correctAnswer: 'Clavier',
+          explanation: 'Le clavier a plein de touches avec des lettres et des chiffres !',
+        },
+        {
+          question: 'Je transforme les documents numériques en papier, l\'...',
+          options: ['Imprimante', 'Écran', 'Clavier', 'Souris'],
+          correctAnswer: 'Imprimante',
+          explanation: 'L\'imprimante reproduit ce qui est à l\'écran sur une vraie feuille de papier !',
         },
       ],
     },
@@ -774,6 +820,52 @@ const activitiesByWorld: Record<string, ActivityDef[]> = {
         },
       ],
     },
+    // ===== NEW: Devine le mot : Code (puzzle) =====
+    {
+      name: 'Devine le mot : Code',
+      description: 'Remets les lettres dans le bon ordre pour trouver les mots de programmation !',
+      type: 'puzzle',
+      emoji: '🧩',
+      difficulty: 2,
+      xpReward: 18,
+      coinsReward: 10,
+      starsMax: 3,
+      minAge: 5,
+      maxAge: 11,
+      orderIndex: 6,
+      questions: [
+        {
+          question: 'Une erreur dans le code, c\'est un...',
+          options: ['Bug', 'Code', 'Donnée', 'Fichier'],
+          correctAnswer: 'Bug',
+          explanation: 'Un bug est une erreur dans le code qui fait mal fonctionner le programme !',
+        },
+        {
+          question: 'Un ensemble d\'instructions pas-à-pas pour résoudre un problème, c\'est un...',
+          options: ['Tableau', 'Algorithme', 'Programme', 'Variable'],
+          correctAnswer: 'Algorithme',
+          explanation: 'Un algorithme est une recette d\'instructions que l\'ordinateur suit pour résoudre un problème !',
+        },
+        {
+          question: 'On répète une action plusieurs fois avec une...',
+          options: ['Variable', 'Condition', 'Boucle', 'Fonction'],
+          correctAnswer: 'Boucle',
+          explanation: 'La boucle permet de répéter une instruction plusieurs fois automatiquement !',
+        },
+        {
+          question: 'Une boîte qui stocke une valeur en programmation, c\'est une...',
+          options: ['Donnée', 'Variable', 'Classe', 'Méthode'],
+          correctAnswer: 'Variable',
+          explanation: 'Une variable est comme une boîte étiquetée qui contient une information !',
+        },
+        {
+          question: 'Celui qui écrit du code informatique est un...',
+          options: ['Professeur', 'Artiste', 'Programmeur', 'Scientifique'],
+          correctAnswer: 'Programmeur',
+          explanation: 'Un programmeur écrit des instructions que l\'ordinateur peut comprendre et exécuter !',
+        },
+      ],
+    },
   ],
   'cyber-academy': [
     {
@@ -991,6 +1083,46 @@ const activitiesByWorld: Record<string, ActivityDef[]> = {
           options: ['Un email professionnel', 'Une tentative de phishing', 'Un jeu', 'Un devoir'],
           correctAnswer: 'Une tentative de phishing',
           explanation: 'Les fautes d\'orthographe sont un signe courant de phishing. Les entreprises sérieuses relisent leurs emails !',
+        },
+      ],
+    },
+    // ===== NEW: Devine le mot : Cybersécurité (puzzle) =====
+    {
+      name: 'Devine le mot : Sécurité',
+      description: 'Remets les lettres dans le bon ordre pour trouver les mots de cybersécurité !',
+      type: 'puzzle',
+      emoji: '🔒',
+      difficulty: 2,
+      xpReward: 18,
+      coinsReward: 10,
+      starsMax: 3,
+      minAge: 6,
+      maxAge: 12,
+      orderIndex: 6,
+      questions: [
+        {
+          question: 'Un programme malveillant qui abîme l\'ordinateur, un...',
+          options: ['Virus', 'Bug', 'Code', 'Fichier'],
+          correctAnswer: 'Virus',
+          explanation: 'Un virus informatique est un mauvais programme qui peut abîmer tes fichiers !',
+        },
+        {
+          question: 'Un programme qui protège l\'ordinateur des virus, un...',
+          options: ['Pare-feu', 'Antivirus', 'Firewall', 'Cryptage'],
+          correctAnswer: 'Antivirus',
+          explanation: 'L\'antivirus détecte et supprime les programmes dangereux !',
+        },
+        {
+          question: 'Un mot secret pour protéger ton compte, un mot de...',
+          options: ['Passe', 'Code', 'Clé', 'Verrou'],
+          correctAnswer: 'Passe',
+          explanation: 'Le mot de passe est ta première protection pour tes comptes en ligne !',
+        },
+        {
+          question: 'Quand on utilise Internet pour embêter quelqu\'un, c\'est du cyber...',
+          options: ['Jeu', 'Harcèlement', 'Code', 'Piratage'],
+          correctAnswer: 'Harcèlement',
+          explanation: 'Le cyberharcèlement est grave : utiliser Internet pour faire peur à quelqu\'un n\'est jamais acceptable !',
         },
       ],
     },

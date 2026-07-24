@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { motion } from 'framer-motion'
 import { useAppStore } from '@/lib/store'
 import { getRank } from '@/lib/ranks'
@@ -14,6 +14,30 @@ interface RecentActivity {
   score: number
   starsEarned: number
   updatedAt: string
+}
+
+// Animated counter component
+function DashboardCounter({ target, duration = 1500 }: { target: number; duration?: number }) {
+  const [display, setDisplay] = useState(0)
+  const startedRef = useRef(false)
+
+  useEffect(() => {
+    if (startedRef.current) return
+    startedRef.current = true
+    const startTime = Date.now()
+
+    const tick = () => {
+      const elapsed = Date.now() - startTime
+      const progress = Math.min(elapsed / duration, 1)
+      const eased = 1 - Math.pow(1 - progress, 3)
+      setDisplay(Math.round(target * eased))
+      if (progress < 1) requestAnimationFrame(tick)
+    }
+    const timer = setTimeout(() => requestAnimationFrame(tick), 300)
+    return () => clearTimeout(timer)
+  }, [target, duration])
+
+  return <>{display.toLocaleString('fr-FR')}</>
 }
 
 export function ChildDashboardPage() {
@@ -104,8 +128,8 @@ export function ChildDashboardPage() {
           <button onClick={() => navigate('world-map')} className="text-sm text-muted-foreground hover:text-foreground">
             ← Monde
           </button>
-          <h1 className="font-black text-lg gradient-text">Mon Profil</h1>
-          <button onClick={() => navigate('world-map')} className="text-sm font-bold text-coral">
+          <h1 className="font-black text-lg rainbow-text">Mon Profil</h1>
+          <button onClick={() => navigate('world-map')} className="text-sm font-bold text-coral squish">
             🗺️ Jouer
           </button>
         </div>
@@ -124,13 +148,13 @@ export function ChildDashboardPage() {
           <div className="relative flex flex-col sm:flex-row items-center gap-6">
             {/* Avatar with animated border */}
             <div className="relative">
-              <div className="w-28 h-28 rounded-full flex items-center justify-center shadow-xl p-1 gradient-animate breathe" style={{ background: `linear-gradient(135deg, ${rankColor}, #FF6B6B, ${rankColor})` }}>
+              <div className="w-28 h-28 rounded-full flex items-center justify-center shadow-xl p-1 gradient-animate breathe glow-ring" style={{ background: `linear-gradient(135deg, ${rankColor}, #FF6B6B, ${rankColor})` }}>
                 <div className="w-full h-full rounded-full bg-gradient-to-br from-coral to-pink flex items-center justify-center">
                   <span className="text-5xl">{avatarEmoji}</span>
                 </div>
               </div>
               {/* Level badge */}
-              <div className="absolute -bottom-1 -right-1 w-10 h-10 rounded-full bg-gradient-to-br from-sun to-orange flex items-center justify-center text-sm font-black text-white shadow-md glowing-badge">
+              <div className="absolute -bottom-1 -right-1 w-10 h-10 rounded-full bg-gradient-to-br from-sun to-orange flex items-center justify-center text-sm font-black text-white shadow-md glowing-badge celebrate" style={{ animationDelay: '0.5s' }}>
                 {currentChild.level}
               </div>
             </div>
@@ -139,34 +163,34 @@ export function ChildDashboardPage() {
             <div className="flex-1 text-center sm:text-left">
               <div className="flex items-center justify-center sm:justify-start gap-2 mb-1">
                 <h2 className="text-2xl font-black">{currentChild.name}</h2>
-                <span className="text-xl floating-badge">{rankEmoji}</span>
+                <span className="text-xl float-badge-bob">{rankEmoji}</span>
               </div>
               <div className="flex items-center justify-center sm:justify-start gap-2 mb-3">
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold text-white" style={{ backgroundColor: rankColor }}>
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold text-white magic-sparkle" style={{ backgroundColor: rankColor }}>
                   {title}
                 </span>
                 <span className="text-xs text-muted-foreground">{currentChild.age} ans</span>
               </div>
 
-              {/* Level progress */}
+              {/* Animated XP progress bar with gradient fill and shimmer */}
               <div className="max-w-xs mx-auto sm:mx-0">
                 <div className="flex justify-between text-xs text-muted-foreground mb-1">
                   <span className="font-bold" style={{ color: rankColor }}>Niveau {currentChild.level}</span>
                   <span>{currentChild.xp} / {xpForNextLevel} XP</span>
                 </div>
-                <div className="w-full h-3.5 rounded-full bg-black/5 overflow-hidden">
+                <div className="w-full h-4 rounded-full bg-black/5 overflow-hidden progress-bar-gradient">
                   <motion.div
-                    className="h-full rounded-full shimmer"
-                    style={{ background: `linear-gradient(90deg, ${rankColor}, ${rankColor}cc)` }}
+                    className="h-full rounded-full shimmer-progress xp-bar-gradient"
                     initial={{ width: 0 }}
                     animate={{ width: `${xpProgress}%` }}
                     transition={{ delay: 0.3, duration: 1.2 }}
+                    style={{ position: 'relative', zIndex: 1, background: `linear-gradient(90deg, ${rankColor}, ${rankColor}cc)` }}
                   />
                 </div>
               </div>
             </div>
 
-            {/* Stats */}
+            {/* Stats with icons and color-coded values */}
             <div className="flex sm:flex-col gap-4 sm:gap-3">
               {[
                 { emoji: '⭐', value: currentChild.stars, label: 'Étoiles', color: '#FFD93D' },
@@ -175,10 +199,15 @@ export function ChildDashboardPage() {
               ].map((s) => (
                 <motion.div
                   key={s.label}
-                  whileHover={{ scale: 1.1 }}
-                  className="text-center"
+                  whileHover={{ scale: 1.1, y: -2 }}
+                  className="text-center p-2 rounded-xl stat-card-colored squish"
+                  style={{ backgroundColor: `${s.color}08`, minWidth: '72px' }}
                 >
-                  <div className="text-2xl font-black counter-animate" style={{ color: s.color }}>{s.emoji} {s.value}</div>
+                  <div className="absolute top-0 left-0 w-1 h-full rounded-l-xl" style={{ backgroundColor: s.color }} />
+                  <span className="text-xl">{s.emoji}</span>
+                  <div className="text-lg font-black" style={{ color: s.color }}>
+                    <DashboardCounter target={s.value} />
+                  </div>
                   <div className="text-[10px] text-muted-foreground">{s.label}</div>
                 </motion.div>
               ))}
@@ -186,13 +215,13 @@ export function ChildDashboardPage() {
           </div>
         </motion.div>
 
-        {/* Quick Stats */}
+        {/* Quick Stats - Better stat cards with icons and color-coded values */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
           {[
-            { emoji: '🌍', label: 'Mondes visités', value: worlds.filter(w => w.completedCount > 0).length, total: worlds.length, color: '#4D96FF' },
-            { emoji: '🎮', label: 'Activités', value: completedActivities, total: totalActivities, color: '#6BCB77' },
-            { emoji: '🏆', label: 'Succès', value: unlockedAchievements.length, total: achievements.length, color: '#FFD93D' },
-            { emoji: '⚡', label: 'XP Total', value: currentChild.xp, total: null, color: '#FF6B6B' },
+            { emoji: '🌍', label: 'Mondes visités', value: worlds.filter(w => w.completedCount > 0).length, total: worlds.length, color: '#4D96FF', bgColor: 'from-sky/15 to-sky/5' },
+            { emoji: '🎮', label: 'Activités', value: completedActivities, total: totalActivities, color: '#6BCB77', bgColor: 'from-lime/15 to-lime/5' },
+            { emoji: '🏆', label: 'Succès', value: unlockedAchievements.length, total: achievements.length, color: '#FFD93D', bgColor: 'from-sun/15 to-sun/5' },
+            { emoji: '⚡', label: 'XP Total', value: currentChild.xp, total: null, color: '#FF6B6B', bgColor: 'from-coral/15 to-coral/5' },
           ].map((stat, i) => (
             <motion.div
               key={stat.label}
@@ -200,12 +229,13 @@ export function ChildDashboardPage() {
               animate={{ scale: 1, opacity: 1 }}
               transition={{ delay: 0.2 + i * 0.1, type: 'spring' }}
               whileHover={{ y: -4, shadow: 'lg' }}
-              className="rounded-xl p-4 shadow-md text-center border border-border/30 card-tilt"
-              style={{ background: `linear-gradient(135deg, ${stat.color}10, ${stat.color}05)` }}
+              className={`rounded-xl p-4 shadow-md text-center border border-border/30 card-tilt squish bg-gradient-to-br ${stat.bgColor} stat-card-colored relative overflow-hidden`}
             >
-              <span className="text-2xl">{stat.emoji}</span>
-              <div className="text-xl font-black mt-1 counter-animate" style={{ color: stat.color }}>
-                {stat.value}{stat.total ? <span className="text-sm text-muted-foreground font-normal">/{stat.total}</span> : ''}
+              <div className="absolute top-0 left-0 w-1 h-full rounded-l-xl" style={{ backgroundColor: stat.color }} />
+              <span className="text-2xl block mb-1">{stat.emoji}</span>
+              <div className="text-xl font-black" style={{ color: stat.color }}>
+                <DashboardCounter target={stat.value} />
+                {stat.total ? <span className="text-sm text-muted-foreground font-normal">/{stat.total}</span> : ''}
               </div>
               <div className="text-xs text-muted-foreground">{stat.label}</div>
             </motion.div>
@@ -230,11 +260,14 @@ export function ChildDashboardPage() {
                   initial={{ x: -20, opacity: 0 }}
                   animate={{ x: 0, opacity: 1 }}
                   transition={{ delay: 0.6 + i * 0.08 }}
-                  className="bg-white rounded-xl p-3 shadow-sm flex items-center gap-3 border border-border/30"
+                  className="bg-white rounded-xl p-3 shadow-sm flex items-center gap-3 border border-border/30 hover:shadow-md transition-shadow squish stat-card-colored relative overflow-hidden"
                 >
+                  <div className="absolute top-0 left-0 w-1 h-full rounded-l-xl" style={{ 
+                    backgroundColor: activity.score >= 80 ? '#6BCB77' : activity.score >= 60 ? '#FFD93D' : '#FF6B6B' 
+                  }} />
                   {/* Timeline dot */}
                   <div className="flex flex-col items-center gap-0.5">
-                    <div className="w-3 h-3 rounded-full bg-coral shadow-sm" />
+                    <div className="w-3 h-3 rounded-full shadow-sm" style={{ backgroundColor: activity.score >= 80 ? '#6BCB77' : activity.score >= 60 ? '#FFD93D' : '#FF6B6B' }} />
                     {i < recentActivities.length - 1 && <div className="w-0.5 h-6 bg-gray-200" />}
                   </div>
                   {/* Content */}
@@ -246,7 +279,7 @@ export function ChildDashboardPage() {
                   </div>
                   {/* Score */}
                   <div className="text-right shrink-0">
-                    <div className="text-sm font-black text-coral">{activity.score}%</div>
+                    <div className="text-sm font-black" style={{ color: activity.score >= 80 ? '#6BCB77' : activity.score >= 60 ? '#FFD93D' : '#FF6B6B' }}>{activity.score}%</div>
                     <div className="text-xs">
                       {Array.from({ length: 3 }, (_, s) => (
                         <span key={s} className={s < activity.starsEarned ? 'text-sun' : 'text-gray-300'}>★</span>
@@ -264,7 +297,7 @@ export function ChildDashboardPage() {
           )}
         </motion.div>
 
-        {/* Achievements */}
+        {/* Achievements - with unlock animation and locked silhouettes */}
         <motion.div
           initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
@@ -281,31 +314,36 @@ export function ChildDashboardPage() {
                 key={ach.id}
                 initial={{ scale: 0, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
-                transition={{ delay: 0.9 + i * 0.04 }}
+                transition={{ delay: 0.9 + i * 0.04, type: ach.unlocked ? 'spring' : 'tween' }}
                 whileHover={{ scale: 1.05, y: -4 }}
-                className={`rounded-xl p-3 text-center shadow-sm transition-all cursor-default ${
+                className={`rounded-xl p-3 text-center shadow-sm transition-all cursor-default overflow-hidden relative ${
                   ach.unlocked
-                    ? 'glow-pulse bg-gradient-to-br from-sun/20 to-orange/20 border-2 border-sun/30'
-                    : 'bg-gray-50 opacity-40 border border-gray-200'
+                    ? 'glow-ring bg-gradient-to-br from-sun/20 to-orange/20 border-2 border-sun/30 achievement-unlocked'
+                    : 'bg-gray-50 border border-gray-200 achievement-locked'
                 }`}
+                style={{ animationDelay: ach.unlocked ? `${0.9 + i * 0.04}s` : '0s' }}
               >
-                <span className={`text-2xl block mb-1 ${ach.unlocked ? 'sparkle' : ''}`}>
+                {/* Shimmer for unlocked */}
+                {ach.unlocked && <div className="absolute inset-0 shimmer pointer-events-none" />}
+                <span className={`text-2xl block mb-1 relative z-10 ${ach.unlocked ? 'sparkle' : ''}`}>
                   {ach.unlocked ? ach.emoji : '🔒'}
                 </span>
-                <div className="text-xs font-bold truncate">{ach.name}</div>
-                <div className="text-[9px] text-muted-foreground line-clamp-1">{ach.description}</div>
+                <div className="text-xs font-bold truncate relative z-10">{ach.unlocked ? ach.name : '???'}</div>
+                <div className="text-[9px] text-muted-foreground line-clamp-1 relative z-10">{ach.unlocked ? ach.description : 'Non débloqué'}</div>
               </motion.div>
             ))}
           </div>
         </motion.div>
 
-        {/* World Progress */}
+        {/* World Progress - with mini progress bars */}
         <motion.div
           initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 1 }}
         >
-          <h3 className="font-black text-lg mb-3">📊 Progression par monde</h3>
+          <h3 className="font-black text-lg mb-3 flex items-center gap-2">
+            📊 Progression par monde
+          </h3>
           <div className="space-y-3">
             {worlds.map((world, i) => {
               const pct = world.activityCount > 0 ? Math.round((world.completedCount / world.activityCount) * 100) : 0
@@ -315,8 +353,9 @@ export function ChildDashboardPage() {
                   initial={{ x: -20, opacity: 0 }}
                   animate={{ x: 0, opacity: 1 }}
                   transition={{ delay: 1.1 + i * 0.05 }}
-                  className="bg-white rounded-xl p-3 shadow-sm flex items-center gap-3 border border-border/30 hover:shadow-md transition-shadow float-shadow"
+                  className="bg-white rounded-xl p-3 shadow-sm flex items-center gap-3 border border-border/30 hover:shadow-md transition-shadow float-shadow squish stat-card-colored relative overflow-hidden"
                 >
+                  <div className="absolute top-0 left-0 w-1 h-full rounded-l-xl" style={{ backgroundColor: world.color }} />
                   <motion.span
                     className="text-2xl shrink-0"
                     animate={{ y: [0, -3, 0] }}
@@ -332,17 +371,21 @@ export function ChildDashboardPage() {
                         {pct > 0 && <span className="ml-1 font-bold" style={{ color: world.color }}>{pct}%</span>}
                       </span>
                     </div>
-                    <div className="w-full h-2 rounded-full bg-black/5 overflow-hidden">
+                    {/* Mini progress bar */}
+                    <div className="mini-progress-bar">
                       <motion.div
-                        className={`h-full rounded-full progress-fill ${pct === 100 ? 'glowing-badge' : ''}`}
-                        style={{ backgroundColor: world.color }}
+                        className={`mini-progress-bar-fill shimmer-progress ${pct === 100 ? 'progress-glow' : ''}`}
+                        style={{ 
+                          backgroundColor: world.color,
+                          width: `${pct}%`,
+                        }}
                         initial={{ width: 0 }}
                         animate={{ width: `${pct}%` }}
                         transition={{ delay: 1.2 + i * 0.05, duration: 0.8 }}
                       />
                     </div>
                   </div>
-                  {pct === 100 && <span className="text-lime text-lg shrink-0">✅</span>}
+                  {pct === 100 && <span className="text-lime text-lg shrink-0 celebrate">✅</span>}
                 </motion.div>
               )
             })}

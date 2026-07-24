@@ -1,11 +1,69 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { motion } from 'framer-motion'
 import { useAppStore } from '@/lib/store'
 import { RANK_EMOJIS, RANK_TITLES } from '@/lib/ranks'
 import { getAvatarEmoji } from '@/lib/utils'
 import type { WorldData, ActivityData } from '@/types'
+
+// Animated counter component
+function AnimatedStatCounter({ target, duration = 1500 }: { target: number; duration?: number }) {
+  const [display, setDisplay] = useState(0)
+  const hasStarted = useRef(false)
+
+  useEffect(() => {
+    if (hasStarted.current) return
+    hasStarted.current = true
+    const startTime = Date.now()
+
+    const tick = () => {
+      const elapsed = Date.now() - startTime
+      const progress = Math.min(elapsed / duration, 1)
+      const eased = 1 - Math.pow(1 - progress, 3)
+      setDisplay(Math.round(target * eased))
+      if (progress < 1) requestAnimationFrame(tick)
+    }
+    const timer = setTimeout(() => requestAnimationFrame(tick), 800)
+    return () => clearTimeout(timer)
+  }, [target, duration])
+
+  return <>{display.toLocaleString('fr-FR')}</>
+}
+
+// Progress Ring SVG component
+function ProgressRing({ progress, size = 56, strokeWidth = 4, color }: { progress: number; size?: number; strokeWidth?: number; color: string }) {
+  const radius = (size - strokeWidth) / 2
+  const circumference = 2 * Math.PI * radius
+  const offset = circumference - (progress / 100) * circumference
+
+  return (
+    <svg width={size} height={size} className="shrink-0">
+      <circle
+        cx={size / 2}
+        cy={size / 2}
+        r={radius}
+        fill="none"
+        stroke={color}
+        strokeOpacity={0.15}
+        strokeWidth={strokeWidth}
+      />
+      <circle
+        className="progress-ring-circle"
+        cx={size / 2}
+        cy={size / 2}
+        r={radius}
+        fill="none"
+        stroke={color}
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+        strokeDasharray={circumference}
+        strokeDashoffset={offset}
+        style={{ transition: 'stroke-dashoffset 1.2s cubic-bezier(0.4, 0, 0.2, 1)' }}
+      />
+    </svg>
+  )
+}
 
 export function WorldMapPage() {
   const navigate = useAppStore((s) => s.navigate)
@@ -21,6 +79,14 @@ export function WorldMapPage() {
   const [dailyChallenge, setDailyChallenge] = useState<{ world: WorldData; activity: ActivityData } | null>(null)
   const [showDailyBonus, setShowDailyBonus] = useState(false)
   const updateChildStats = useAppStore((s) => s.updateChildStats)
+  const [scrollY, setScrollY] = useState(0)
+
+  // Parallax scroll tracking
+  useEffect(() => {
+    const handleScroll = () => setScrollY(window.scrollY)
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [])
 
   useEffect(() => {
     const fetchWorlds = async () => {
@@ -153,8 +219,35 @@ export function WorldMapPage() {
     )
   }
 
+  const parallaxY1 = scrollY * 0.03
+  const parallaxY2 = scrollY * 0.06
+
   return (
     <div className="page-enter gradient-mesh min-h-screen relative">
+      {/* Parallax background blobs */}
+      <div
+        className="morph-blob parallax-blob"
+        style={{
+          top: '15%',
+          left: '-5%',
+          background: 'linear-gradient(135deg, rgba(255,107,107,0.12), rgba(255,217,61,0.08))',
+          animationDelay: '-2s',
+          transform: `translateY(${parallaxY1}px)`,
+        }}
+      />
+      <div
+        className="morph-blob parallax-blob"
+        style={{
+          top: '50%',
+          right: '-5%',
+          background: 'linear-gradient(135deg, rgba(77,150,255,0.12), rgba(107,203,119,0.08))',
+          animationDelay: '-4s',
+          width: '250px',
+          height: '250px',
+          transform: `translateY(${parallaxY2}px)`,
+        }}
+      />
+
       {/* Header */}
       <div className="gradient-shift bg-gradient-to-r from-coral/10 via-sky/10 to-lime/10 border-b border-border sticky top-0 z-10 backdrop-blur-sm">
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
@@ -167,7 +260,7 @@ export function WorldMapPage() {
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.9 }}
                 onClick={() => setShowTutorial(true)}
-                className="w-9 h-9 rounded-xl bg-white shadow-sm border border-border/50 flex items-center justify-center text-lg hover:shadow-md transition-shadow"
+                className="w-9 h-9 rounded-xl bg-white shadow-sm border border-border/50 flex items-center justify-center text-lg hover:shadow-md transition-shadow squish"
                 title="Aide"
               >
                 ❓
@@ -176,7 +269,7 @@ export function WorldMapPage() {
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
               onClick={() => navigate('leaderboard')}
-              className="w-9 h-9 rounded-xl bg-white shadow-sm border border-border/50 flex items-center justify-center text-lg hover:shadow-md transition-shadow"
+              className="w-9 h-9 rounded-xl bg-white shadow-sm border border-border/50 flex items-center justify-center text-lg hover:shadow-md transition-shadow squish"
             >
               🏆
             </motion.button>
@@ -184,7 +277,7 @@ export function WorldMapPage() {
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
               onClick={() => navigate('shop')}
-              className="w-9 h-9 rounded-xl bg-white shadow-sm border border-border/50 flex items-center justify-center text-lg hover:shadow-md transition-shadow"
+              className="w-9 h-9 rounded-xl bg-white shadow-sm border border-border/50 flex items-center justify-center text-lg hover:shadow-md transition-shadow squish"
             >
               🛒
             </motion.button>
@@ -192,7 +285,7 @@ export function WorldMapPage() {
               whileHover={{ rotate: 90, scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
               onClick={() => setShowSettings(true)}
-              className="w-9 h-9 rounded-xl bg-white shadow-sm border border-border/50 flex items-center justify-center text-lg hover:shadow-md transition-shadow"
+              className="w-9 h-9 rounded-xl bg-white shadow-sm border border-border/50 flex items-center justify-center text-lg hover:shadow-md transition-shadow squish"
             >
               ⚙️
             </motion.button>
@@ -212,7 +305,7 @@ export function WorldMapPage() {
                 <motion.div
                   initial={{ scale: 0 }}
                   animate={{ scale: 1 }}
-                  className="flex items-center gap-1 px-2 py-1 rounded-lg bg-coral/10 shadow-sm"
+                  className="streak-fire"
                 >
                   <motion.span animate={{ scale: [1, 1.2, 1] }} transition={{ duration: 1, repeat: Infinity }}>🔥</motion.span>
                   <span className="font-bold text-sm text-coral">{currentChild.streak}j</span>
@@ -226,7 +319,7 @@ export function WorldMapPage() {
               </div>
               <button
                 onClick={() => navigate('child-dashboard')}
-                className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white shadow-md hover:shadow-lg transition-shadow text-sm font-bold border-2 border-coral/20 hover:border-coral/40"
+                className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white shadow-md hover:shadow-lg transition-shadow text-sm font-bold border-2 border-coral/20 hover:border-coral/40 squish"
               >
                 <span className="text-xl">{getAvatarEmoji(currentChild.avatarSeed)}</span>
                 <span className="hidden sm:inline">{currentChild.name}</span>
@@ -277,7 +370,7 @@ export function WorldMapPage() {
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   onClick={handleCollectDailyBonus}
-                  className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-sun to-orange text-white font-black text-lg shadow-lg hover:shadow-xl transition-shadow"
+                  className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-sun to-orange text-white font-black text-lg shadow-lg hover:shadow-xl transition-shadow squish"
                 >
                   ✨ Collecter !
                 </motion.button>
@@ -293,7 +386,7 @@ export function WorldMapPage() {
           className="text-center mb-6"
         >
           <h1 className="text-3xl sm:text-4xl font-black mb-2">
-            <span className="gradient-text">Explore les mondes ! 🗺️</span>
+            <span className="rainbow-text">Explore les mondes ! 🗺️</span>
           </h1>
           <p className="text-muted-foreground">
             Choisis un monde pour commencer ton aventure
@@ -318,7 +411,7 @@ export function WorldMapPage() {
               <div className="relative z-10 flex flex-col sm:flex-row items-center gap-4">
                 <div className="flex items-center gap-3 flex-1">
                   <motion.span
-                    className="text-4xl sm:text-5xl floating-badge"
+                    className="text-4xl sm:text-5xl float-badge-bob"
                     animate={{ rotate: [0, 10, -10, 0] }}
                     transition={{ duration: 3, repeat: Infinity }}
                   >
@@ -345,7 +438,7 @@ export function WorldMapPage() {
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   onClick={handleDailyChallenge}
-                  className="px-6 py-3 rounded-xl font-bold text-white shadow-lg hover:shadow-xl transition-all hover:scale-105 active:scale-95 glow-pulse gradient-animate"
+                  className="px-6 py-3 rounded-xl font-bold text-white shadow-lg hover:shadow-xl transition-all hover:scale-105 active:scale-95 glow-pulse gradient-animate squish"
                   style={{
                     background: `linear-gradient(135deg, ${dailyChallenge.world.color}, ${dailyChallenge.world.color}cc)`,
                   }}
@@ -376,11 +469,11 @@ export function WorldMapPage() {
                 <button
                   onClick={() => !isLocked && handleSelectWorld(world)}
                   disabled={isLocked}
-                  className={`w-full text-left game-card card-tilt rounded-2xl p-5 shadow-lg transition-all duration-300 overflow-hidden ${
+                  className={`w-full text-left game-card card-tilt rounded-2xl p-5 shadow-lg transition-all duration-300 overflow-hidden relative ${
                     isLocked
-                      ? 'bg-gray-100 opacity-50 cursor-not-allowed scan-line'
+                      ? 'bg-gray-100 cursor-not-allowed locked-overlay'
                       : isComplete
-                      ? 'bg-white hover:shadow-xl ring-2'
+                      ? 'bg-white hover:shadow-xl ring-2 glow-ring'
                       : 'bg-white hover:shadow-xl'
                   } border border-border/50`}
                   style={{
@@ -394,45 +487,57 @@ export function WorldMapPage() {
                   {!isLocked && <div className="world-card-shine absolute inset-0 pointer-events-none" />}
 
                   <div className="relative z-10">
-                    <div className="flex items-start justify-between mb-3">
-                      <motion.div
-                        className="text-4xl"
-                        animate={!isLocked ? { y: [0, -5, 0] } : {}}
-                        transition={{ duration: 2, repeat: Infinity, delay: i * 0.3 }}
-                      >
-                        {isLocked ? '🔒' : isComplete ? '🏆' : world.emoji}
-                      </motion.div>
-                      <div className="flex items-center gap-1.5">
-                        {isComplete && (
-                          <motion.span
-                            initial={{ scale: 0 }}
-                            animate={{ scale: 1 }}
-                            className="text-sm font-bold text-lime"
-                          >
-                            ✓
-                          </motion.span>
-                        )}
-                        {progress > 0 && !isComplete && (
-                          <div className="flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold"
-                            style={{ backgroundColor: `${world.color}20`, color: world.color }}
-                          >
-                            {progress}%
+                    <div className="flex items-start gap-3 mb-3">
+                      {/* Progress ring around emoji */}
+                      <div className="relative shrink-0">
+                        {!isLocked && progress > 0 ? (
+                          <div className="relative flex items-center justify-center">
+                            <ProgressRing progress={progress} size={56} strokeWidth={4} color={world.color} />
+                            <span className="absolute text-2xl">
+                              {isComplete ? '🏆' : world.emoji}
+                            </span>
+                          </div>
+                        ) : (
+                          <div className="w-14 h-14 rounded-full flex items-center justify-center">
+                            <span className={`text-4xl ${isLocked ? 'lock-bounce' : ''}`}>
+                              {isLocked ? '🔒' : world.emoji}
+                            </span>
                           </div>
                         )}
                       </div>
-                    </div>
 
-                    <h3 className="text-lg font-black mb-1" style={{ color: world.color }}>
-                      {world.name}
-                    </h3>
-                    <p className="text-xs text-muted-foreground mb-3 line-clamp-2">
-                      {world.description}
-                    </p>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-1.5 mb-1">
+                          {isComplete && (
+                            <motion.span
+                              initial={{ scale: 0 }}
+                              animate={{ scale: 1 }}
+                              className="text-sm font-bold text-lime"
+                            >
+                              ✓
+                            </motion.span>
+                          )}
+                          {progress > 0 && !isComplete && (
+                            <div className="flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold"
+                              style={{ backgroundColor: `${world.color}20`, color: world.color }}
+                            >
+                              {progress}%
+                            </div>
+                          )}
+                        </div>
+                        <h3 className="text-lg font-black mb-0.5 truncate" style={{ color: isLocked ? '#999' : world.color }}>
+                          {world.name}
+                        </h3>
+                        <p className="text-xs text-muted-foreground line-clamp-2">
+                          {world.description}
+                        </p>
+                      </div>
+                    </div>
 
                     {/* Progress bar */}
                     <div className="w-full h-2.5 rounded-full bg-black/5 mb-2 overflow-hidden">
                       <motion.div
-                        className={`h-full rounded-full progress-fill ${isComplete ? 'glowing-badge' : ''}`}
+                        className={`h-full rounded-full progress-fill shimmer-progress ${isComplete ? 'progress-glow' : ''}`}
                         style={{ backgroundColor: world.color }}
                         initial={{ width: 0 }}
                         animate={{ width: `${progress}%` }}
@@ -451,7 +556,7 @@ export function WorldMapPage() {
                           {isComplete ? 'Rejouer →' : 'Jouer →'}
                         </motion.span>
                       )}
-                      {isLocked && <span className="text-xs">🔒 Niveau {world.unlockLevel}</span>}
+                      {isLocked && <span className="text-xs text-gray-400">🔒 Niveau {world.unlockLevel}</span>}
                     </div>
                   </div>
                 </button>
@@ -460,7 +565,7 @@ export function WorldMapPage() {
           })}
         </div>
 
-        {/* Stats summary at bottom */}
+        {/* Stats summary at bottom with animated counters */}
         {currentChild && (
           <motion.div
             initial={{ y: 20, opacity: 0 }}
@@ -474,16 +579,27 @@ export function WorldMapPage() {
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {[
-                { emoji: '🌍', label: 'Mondes explorés', value: `${worlds.filter(w => w.completedCount > 0).length}/${worlds.length}`, color: '#4D96FF' },
-                { emoji: '🎮', label: 'Activités complétées', value: `${worlds.reduce((s, w) => s + w.completedCount, 0)}/${worlds.reduce((s, w) => s + w.activityCount, 0)}`, color: '#6BCB77' },
-                { emoji: '⭐', label: 'Total étoiles', value: String(currentChild.stars), color: '#FFD93D' },
-                { emoji: '🏆', label: 'Rang', value: `${RANK_EMOJIS[Math.min(currentChild.level - 1, 20)]} ${RANK_TITLES[Math.min(currentChild.level - 1, 20)]}`, color: '#FF6B6B' },
+                { emoji: '🌍', label: 'Mondes explorés', value: worlds.filter(w => w.completedCount > 0).length, total: worlds.length, color: '#4D96FF' },
+                { emoji: '🎮', label: 'Activités complétées', value: worlds.reduce((s, w) => s + w.completedCount, 0), total: worlds.reduce((s, w) => s + w.activityCount, 0), color: '#6BCB77' },
+                { emoji: '⭐', label: 'Total étoiles', value: currentChild.stars, total: null, color: '#FFD93D' },
+                { emoji: '🏆', label: 'Rang', value: null, total: null, color: '#FF6B6B', display: `${RANK_EMOJIS[Math.min(currentChild.level - 1, 20)]} ${RANK_TITLES[Math.min(currentChild.level - 1, 20)]}` },
               ].map((s, i) => (
-                <div key={s.label} className="text-center p-2 rounded-xl" style={{ backgroundColor: `${s.color}10` }}>
+                <motion.div
+                  key={s.label}
+                  initial={{ scale: 0, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ delay: 1.3 + i * 0.1, type: 'spring' }}
+                  whileHover={{ y: -3 }}
+                  className="text-center p-3 rounded-xl border border-border/20 squish stat-card-colored"
+                  style={{ backgroundColor: `${s.color}10`, ['--stat-color' as string]: s.color }}
+                >
+                  <div className="absolute top-0 left-0 w-1 h-full rounded-l-xl" style={{ backgroundColor: s.color }} />
                   <span className="text-xl">{s.emoji}</span>
-                  <div className="text-sm font-black counter-animate" style={{ color: s.color }}>{s.value}</div>
+                  <div className="text-sm font-black" style={{ color: s.color }}>
+                    {s.display || (s.total !== null ? <><AnimatedStatCounter target={s.value || 0} />/{s.total}</> : <AnimatedStatCounter target={s.value || 0} />)}
+                  </div>
                   <div className="text-[10px] text-muted-foreground">{s.label}</div>
-                </div>
+                </motion.div>
               ))}
             </div>
           </motion.div>
