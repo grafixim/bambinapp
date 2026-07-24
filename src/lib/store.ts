@@ -61,6 +61,22 @@ interface AppState {
   addXPPopup: (amount: number, type: 'xp' | 'coins' | 'stars') => void
   removeXPPopup: (id: number) => void
 
+  // Shop
+  purchasedItems: string[]
+  purchaseItem: (itemId: string, cost: number) => boolean
+
+  // Accessibility
+  largeText: boolean
+  setLargeText: (v: boolean) => void
+  highContrast: boolean
+  setHighContrast: (v: boolean) => void
+  reduceMotion: boolean
+  setReduceMotion: (v: boolean) => void
+
+  // Tutorial
+  showTutorial: boolean
+  setShowTutorial: (show: boolean) => void
+
   // Reset
   resetApp: () => void
 }
@@ -83,6 +99,11 @@ const initialState = {
   soundEnabled: true,
   newAchievement: null as { name: string; emoji: string; description: string } | null,
   xpPopups: [] as Array<{ id: number; amount: number; type: 'xp' | 'coins' | 'stars' }>,
+  purchasedItems: [] as string[],
+  largeText: false,
+  highContrast: false,
+  reduceMotion: false,
+  showTutorial: false,
 }
 
 export const useAppStore = create<AppState>()(
@@ -144,6 +165,28 @@ export const useAppStore = create<AppState>()(
       },
       removeXPPopup: (id) => set({ xpPopups: get().xpPopups.filter((p) => p.id !== id) }),
 
+      purchaseItem: (itemId, cost) => {
+        const child = get().currentChild
+        if (!child) return false
+        const purchased = get().purchasedItems
+        if (purchased.includes(itemId)) return false
+        if (child.coins < cost) return false
+        set({
+          purchasedItems: [...purchased, itemId],
+          currentChild: { ...child, coins: child.coins - cost },
+        })
+        return true
+      },
+
+      largeText: false,
+      setLargeText: (v) => set({ largeText: v }),
+      highContrast: false,
+      setHighContrast: (v) => set({ highContrast: v }),
+      reduceMotion: false,
+      setReduceMotion: (v) => set({ reduceMotion: v }),
+      showTutorial: false,
+      setShowTutorial: (show) => set({ showTutorial: show }),
+
       resetApp: () => set(initialState),
     }),
     {
@@ -152,6 +195,10 @@ export const useAppStore = create<AppState>()(
         currentChild: state.currentChild,
         selectedAge: state.selectedAge,
         soundEnabled: state.soundEnabled,
+        purchasedItems: state.purchasedItems,
+        largeText: state.largeText,
+        highContrast: state.highContrast,
+        reduceMotion: state.reduceMotion,
       }),
     }
   )

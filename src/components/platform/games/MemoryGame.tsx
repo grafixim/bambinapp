@@ -1,5 +1,7 @@
 'use client'
 
+import { playFlip, playMatch, playMismatch } from '@/lib/sounds'
+
 import { useState, useMemo, useCallback, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import type { QuestionData } from '@/types'
@@ -58,6 +60,7 @@ export function MemoryGame({ questions, color, emoji, activityName, onFinish }: 
 
     // Flip the card
     setCards((prev) => prev.map((c) => c.id === cardId ? { ...c, isFlipped: true } : c))
+    playFlip()
 
     const newFlipped = [...flippedIds, cardId]
     setFlippedIds(newFlipped)
@@ -72,6 +75,7 @@ export function MemoryGame({ questions, color, emoji, activityName, onFinish }: 
       if (first.pairId === second.pairId && first.type !== second.type) {
         // Match found!
         setTimeout(() => {
+          playMatch()
           setCards((prev) => prev.map((c) =>
             c.pairId === first.pairId ? { ...c, isMatched: true } : c
           ))
@@ -81,6 +85,7 @@ export function MemoryGame({ questions, color, emoji, activityName, onFinish }: 
         }, 600)
       } else {
         // No match
+          playMismatch()
         setTimeout(() => {
           setCards((prev) => prev.map((c) =>
             newFlipped.includes(c.id) ? { ...c, isFlipped: false } : c

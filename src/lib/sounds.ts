@@ -158,6 +158,35 @@ export function playLocked() {
   playTone(300, 0.15, 'square', 0.1)
 }
 
+/** Mismatch error tone - softer than playWrong, kid-friendly */
+export function playMismatch() {
+  ensureAudioContext()
+  // Two quick descending "womp" tones with a warm feel
+  playTone(350, 0.08, 'triangle', 0.15)
+  playTone(280, 0.15, 'triangle', 0.12, 0.06)
+  playTone(220, 0.2, 'sine', 0.08, 0.15)
+}
+
+/** Subtle selection click - for tapping items in games */
+export function playSelect() {
+  ensureAudioContext()
+  // Quick bright pop
+  playTone(900, 0.04, 'sine', 0.12)
+  playTone(1100, 0.06, 'sine', 0.08, 0.03)
+}
+
+/** Cash register / cha-ching purchase sound */
+export function playPurchase() {
+  ensureAudioContext()
+  // Classic two-tone "ding-ding" cash register
+  playTone(1318.51, 0.15, 'sine', 0.2) // E6
+  playTone(1567.98, 0.2, 'sine', 0.18, 0.12) // G6
+  // Sparkle finish
+  playTone(2093.00, 0.1, 'sine', 0.1, 0.3) // C7
+  playTone(2637.02, 0.15, 'sine', 0.08, 0.38) // E7
+  playNoise(0.08, 0.04, 0.32)
+}
+
 /** Initialize audio on first user interaction */
 export function initAudio() {
   const handler = () => {

@@ -7,6 +7,8 @@ export type ViewType =
   | 'play-game'
   | 'child-dashboard'
   | 'parent-dashboard'
+  | 'leaderboard'
+  | 'shop'
 
 export interface ChildProfile {
   id: string

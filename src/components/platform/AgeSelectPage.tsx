@@ -41,7 +41,7 @@ export function AgeSelectPage() {
           </p>
         </motion.div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div className="stagger-in grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
           {AGE_GROUPS.map((group, i) => (
             <motion.button
               key={group.label}
@@ -51,7 +51,7 @@ export function AgeSelectPage() {
               whileHover={{ scale: 1.08, y: -5 }}
               whileTap={{ scale: 0.95 }}
               onClick={() => handleSelect(group.range[0])}
-              className="game-card card-tilt float-shadow gradient-shift relative overflow-hidden rounded-2xl p-6 text-center shadow-lg border-2 border-transparent hover:border-white/50 transition-all duration-300"
+              className="glass-card game-card magnetic-btn card-tilt float-shadow gradient-shift relative overflow-hidden rounded-2xl p-6 text-center shadow-lg border-2 border-transparent hover:border-white/50 transition-all duration-300"
               style={{
                 background: `linear-gradient(135deg, ${group.color}40, ${group.color}20)`,
               }}

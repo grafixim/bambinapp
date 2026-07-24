@@ -116,7 +116,7 @@ export function ChildDashboardPage() {
         <motion.div
           initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          className="ribbon bg-white rounded-2xl p-6 shadow-xl mb-6 relative overflow-hidden"
+          className="glass-card ribbon bg-white rounded-2xl p-6 shadow-xl mb-6 relative overflow-hidden"
         >
           {/* Decorative gradient */}
           <div className="absolute top-0 right-0 w-40 h-40 rounded-full opacity-10" style={{ background: `radial-gradient(circle, ${rankColor}, transparent)`, transform: 'translate(30%, -30%)' }} />
@@ -275,7 +275,7 @@ export function ChildDashboardPage() {
             🏆 Succès
             <span className="text-sm font-normal text-muted-foreground">({unlockedAchievements.length}/{achievements.length})</span>
           </h3>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+          <div className="stagger-in grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
             {achievements.map((ach, i) => (
               <motion.div
                 key={ach.id}

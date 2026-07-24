@@ -9,6 +9,12 @@ export function SettingsModal() {
   const setShowSettings = useAppStore((s) => s.setShowSettings)
   const soundEnabled = useAppStore((s) => s.soundEnabled)
   const setSoundEnabled = useAppStore((s) => s.setSoundEnabled)
+  const largeText = useAppStore((s) => s.largeText)
+  const setLargeText = useAppStore((s) => s.setLargeText)
+  const highContrast = useAppStore((s) => s.highContrast)
+  const setHighContrast = useAppStore((s) => s.setHighContrast)
+  const reduceMotion = useAppStore((s) => s.reduceMotion)
+  const setReduceMotion = useAppStore((s) => s.setReduceMotion)
 
   // Sync with SoundToggle's localStorage on mount
   const [mounted, setMounted] = useState(false)
@@ -71,7 +77,7 @@ export function SettingsModal() {
               </div>
 
               {/* Settings content */}
-              <div className="p-6 space-y-6">
+              <div className="p-6 space-y-4 custom-scrollbar" style={{maxHeight: '70vh'}}>
                 {/* Sound Toggle */}
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
@@ -97,6 +103,77 @@ export function SettingsModal() {
                       transition={{ type: 'spring', stiffness: 500, damping: 30 }}
                     />
                   </button>
+                </div>
+
+                {/* Divider */}
+                <div className="border-t border-border/50" />
+
+                {/* Accessibility Section */}
+                <div>
+                  <div className="flex items-center gap-3 mb-3">
+                    <span className="text-2xl">♿</span>
+                    <div>
+                      <p className="font-bold text-sm">Accessibilité</p>
+                      <p className="text-xs text-muted-foreground">Options pour tous</p>
+                    </div>
+                  </div>
+
+                  {/* Large Text Toggle */}
+                  <div className="flex items-center justify-between py-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-lg">🔤</span>
+                      <span className="text-sm font-medium">Gros texte</span>
+                    </div>
+                    <button
+                      onClick={() => setLargeText(!largeText)}
+                      className={`relative w-11 h-6 rounded-full transition-colors duration-200 ${largeText ? 'bg-coral' : 'bg-gray-300'}`}
+                      aria-label={largeText ? 'Désactiver le gros texte' : 'Activer le gros texte'}
+                    >
+                      <motion.div
+                        className="absolute top-0.5 w-5 h-5 rounded-full bg-white shadow-md"
+                        animate={{ left: largeText ? '1.375rem' : '0.125rem' }}
+                        transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+                      />
+                    </button>
+                  </div>
+
+                  {/* High Contrast Toggle */}
+                  <div className="flex items-center justify-between py-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-lg">◐</span>
+                      <span className="text-sm font-medium">Contraste élevé</span>
+                    </div>
+                    <button
+                      onClick={() => setHighContrast(!highContrast)}
+                      className={`relative w-11 h-6 rounded-full transition-colors duration-200 ${highContrast ? 'bg-coral' : 'bg-gray-300'}`}
+                      aria-label={highContrast ? 'Désactiver le contraste élevé' : 'Activer le contraste élevé'}
+                    >
+                      <motion.div
+                        className="absolute top-0.5 w-5 h-5 rounded-full bg-white shadow-md"
+                        animate={{ left: highContrast ? '1.375rem' : '0.125rem' }}
+                        transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+                      />
+                    </button>
+                  </div>
+
+                  {/* Reduced Motion Toggle */}
+                  <div className="flex items-center justify-between py-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-lg">⏸️</span>
+                      <span className="text-sm font-medium">Réduire les animations</span>
+                    </div>
+                    <button
+                      onClick={() => setReduceMotion(!reduceMotion)}
+                      className={`relative w-11 h-6 rounded-full transition-colors duration-200 ${reduceMotion ? 'bg-coral' : 'bg-gray-300'}`}
+                      aria-label={reduceMotion ? 'Activer les animations' : 'Réduire les animations'}
+                    >
+                      <motion.div
+                        className="absolute top-0.5 w-5 h-5 rounded-full bg-white shadow-md"
+                        animate={{ left: reduceMotion ? '1.375rem' : '0.125rem' }}
+                        transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+                      />
+                    </button>
+                  </div>
                 </div>
 
                 {/* Divider */}

@@ -3,6 +3,7 @@
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import type { QuestionData } from '@/types'
+import { playSelect, playMatch, playMismatch } from '@/lib/sounds'
 
 interface MatchingGameProps {
   questions: QuestionData[]
@@ -47,6 +48,7 @@ export function MatchingGame({ questions, color, emoji, activityName, onFinish }
   const handleQuestionTap = useCallback((questionId: string) => {
     if (matchedPairs.has(questionId)) return
     setSelectedQuestion(questionId === selectedQuestion ? null : questionId)
+    playSelect()
   }, [matchedPairs, selectedQuestion])
 
   const handleAnswerTap = useCallback((answerText: string) => {
@@ -59,11 +61,13 @@ export function MatchingGame({ questions, color, emoji, activityName, onFinish }
 
     if (question.correctAnswer === answerText) {
       // Correct match
+      playMatch()
       setMatchedPairs((prev) => new Set([...prev, selectedQuestion]))
       setMatchedAnswers((prev) => new Set([...prev, answerText]))
       setSelectedQuestion(null)
     } else {
       // Wrong match
+      playMismatch()
       setWrongPair({ q: question.question, a: answerText })
       setWrongAnswer(answerText)
       setTimeout(() => {

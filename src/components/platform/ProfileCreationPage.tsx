@@ -111,7 +111,7 @@ export function ProfileCreationPage() {
           className="mb-6"
         >
           <p className="text-sm font-bold text-muted-foreground mb-3">Choisis ton avatar :</p>
-          <div className="grid grid-cols-4 sm:grid-cols-6 gap-3 max-w-lg mx-auto">
+          <div className="stagger-in grid grid-cols-4 sm:grid-cols-6 gap-3 max-w-lg mx-auto">
             {AVATARS.map((avatar, i) => (
               <motion.button
                 key={avatar.seed}
@@ -144,7 +144,7 @@ export function ProfileCreationPage() {
           className="mb-6"
         >
           <div className="inline-flex flex-col items-center">
-            <div className="w-24 h-24 rounded-full bg-gradient-to-br from-lime/30 to-sky/30 flex items-center justify-center shadow-xl mb-2">
+            <div className="glass-card w-24 h-24 rounded-full bg-gradient-to-br from-lime/30 to-sky/30 flex items-center justify-center shadow-xl mb-2">
               <span className="text-6xl bounce-in">{selectedAvatar.emoji}</span>
             </div>
             <span className="text-sm font-bold text-muted-foreground">{selectedAvatar.label}</span>
@@ -189,7 +189,7 @@ export function ProfileCreationPage() {
             onClick={handleCreate}
             disabled={isLoading || !name.trim()}
             size="lg"
-            className="px-10 py-6 rounded-2xl bg-gradient-to-r from-coral to-pink text-white font-bold text-lg shadow-xl hover:shadow-2xl hover:scale-105 transition-all duration-300 disabled:opacity-50 disabled:scale-100"
+            className="magnetic-btn px-10 py-6 rounded-2xl bg-gradient-to-r from-coral to-pink text-white font-bold text-lg shadow-xl hover:shadow-2xl hover:scale-105 transition-all duration-300 disabled:opacity-50 disabled:scale-100"
           >
             {isLoading ? (
               <span className="flex items-center gap-2">

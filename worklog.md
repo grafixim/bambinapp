@@ -337,3 +337,121 @@ Priority Recommendations for Next Phase:
 8. Add sound effects to memory/dragdrop/matching game interactions (flip, match, etc.)
 9. Add offline mode with Service Worker caching
 10. Add i18n support for English language (currently French only)
+
+---
+Task ID: 6
+Agent: Main Developer
+Task: Add Leaderboard Page
+
+Work Log:
+- Added 'leaderboard' to ViewType union type in src/types/index.ts
+- Created API route /api/leaderboard/route.ts with GET endpoint
+  - Returns all children sorted by XP descending with computed rank
+  - Supports ?period=week query param to filter by lastPlayed (last 7 days)
+  - Selects only necessary fields for performance
+- Created LeaderboardPage.tsx component at src/components/platform/LeaderboardPage.tsx
+  - Podium display for top 3 with staggered heights (gold/silver/bronze gradient bars)
+  - 3D perspective podium with shimmer shine effects
+  - Full ranking list for all positions with staggered Framer Motion entrance
+  - Current child's row highlighted with coral gradient border and "C'est toi!" / "TOI" badge
+  - Weekly filter toggle (all-time vs this week) with animated pill buttons
+  - Animated medal emojis (🥇🥈🥉) for top 3, numeric rank for others
+  - Shows: rank, avatar emoji, name, level with rank emoji, XP, stars, coins
+  - Column headers for desktop layout, responsive mobile design
+  - Empty state with animated rocket emoji when no entries
+  - Prompt card when current child not yet in the ranking
+  - Back button to world-map page
+  - Uses gradient-text, shimmer, glow-pulse, floating-badge, breathe, star-twinkle CSS animations
+  - Uses getAvatarEmoji and getRank utility functions
+- Added leaderboard view rendering in page.tsx
+- Added 🏆 leaderboard button to WorldMapPage header (between back link and settings gear)
+- All code passes ESLint with 0 errors
+- Dev server running cleanly with no compilation errors
+
+Files Modified:
+1. /home/z/my-project/src/types/index.ts - Added 'leaderboard' to ViewType
+2. /home/z/my-project/src/app/page.tsx - Added LeaderboardPage import and view rendering
+3. /home/z/my-project/src/components/platform/WorldMapPage.tsx - Added 🏆 leaderboard navigation button
+
+Files Created:
+1. /home/z/my-project/src/app/api/leaderboard/route.ts - Leaderboard API endpoint
+2. /home/z/my-project/src/components/platform/LeaderboardPage.tsx - Full leaderboard page component
+
+Stage Summary:
+- Leaderboard feature fully implemented with podium, ranking list, and weekly filter
+- Kid-friendly design with animated podium, gradient backgrounds, shimmer effects
+- Responsive (mobile-first) with proper column headers for desktop
+- Current child highlighting with special "C'est toi!" badge
+- ESLint: 0 errors
+- Dev server: Running cleanly
+
+---
+
+## Session: Major Styling Enhancement + Sound Effects
+
+### PART A: New CSS Animations & Effects (globals.css)
+- Added 8 new CSS animation/effect classes appended to globals.css (lines 725-835)
+- `.morph-blob` + `@keyframes morphBlob` - Slowly morphing blob background with blur
+- `.ripple` + `:active::after` - Radial gradient ripple on click
+- `.glass-card` - Glassmorphism with backdrop-blur and subtle border
+- `.gradient-mesh` - Multi-color radial gradient mesh background
+- `.stagger-in` + `@keyframes staggerFadeIn` - Staggered fade-in for list children (up to 10)
+- `.magnetic-btn` + `:hover` - Scale up + lift + brightness on hover
+- `.scan-line` + `@keyframes scanDown` - Scanning light line across cards
+- `.custom-scrollbar` - Enhanced scrollbar with gradient thumb
+
+### PART B: CSS Applied to Pages
+- **WelcomePage.tsx**: gradient-mesh bg, 3 morph-blob decorations, glass-card CTA wrapper, magnetic-btn CTA
+- **WorldMapPage.tsx**: gradient-mesh bg, glass-card daily challenge, stagger-in world grid, scan-line locked cards
+- **ChildDashboardPage.tsx**: glass-card profile, stagger-in achievements grid, 2 morph-blob decorations
+- **AgeSelectPage.tsx**: stagger-in age grid, glass-card + magnetic-btn on each age card
+- **ProfileCreationPage.tsx**: glass-card avatar preview, stagger-in avatar grid, magnetic-btn create button
+- **WorldDetailPage.tsx**: stagger-in activity list, glass-card header
+
+### PART C: Sound Effects Enhancement
+- Enhanced sounds.ts with 3 new kid-friendly Web Audio API sounds
+- `playMismatch()` - Warm descending triangle/sine tones
+- `playSelect()` - Quick bright pop (900Hz to 1100Hz)
+- `playPurchase()` - Cash register cha-ching (E6 to G6 to C7 to E7 + sparkle)
+- Added sound calls to all 3 games (MemoryGame, DragDropGame, MatchingGame)
+- ESLint: 0 errors
+10. Production build: successful (all 11 routes)
+
+---
+Current Project Status (as of Round 5):
+- Platform is stable, feature-rich, and fully functional
+- 7 learning worlds with ~28 activities (mix of quiz/memory/dragdrop/matching)
+- 5 game engines: quiz, memory, drag-drop, matching, puzzle (fallback to matching)
+- Full gamification: XP, 20 levels with rank system, coins, stars, streaks, 12 achievements
+- Parent dashboard with PIN protection, 4 Recharts charts, per-world progress
+- Child dashboard with profile, rank system, recent activities, achievements, world progress
+- Daily Challenge feature with date-based activity selection
+- Daily Login Bonus (+20 XP, +10 coins on first visit each day)
+- Settings Modal (sound, language, theme, accessibility options)
+- Achievement Toast notifications + XP/Coins/Stars floating popup animations
+- Sound toggle floating button
+- Rich animated UI with 30+ CSS animation classes
+- NEW: Leaderboard page with podium display and rankings
+- NEW: Shop page with 24 purchasable items (frames, backgrounds, badges, power-ups)
+- NEW: Tutorial overlay system (5-step walkthrough for first-time users)
+- NEW: Accessibility features (high contrast, large text, reduced motion, keyboard navigation)
+- NEW: 8 CSS effects (morph-blob, glass-card, gradient-mesh, stagger-in, magnetic-btn, scan-line, custom-scrollbar, ripple)
+- NEW: Sound effects for game interactions (flip, match, mismatch, select, purchase)
+- ESLint: 0 errors | Production build: successful (11 routes)
+
+Unresolved Issues / Risks:
+1. Sandbox OOM: Dev/production server killed by OOM after 30-90s (sandbox ~800MB RAM limit). Not a code bug.
+2. Agent-browser network isolation: Cannot test UI in browser. Code verified via API + production build.
+3. Sound effects may not play due to browser autoplay policy (requires user interaction first).
+4. Weekly activity chart in parent dashboard uses simulated data (no actual daily tracking).
+5. Memory/DragDrop/Matching games reuse quiz-format questions (work correctly but could use dedicated formatting).
+6. Seed data could be expanded to 6+ activities per world (currently ~4 per world).
+
+Priority Recommendations for Next Phase:
+1. Add difficulty scaling per age group (easier questions for 3-6, harder for 9-12)
+2. Add teacher/classroom mode with multiple child accounts per class
+3. Add more activities per world (target 6-8 per world)
+4. Implement actual daily/weekly activity tracking for parent dashboard charts
+5. Add SVG illustration library (replace emoji-based rendering with custom illustrations)
+6. Add offline mode with Service Worker caching
+7. Add i18n support for English language

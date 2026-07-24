@@ -3,6 +3,7 @@
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import type { QuestionData } from '@/types'
+import { playSelect, playMatch, playMismatch } from '@/lib/sounds'
 
 interface DragDropGameProps {
   questions: QuestionData[]
@@ -54,6 +55,7 @@ export function DragDropGame({ questions, color, emoji, activityName, onFinish }
   )
 
   const handleDragStart = (e: React.DragEvent, questionId: string) => {
+    playSelect()
     setDraggedId(questionId)
     e.dataTransfer.effectAllowed = 'move'
     e.dataTransfer.setData('text/plain', questionId)
@@ -81,11 +83,13 @@ export function DragDropGame({ questions, color, emoji, activityName, onFinish }
         prev.map((z, i) => i === zoneIndex ? { ...z, questionId, isCorrect: true } : z)
       )
       setMatchedCount((m) => m + 1)
+      playMatch()
     } else {
       setDropZones((prev) =>
         prev.map((z, i) => i === zoneIndex ? { ...z, isCorrect: false } : z)
       )
       setWrongPair({ q: question.question, a: zone.answer })
+      playMismatch()
       setTimeout(() => {
         setDropZones((prev) => prev.map((z) => ({ ...z, isCorrect: null })))
         setWrongPair(null)
@@ -99,6 +103,7 @@ export function DragDropGame({ questions, color, emoji, activityName, onFinish }
   const [selectedQuestion, setSelectedQuestion] = useState<string | null>(null)
 
   const handleQuestionTap = (questionId: string) => {
+    playSelect()
     setSelectedQuestion(questionId === selectedQuestion ? null : questionId)
   }
 

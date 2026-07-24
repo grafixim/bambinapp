@@ -15,6 +15,7 @@ export function WorldMapPage() {
   const setCurrentActivity = useAppStore((s) => s.setCurrentActivity)
   const setWorlds = useAppStore((s) => s.setWorlds)
   const setShowSettings = useAppStore((s) => s.setShowSettings)
+  const setShowTutorial = useAppStore((s) => s.setShowTutorial)
   const worlds = useAppStore((s) => s.worlds)
   const [loading, setLoading] = useState(true)
   const [dailyChallenge, setDailyChallenge] = useState<{ world: WorldData; activity: ActivityData } | null>(null)
@@ -153,7 +154,7 @@ export function WorldMapPage() {
   }
 
   return (
-    <div className="page-enter min-h-screen relative">
+    <div className="page-enter gradient-mesh min-h-screen relative">
       {/* Header */}
       <div className="gradient-shift bg-gradient-to-r from-coral/10 via-sky/10 to-lime/10 border-b border-border sticky top-0 z-10 backdrop-blur-sm">
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
@@ -161,6 +162,32 @@ export function WorldMapPage() {
             <button onClick={() => navigate('welcome')} className="text-sm text-muted-foreground hover:text-foreground transition-colors">
               ← Accueil
             </button>
+            <div className="flex items-center gap-2">
+              <motion.button
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.9 }}
+                onClick={() => setShowTutorial(true)}
+                className="w-9 h-9 rounded-xl bg-white shadow-sm border border-border/50 flex items-center justify-center text-lg hover:shadow-md transition-shadow"
+                title="Aide"
+              >
+                ❓
+              </motion.button>
+              <motion.button
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.9 }}
+              onClick={() => navigate('leaderboard')}
+              className="w-9 h-9 rounded-xl bg-white shadow-sm border border-border/50 flex items-center justify-center text-lg hover:shadow-md transition-shadow"
+            >
+              🏆
+            </motion.button>
+            <motion.button
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.9 }}
+              onClick={() => navigate('shop')}
+              className="w-9 h-9 rounded-xl bg-white shadow-sm border border-border/50 flex items-center justify-center text-lg hover:shadow-md transition-shadow"
+            >
+              🛒
+            </motion.button>
             <motion.button
               whileHover={{ rotate: 90, scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
@@ -169,6 +196,7 @@ export function WorldMapPage() {
             >
               ⚙️
             </motion.button>
+            </div>
           </div>
           {currentChild && (
             <div className="flex items-center gap-2 sm:gap-3 flex-wrap justify-end">
@@ -281,7 +309,7 @@ export function WorldMapPage() {
             className="mb-8"
           >
             <div
-              className="relative rounded-2xl p-5 shadow-xl overflow-hidden shimmer"
+              className="relative rounded-2xl p-5 shadow-xl overflow-hidden shimmer glass-card"
               style={{
                 background: `linear-gradient(135deg, ${dailyChallenge.world.color}20, ${dailyChallenge.world.color}08)`,
                 border: `2px solid ${dailyChallenge.world.color}30`,
@@ -330,7 +358,7 @@ export function WorldMapPage() {
         )}
 
         {/* World Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <div className="stagger-in grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {worlds.map((world, i) => {
             const isLocked = currentChild && world.unlockLevel > currentChild.level
             const progress = world.activityCount > 0
@@ -350,7 +378,7 @@ export function WorldMapPage() {
                   disabled={isLocked}
                   className={`w-full text-left game-card card-tilt rounded-2xl p-5 shadow-lg transition-all duration-300 overflow-hidden ${
                     isLocked
-                      ? 'bg-gray-100 opacity-50 cursor-not-allowed'
+                      ? 'bg-gray-100 opacity-50 cursor-not-allowed scan-line'
                       : isComplete
                       ? 'bg-white hover:shadow-xl ring-2'
                       : 'bg-white hover:shadow-xl'

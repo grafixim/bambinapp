@@ -10,15 +10,21 @@ import { GamePlayPage } from '@/components/platform/GamePlayPage'
 import { GameResultPage } from '@/components/platform/GameResultPage'
 import { ChildDashboardPage } from '@/components/platform/ChildDashboardPage'
 import { ParentDashboardPage } from '@/components/platform/ParentDashboardPage'
+import { ShopPage } from '@/components/platform/ShopPage'
+import { LeaderboardPage } from '@/components/platform/LeaderboardPage'
 import { Confetti } from '@/components/platform/Confetti'
 import { SoundToggle } from '@/components/platform/SoundToggle'
 import { SettingsModal } from '@/components/platform/SettingsModal'
 import { AchievementToast } from '@/components/platform/AchievementToast'
 import { XPPopup } from '@/components/platform/XPPopup'
+import { TutorialOverlay } from '@/components/platform/TutorialOverlay'
 import { useEffect } from 'react'
 
 export default function Home() {
   const currentView = useAppStore((s) => s.currentView)
+  const largeText = useAppStore((s) => s.largeText)
+  const highContrast = useAppStore((s) => s.highContrast)
+  const reduceMotion = useAppStore((s) => s.reduceMotion)
 
   // Auto-seed on first visit
   useEffect(() => {
@@ -26,8 +32,10 @@ export default function Home() {
   }, [])
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <main className="flex-1 relative">
+    <div className={`min-h-screen flex flex-col ${largeText ? 'large-text' : ''} ${highContrast ? 'high-contrast' : ''} ${reduceMotion ? 'reduce-motion' : ''}`}>
+      <a href="#main-content" className="skip-link">Aller au contenu principal</a>
+      <main id="main-content" className="flex-1 relative">
+        <TutorialOverlay />
         <SoundToggle />
         <SettingsModal />
         <AchievementToast />
@@ -41,6 +49,8 @@ export default function Home() {
         {currentView === 'play-game' && <GamePlayPage />}
         {currentView === 'child-dashboard' && <ChildDashboardPage />}
         {currentView === 'parent-dashboard' && <ParentDashboardPage />}
+        {currentView === 'shop' && <ShopPage />}
+        {currentView === 'leaderboard' && <LeaderboardPage />}
       </main>
       <footer className="mt-auto py-4 text-center relative overflow-hidden">
         {/* Rainbow gradient top border */}

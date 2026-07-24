@@ -83,7 +83,7 @@ export function WorldDetailPage() {
     <div className="min-h-screen">
       {/* Header */}
       <div
-        className="border-b border-border sticky top-0 z-10 backdrop-blur-sm"
+        className="border-b border-border sticky top-0 z-10 backdrop-blur-sm glass-card"
         style={{ background: `linear-gradient(90deg, ${color}15, ${color}05)` }}
       >
         <div className="max-w-4xl mx-auto px-4 py-3 flex items-center gap-4">
@@ -114,7 +114,7 @@ export function WorldDetailPage() {
           🎯 Choisis ton activité
         </motion.h1>
 
-        <div className="space-y-4">
+        <div className="stagger-in space-y-4">
           {currentActivities.map((activity, i) => (
             <motion.div
               key={activity.id}

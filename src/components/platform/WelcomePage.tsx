@@ -40,7 +40,12 @@ export function WelcomePage() {
   useEffect(() => { initAudio() }, [])
 
   return (
-    <div className="animated-bg page-enter min-h-screen flex flex-col items-center justify-center px-4 py-8 relative overflow-hidden">
+    <div className="animated-bg gradient-mesh page-enter min-h-screen flex flex-col items-center justify-center px-4 py-8 relative overflow-hidden">
+      {/* Morph blobs */}
+      <div className="morph-blob" style={{ top: '10%', left: '5%', animationDelay: '0s' }} />
+      <div className="morph-blob" style={{ top: '60%', right: '5%', background: 'linear-gradient(135deg, rgba(77,150,255,0.12), rgba(107,203,119,0.12))', animationDelay: '-3s', width: '250px', height: '250px' }} />
+      <div className="morph-blob" style={{ bottom: '10%', left: '30%', background: 'linear-gradient(135deg, rgba(255,217,61,0.1), rgba(155,89,182,0.1))', animationDelay: '-5s', width: '200px', height: '200px' }} />
+
       {/* Floating background emojis */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         {floatingEmojis.map((emoji, i) => (
@@ -182,13 +187,13 @@ export function WelcomePage() {
           initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.6 }}
-          className="mb-10"
+          className="mb-10 glass-card rounded-3xl p-2 inline-block"
         >
           <motion.button
             onClick={() => navigate('age-select')}
             whileHover={{ scale: 1.06 }}
             whileTap={{ scale: 0.95 }}
-            className="breathe inline-flex items-center gap-3 px-10 py-4 rounded-2xl bg-gradient-to-r from-coral via-pink to-grape text-white font-bold text-xl shadow-xl hover:shadow-2xl transition-shadow gradient-shift"
+            className="magnetic-btn breathe inline-flex items-center gap-3 px-10 py-4 rounded-2xl bg-gradient-to-r from-coral via-pink to-grape text-white font-bold text-xl shadow-xl hover:shadow-2xl transition-shadow gradient-shift"
           >
             <motion.span animate={{ y: [0, -3, 0] }} transition={{ duration: 1.5, repeat: Infinity }}>🚀</motion.span>
             <span>C&apos;est parti !</span>
