@@ -21,6 +21,8 @@ export interface ChildProfile {
   stars: number
   streak: number
   lastPlayed: string | null
+  streakDays: string[]  // ISO date strings (e.g. '2025-07-19')
+  bestStreak: number     // best streak ever
 }
 
 export interface WorldData {

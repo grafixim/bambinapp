@@ -124,13 +124,39 @@ export const useAppStore = create<AppState>()(
       updateChildStats: (result) => {
         const child = get().currentChild
         if (!child) return
+        const today = new Date().toISOString().slice(0, 10)
+        const streakDays = [...child.streakDays]
+        // Add today if not already present
+        if (!streakDays.includes(today)) {
+          streakDays.push(today)
+          // Sort and keep last 90 days
+          streakDays.sort()
+          while (streakDays.length > 90) streakDays.shift()
+        }
+        // Calculate current streak (consecutive days ending today)
+        let currentStreak = 0
+        const sortedDays = [...streakDays].sort().reverse()
+        const checkDate = new Date(today)
+        for (const dayStr of sortedDays) {
+          const dayDate = new Date(dayStr)
+          const diffDays = Math.floor((checkDate.getTime() - dayDate.getTime()) / (1000 * 60 * 60 * 24))
+          if (diffDays === currentStreak || (currentStreak === 0 && diffDays === 0)) {
+            currentStreak++
+          } else if (diffDays > currentStreak) {
+            break
+          }
+        }
+        const bestStreak = Math.max(child.bestStreak, currentStreak)
         set({
           currentChild: {
             ...child,
             xp: child.xp + result.xpGained,
             coins: child.coins + result.coinsGained,
             stars: child.stars + result.starsEarned,
+            streak: currentStreak,
             lastPlayed: new Date().toISOString(),
+            streakDays,
+            bestStreak,
           },
         })
       },

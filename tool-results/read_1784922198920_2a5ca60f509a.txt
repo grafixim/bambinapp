@@ -1,0 +1,894 @@
+   445→}
+   446→
+   447→.star-animate {
+   448→  animation: twinkle 2s ease-in-out infinite;
+   449→}
+   450→
+   451→/* ============ GLOWING BADGE ============ */
+   452→.glowing-badge {
+   453→  box-shadow: 0 0 8px rgba(255, 217, 61, 0.5), 0 0 16px rgba(255, 217, 61, 0.2);
+   454→  animation: glowBadge 2s ease-in-out infinite;
+   455→}
+   456→@keyframes glowBadge {
+   457→  0%, 100% { box-shadow: 0 0 8px rgba(255, 217, 61, 0.5), 0 0 16px rgba(255, 217, 61, 0.2); }
+   458→  50% { box-shadow: 0 0 12px rgba(255, 217, 61, 0.7), 0 0 24px rgba(255, 217, 61, 0.3); }
+   459→}
+   460→
+   461→/* ============ SHIMMER ============ */
+   462→.shimmer {
+   463→  position: relative;
+   464→  overflow: hidden;
+   465→}
+   466→.shimmer::after {
+   467→  content: '';
+   468→  position: absolute;
+   469→  top: 0;
+   470→  left: -100%;
+   471→  width: 100%;
+   472→  height: 100%;
+   473→  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+   474→  animation: shimmerSlide 3s ease-in-out infinite;
+   475→}
+   476→@keyframes shimmerSlide {
+   477→  0% { left: -100%; }
+   478→  50%, 100% { left: 100%; }
+   479→}
+   480→
+   481→/* ============ FLOATING BADGE ============ */
+   482→.floating-badge {
+   483→  animation: floatBadge 3s ease-in-out infinite;
+   484→}
+   485→@keyframes floatBadge {
+   486→  0%, 100% { transform: translateY(0) rotate(0deg); }
+   487→  25% { transform: translateY(-6px) rotate(2deg); }
+   488→  75% { transform: translateY(3px) rotate(-1deg); }
+   489→}
+   490→
+   491→/* ============ GRADIENT ANIMATION ============ */
+   492→.gradient-animate {
+   493→  background-size: 200% 200%;
+   494→  animation: gradientShift 5s ease-in-out infinite;
+   495→}
+   496→@keyframes gradientShift {
+   497→  0%, 100% { background-position: 0% 50%; }
+   498→  50% { background-position: 100% 50%; }
+   499→}
+   500→
+   501→/* ============ NEON GLOW ============ */
+   502→.neon-coral { text-shadow: 0 0 8px rgba(255,107,107,0.5), 0 0 16px rgba(255,107,107,0.2); }
+   503→.neon-sky { text-shadow: 0 0 8px rgba(77,150,255,0.5), 0 0 16px rgba(77,150,255,0.2); }
+   504→.neon-lime { text-shadow: 0 0 8px rgba(107,203,119,0.5), 0 0 16px rgba(107,203,119,0.2); }
+   505→
+   506→/* ============ RESPONSIVE TWEAKS ============ */
+   507→@media (max-width: 640px) {
+   508→  .game-card:hover {
+   509→    transform: translateY(-4px) scale(1.01);
+   510→  }
+   511→}
+   512→
+   513→/* ============ PAGE TRANSITION ============ */
+   514→.page-enter {
+   515→  animation: pageEnter 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+   516→}
+   517→@keyframes pageEnter {
+   518→  from { opacity: 0; transform: translateY(20px) scale(0.98); }
+   519→  to { opacity: 1; transform: translateY(0) scale(1); }
+   520→}
+   521→
+   522→/* ============ GRADIENT SHIFT ============ */
+   523→.gradient-shift {
+   524→  background-size: 200% 200%;
+   525→  animation: gradientShift 3s ease-in-out infinite;
+   526→}
+   527→
+   528→/* ============ FLOAT SHADOW ============ */
+   529→.float-shadow {
+   530→  animation: floatShadow 3s ease-in-out infinite;
+   531→}
+   532→@keyframes floatShadow {
+   533→  0%, 100% { transform: translateY(0); box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+   534→  50% { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(0,0,0,0.15); }
+   535→}
+   536→
+   537→/* ============ GLOW PULSE ============ */
+   538→.glow-pulse {
+   539→  animation: glowPulse 2s ease-in-out infinite;
+   540→}
+   541→@keyframes glowPulse {
+   542→  0%, 100% { box-shadow: 0 0 5px rgba(255,107,107,0.3), 0 0 10px rgba(255,107,107,0.1); }
+   543→  50% { box-shadow: 0 0 15px rgba(255,107,107,0.5), 0 0 30px rgba(255,107,107,0.2); }
+   544→}
+   545→
+   546→/* ============ JELLY BOUNCE ============ */
+   547→.jelly-bounce {
+   548→  animation: jellyBounce 0.6s ease;
+   549→}
+   550→@keyframes jellyBounce {
+   551→  0% { transform: scale(1, 1); }
+   552→  25% { transform: scale(0.9, 1.1); }
+   553→  50% { transform: scale(1.1, 0.9); }
+   554→  75% { transform: scale(0.95, 1.05); }
+   555→  100% { transform: scale(1, 1); }
+   556→}
+   557→
+   558→/* ============ SLIDE UP FADE ============ */
+   559→.slide-up-fade {
+   560→  animation: slideUpFade 0.5s ease-out forwards;
+   561→}
+   562→@keyframes slideUpFade {
+   563→  from { opacity: 0; transform: translateY(30px); }
+   564→  to { opacity: 1; transform: translateY(0); }
+   565→}
+   566→
+   567→/* ============ WAVY TEXT ============ */
+   568→.wavy-text {
+   569→  display: inline-block;
+   570→  animation: wavyText 2s ease-in-out infinite;
+   571→}
+   572→@keyframes wavyText {
+   573→  0%, 100% { transform: translateY(0); }
+   574→  50% { transform: translateY(-5px); }
+   575→}
+   576→
+   577→/* ============ NUMBER COUNTER ============ */
+   578→.counter-animate {
+   579→  animation: counterPop 0.3s ease-out;
+   580→}
+   581→@keyframes counterPop {
+   582→  0% { transform: scale(1); }
+   583→  50% { transform: scale(1.3); }
+   584→  100% { transform: scale(1); }
+   585→}
+   586→
+   587→/* ============ RIBBON DECORATION ============ */
+   588→.ribbon {
+   589→  position: relative;
+   590→}
+   591→.ribbon::before {
+   592→  content: '';
+   593→  position: absolute;
+   594→  top: -2px;
+   595→  left: -2px;
+   596→  right: -2px;
+   597→  bottom: -2px;
+   598→  background: linear-gradient(135deg, #FF6B6B, #FFD93D, #4D96FF, #6BCB77, #9B59B6, #FF6B6B);
+   599→  background-size: 300% 300%;
+   600→  border-radius: inherit;
+   601→  z-index: -1;
+   602→  animation: ribbonRotate 4s linear infinite;
+   603→}
+   604→@keyframes ribbonRotate {
+   605→  0% { background-position: 0% 50%; }
+   606→  50% { background-position: 100% 50%; }
+   607→  100% { background-position: 0% 50%; }
+   608→}
+   609→
+   610→/* ============ TEXT GRADIENT ANIMATE ============ */
+   611→.text-gradient-animate {
+   612→  background: linear-gradient(90deg, #FF6B6B, #FFD93D, #6BCB77, #4D96FF, #9B59B6, #FF6B6B);
+   613→  background-size: 200% auto;
+   614→  -webkit-background-clip: text;
+   615→  background-clip: text;
+   616→  -webkit-text-fill-color: transparent;
+   617→  animation: textGradientMove 3s linear infinite;
+   618→}
+   619→@keyframes textGradientMove {
+   620→  0% { background-position: 0% center; }
+   621→  100% { background-position: 200% center; }
+   622→}
+   623→
+   624→/* ============ SKELETON LOADING ============ */
+   625→.skeleton {
+   626→  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+   627→  background-size: 200% 100%;
+   628→  animation: skeletonShimmer 1.5s ease-in-out infinite;
+   629→  border-radius: 8px;
+   630→}
+   631→@keyframes skeletonShimmer {
+   632→  0% { background-position: 200% 0; }
+   633→  100% { background-position: -200% 0; }
+   634→}
+   635→
+   636→/* ============ TOOLTIP BOUNCE ============ */
+   637→.tooltip-bounce {
+   638→  animation: tooltipBounce 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+   639→}
+   640→@keyframes tooltipBounce {
+   641→  0% { transform: scale(0); opacity: 0; }
+   642→  100% { transform: scale(1); opacity: 1; }
+   643→}
+   644→
+   645→/* ============ CARD TILT (3D HOVER) ============ */
+   646→.card-tilt {
+   647→  transition: transform 0.3s ease;
+   648→}
+   649→.card-tilt:hover {
+   650→  transform: perspective(800px) rotateY(-3deg) rotateX(2deg) translateY(-4px);
+   651→}
+   652→
+   653→/* ============ NEON BORDER ============ */
+   654→.neon-border {
+   655→  border: 2px solid transparent;
+   656→  background-clip: padding-box;
+   657→  position: relative;
+   658→}
+   659→.neon-border::after {
+   660→  content: '';
+   661→  position: absolute;
+   662→  inset: -2px;
+   663→  border-radius: inherit;
+   664→  background: linear-gradient(135deg, #FF6B6B, #4D96FF, #6BCB77, #FFD93D);
+   665→  background-size: 300% 300%;
+   666→  z-index: -1;
+   667→  animation: neonRotate 3s linear infinite;
+   668→  border-radius: inherit;
+   669→}
+   670→@keyframes neonRotate {
+   671→  0% { background-position: 0% 50%; }
+   672→  100% { background-position: 300% 50%; }
+   673→}
+   674→
+   675→/* ============ STAR TWINKLE ============ */
+   676→.star-twinkle {
+   677→  animation: starTwinkle 1.5s ease-in-out infinite;
+   678→}
+   679→@keyframes starTwinkle {
+   680→  0%, 100% { opacity: 1; transform: scale(1); }
+   681→  50% { opacity: 0.5; transform: scale(0.8); }
+   682→}
+   683→
+   684→/* ============ BREATHE ============ */
+   685→.breathe {
+   686→  animation: breathe 4s ease-in-out infinite;
+   687→}
+   688→@keyframes breathe {
+   689→  0%, 100% { transform: scale(1); }
+   690→  50% { transform: scale(1.05); }
+   691→}
+   692→
+   693→/* ============ PROGRESS GLOW (>80%) ============ */
+   694→.progress-glow {
+   695→  box-shadow: 0 0 8px rgba(255, 107, 107, 0.4), 0 0 16px rgba(255, 107, 107, 0.15);
+   696→}
+   697→
+   698→/* ============ HEART PULSE ============ */
+   699→.heart-pulse {
+   700→  display: inline-block;
+   701→  animation: heartPulse 1.2s ease-in-out infinite;
+   702→}
+   703→@keyframes heartPulse {
+   704→  0%, 100% { transform: scale(1); }
+   705→  15% { transform: scale(1.15); }
+   706→  30% { transform: scale(1); }
+   707→  45% { transform: scale(1.1); }
+   708→  60% { transform: scale(1); }
+   709→}
+   710→
+   711→/* ============ FLOAT EMOJI ============ */
+   712→.float-emoji {
+   713→  position: absolute;
+   714→  animation: floatEmoji linear infinite;
+   715→  pointer-events: none;
+   716→}
+   717→@keyframes floatEmoji {
+   718→  0% { transform: translateY(0) rotate(0deg); opacity: 0.6; }
+   719→  25% { transform: translateY(-8px) rotate(5deg); opacity: 0.8; }
+   720→  50% { transform: translateY(-4px) rotate(-3deg); opacity: 0.7; }
+   721→  75% { transform: translateY(-10px) rotate(3deg); opacity: 0.5; }
+   722→  100% { transform: translateY(0) rotate(0deg); opacity: 0.6; }
+   723→}
+   724→
+   725→/* ============ MORPHING BLOB BACKGROUND ============ */
+   726→.morph-blob {
+   727→  position: absolute;
+   728→  width: 300px;
+   729→  height: 300px;
+   730→  border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+   731→  background: linear-gradient(135deg, rgba(255,107,107,0.15), rgba(77,150,255,0.15));
+   732→  animation: morphBlob 8s ease-in-out infinite;
+   733→  filter: blur(40px);
+   734→  pointer-events: none;
+   735→}
+   736→@keyframes morphBlob {
+   737→  0%, 100% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; transform: rotate(0deg) scale(1); }
+   738→  25% { border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%; transform: rotate(90deg) scale(1.1); }
+   739→  50% { border-radius: 50% 60% 30% 60% / 30% 40% 70% 60%; transform: rotate(180deg) scale(0.95); }
+   740→  75% { border-radius: 60% 30% 60% 40% / 70% 50% 40% 60%; transform: rotate(270deg) scale(1.05); }
+   741→}
+   742→
+   743→/* ============ RIPPLE CLICK EFFECT ============ */
+   744→.ripple {
+   745→  position: relative;
+   746→  overflow: hidden;
+   747→}
+   748→.ripple::after {
+   749→  content: '';
+   750→  position: absolute;
+   751→  inset: 0;
+   752→  background: radial-gradient(circle at var(--ripple-x, 50%) var(--ripple-y, 50%), rgba(255,255,255,0.3), transparent 60%);
+   753→  opacity: 0;
+   754→  transition: opacity 0.3s;
+   755→}
+   756→.ripple:active::after { opacity: 1; }
+   757→
+   758→/* ============ GLASSMORPHISM CARD ============ */
+   759→.glass-card {
+   760→  background: rgba(255, 255, 255, 0.7);
+   761→  backdrop-filter: blur(20px);
+   762→  -webkit-backdrop-filter: blur(20px);
+   763→  border: 1px solid rgba(255, 255, 255, 0.3);
+   764→  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08), inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+   765→}
+   766→
+   767→/* ============ GRADIENT MESH BACKGROUND ============ */
+   768→.gradient-mesh {
+   769→  background:
+   770→    radial-gradient(at 20% 20%, rgba(255,107,107,0.1) 0%, transparent 50%),
+   771→    radial-gradient(at 80% 20%, rgba(77,150,255,0.1) 0%, transparent 50%),
+   772→    radial-gradient(at 50% 80%, rgba(107,203,119,0.1) 0%, transparent 50%),
+   773→    radial-gradient(at 80% 80%, rgba(255,217,61,0.08) 0%, transparent 50%);
+   774→}
+   775→
+   776→/* ============ STAGGERED ENTRANCE FOR LISTS ============ */
+   777→.stagger-in > * {
+   778→  opacity: 0;
+   779→  animation: staggerFadeIn 0.5s ease forwards;
+   780→}
+   781→.stagger-in > *:nth-child(1) { animation-delay: 0.05s; }
+   782→.stagger-in > *:nth-child(2) { animation-delay: 0.1s; }
+   783→.stagger-in > *:nth-child(3) { animation-delay: 0.15s; }
+   784→.stagger-in > *:nth-child(4) { animation-delay: 0.2s; }
+   785→.stagger-in > *:nth-child(5) { animation-delay: 0.25s; }
+   786→.stagger-in > *:nth-child(6) { animation-delay: 0.3s; }
+   787→.stagger-in > *:nth-child(7) { animation-delay: 0.35s; }
+   788→.stagger-in > *:nth-child(8) { animation-delay: 0.4s; }
+   789→.stagger-in > *:nth-child(9) { animation-delay: 0.45s; }
+   790→.stagger-in > *:nth-child(10) { animation-delay: 0.5s; }
+   791→@keyframes staggerFadeIn {
+   792→  from { opacity: 0; transform: translateY(15px); }
+   793→  to { opacity: 1; transform: translateY(0); }
+   794→}
+   795→
+   796→/* ============ MAGNETIC HOVER EFFECT FOR BUTTONS ============ */
+   797→.magnetic-btn {
+   798→  transition: transform 0.2s ease;
+   799→}
+   800→.magnetic-btn:hover {
+   801→  transform: scale(1.05) translateY(-2px);
+   802→  filter: brightness(1.1);
+   803→}
+   804→
+   805→/* ============ SCANNING LINE EFFECT FOR CARDS ============ */
+   806→.scan-line {
+   807→  position: relative;
+   808→  overflow: hidden;
+   809→}
+   810→.scan-line::before {
+   811→  content: '';
+   812→  position: absolute;
+   813→  top: 0;
+   814→  left: 0;
+   815→  right: 0;
+   816→  height: 2px;
+   817→  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent);
+   818→  animation: scanDown 3s ease-in-out infinite;
+   819→}
+   820→@keyframes scanDown {
+   821→  0% { top: 0; opacity: 1; }
+   822→  50% { opacity: 0.5; }
+   823→  100% { top: 100%; opacity: 0; }
+   824→}
+   825→
+   826→/* ============ ENHANCED SCROLLBAR ============ */
+   827→.custom-scrollbar {
+   828→  max-height: 400px;
+   829→  overflow-y: auto;
+   830→}
+   831→.custom-scrollbar::-webkit-scrollbar { width: 6px; }
+   832→.custom-scrollbar::-webkit-scrollbar-track { background: transparent; border-radius: 3px; }
+   833→.custom-scrollbar::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #FF6B6B, #4D96FF); border-radius: 3px; }
+   834→.custom-scrollbar::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #FF85A1, #6BCB77); }
+   835→
+   836→/* ============ ACCESSIBILITY: HIGH CONTRAST ============ */
+   837→.high-contrast {
+   838→  --background: #000000;
+   839→  --foreground: #FFFFFF;
+   840→  --card: #1A1A1A;
+   841→  --card-foreground: #FFFFFF;
+   842→  --muted: #333333;
+   843→  --muted-foreground: #CCCCCC;
+   844→  --border: #666666;
+   845→  --primary: #FF6B6B;
+   846→  --secondary: #FFD93D;
+   847→  --accent: #4D96FF;
+   848→  --input: #333333;
+   849→  --ring: #FF6B6B;
+   850→}
+   851→.high-contrast .game-card:hover {
+   852→  box-shadow: 0 12px 40px rgba(255, 255, 255, 0.2);
+   853→}
+   854→.high-contrast .star-filled { color: #FFD93D; filter: drop-shadow(0 0 6px rgba(255, 217, 61, 0.8)); }
+   855→.high-contrast .glow-text { text-shadow: 0 0 12px rgba(255, 107, 107, 0.6), 0 0 24px rgba(255, 107, 107, 0.3); }
+   856→
+   857→/* ============ ACCESSIBILITY: LARGE TEXT ============ */
+   858→.large-text { font-size: 18px; }
+   859→.large-text h1 { font-size: 2.5rem !important; }
+   860→.large-text h2 { font-size: 2rem !important; }
+   861→.large-text h3 { font-size: 1.5rem !important; }
+   862→.large-text p { font-size: 1.125rem !important; }
+   863→.large-text .text-sm { font-size: 1rem !important; }
+   864→.large-text .text-xs { font-size: 0.875rem !important; }
+   865→.large-text .text-lg { font-size: 1.375rem !important; }
+   866→.large-text button { min-height: 48px; }
+   867→
+   868→/* ============ ACCESSIBILITY: REDUCED MOTION ============ */
+   869→.reduce-motion *, .reduce-motion *::before, .reduce-motion *::after {
+   870→  animation-duration: 0.01ms !important;
+   871→  animation-iteration-count: 1 !important;
+   872→  transition-duration: 0.01ms !important;
+   873→}
+   874→
+   875→/* ============ ACCESSIBILITY: FOCUS VISIBLE ============ */
+   876→*:focus-visible {
+   877→  outline: 3px solid #FF6B6B;
+   878→  outline-offset: 2px;
+   879→  border-radius: 4px;
+   880→}
+   881→button:focus-visible, a:focus-visible {
+   882→  outline: 3px solid #FF6B6B;
+   883→  outline-offset: 2px;
+   884→}
+   885→
+   886→/* ============ ACCESSIBILITY: SKIP LINK ============ */
+   887→.skip-link {
+   888→  position: absolute;
+   889→  top: -100%;
+   890→  left: 50%;
+   891→  transform: translateX(-50%);
+   892→  z-index: 9999;
+   893→  padding: 12px 24px;
+   894→  background: #FF6B6B;
+   895→  color: white;
+   896→  border-radius: 0 0 12px 12px;
+   897→  font-weight: 700;
+   898→  transition: top 0.2s;
+   899→}
+   900→.skip-link:focus {
+   901→  top: 0;
+   902→}
+   903→
+   904→/* ============ SQUISH (scale Y then X on hover) ============ */
+   905→.squish {
+   906→  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+   907→}
+   908→.squish:hover {
+   909→  transform: scaleY(0.92) scaleX(1.06);
+   910→}
+   911→.squish:active {
+   912→  transform: scaleY(1.06) scaleX(0.94);
+   913→}
+   914→
+   915→/* ============ RAINBOW TEXT (animated color cycling) ============ */
+   916→.rainbow-text {
+   917→  background: linear-gradient(90deg, #FF6B6B, #FFD93D, #6BCB77, #4D96FF, #9B59B6, #FF85A1, #2EC4B6, #FF6B6B);
+   918→  background-size: 400% 100%;
+   919→  -webkit-background-clip: text;
+   920→  background-clip: text;
+   921→  -webkit-text-fill-color: transparent;
+   922→  animation: rainbowCycle 4s linear infinite;
+   923→}
+   924→@keyframes rainbowCycle {
+   925→  0% { background-position: 0% 50%; }
+   926→  100% { background-position: 400% 50%; }
+   927→}
+   928→
+   929→/* ============ TRAIL EFFECT (afterimage on moving elements) ============ */
+   930→.trail-effect {
+   931→  position: relative;
+   932→  transition: transform 0.3s ease;
+   933→}
+   934→.trail-effect::before,
+   935→.trail-effect::after {
+   936→  content: '';
+   937→  position: absolute;
+   938→  inset: 0;
+   939→  border-radius: inherit;
+   940→  opacity: 0;
+   941→  transition: opacity 0.15s, transform 0.3s;
+   942→  pointer-events: none;
+   943→  z-index: -1;
+   944→}
+   945→.trail-effect:hover::before {
+   946→  opacity: 0.3;
+   947→  background: inherit;
+   948→  transform: translateX(-4px) scale(0.97);
+   949→  filter: blur(3px);
+   950→}
+   951→.trail-effect:hover::after {
+   952→  opacity: 0.15;
+   953→  background: inherit;
+   954→  transform: translateX(-8px) scale(0.94);
+   955→  filter: blur(6px);
+   956→}
+   957→
+   958→/* ============ POP-IN (overshoot animation) ============ */
+   959→.pop-in {
+   960→  animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.4) forwards;
+   961→}
+   962→@keyframes popIn {
+   963→  0% { transform: scale(0); opacity: 0; }
+   964→  70% { transform: scale(1.12); opacity: 1; }
+   965→  85% { transform: scale(0.95); }
+   966→  100% { transform: scale(1); opacity: 1; }
+   967→}
+   968→
+   969→/* ============ GLOW RING (pulsing glow ring) ============ */
+   970→.glow-ring {
+   971→  position: relative;
+   972→}
+   973→.glow-ring::before {
+   974→  content: '';
+   975→  position: absolute;
+   976→  inset: -4px;
+   977→  border-radius: inherit;
+   978→  border: 2px solid transparent;
+   979→  background: linear-gradient(135deg, #FF6B6B, #FFD93D, #6BCB77, #4D96FF, #FF6B6B) border-box;
+   980→  -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+   981→  mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+   982→  -webkit-mask-composite: xor;
+   983→  mask-composite: exclude;
+   984→  animation: glowRingPulse 2s ease-in-out infinite;
+   985→  background-size: 200% 200%;
+   986→}
+   987→@keyframes glowRingPulse {
+   988→  0%, 100% { opacity: 0.5; transform: scale(1); background-position: 0% 50%; }
+   989→  50% { opacity: 1; transform: scale(1.02); background-position: 100% 50%; }
+   990→}
+   991→
+   992→/* ============ BOUNCE TEXT (bouncing individual letters) ============ */
+   993→.bounce-text {
+   994→  display: inline-flex;
+   995→  overflow: hidden;
+   996→}
+   997→.bounce-text > span {
+   998→  display: inline-block;
+   999→  animation: bounceLetter 0.6s ease infinite;
+  1000→}
+  1001→@keyframes bounceLetter {
+  1002→  0%, 100% { transform: translateY(0); }
+  1003→  40% { transform: translateY(-8px); }
+  1004→  60% { transform: translateY(-3px); }
+  1005→}
+  1006→
+  1007→/* ============ MAGIC SPARKLE (sparkle particles) ============ */
+  1008→.magic-sparkle {
+  1009→  position: relative;
+  1010→  overflow: visible;
+  1011→}
+  1012→.magic-sparkle::before,
+  1013→.magic-sparkle::after {
+  1014→  content: '✦';
+  1015→  position: absolute;
+  1016→  font-size: 10px;
+  1017→  color: #FFD93D;
+  1018→  opacity: 0;
+  1019→  pointer-events: none;
+  1020→}
+  1021→.magic-sparkle::before {
+  1022→  top: -8px;
+  1023→  right: -8px;
+  1024→  animation: sparkleFloat 1.8s ease-in-out infinite;
+  1025→}
+  1026→.magic-sparkle::after {
+  1027→  bottom: -6px;
+  1028→  left: -6px;
+  1029→  animation: sparkleFloat 1.8s ease-in-out infinite 0.6s;
+  1030→  content: '✧';
+  1031→  font-size: 8px;
+  1032→  color: #FF85A1;
+  1033→}
+  1034→@keyframes sparkleFloat {
+  1035→  0%, 100% { opacity: 0; transform: scale(0.5) rotate(0deg); }
+  1036→  25% { opacity: 1; transform: scale(1.2) rotate(90deg); }
+  1037→  50% { opacity: 0.6; transform: scale(0.8) rotate(180deg) translateY(-6px); }
+  1038→  75% { opacity: 1; transform: scale(1) rotate(270deg) translateY(-3px); }
+  1039→}
+  1040→
+  1041→/* ============ SHAKE (subtle horizontal shake for wrong answers) ============ */
+  1042→.shake {
+  1043→  animation: shakeAnim 0.5s ease-in-out;
+  1044→}
+  1045→@keyframes shakeAnim {
+  1046→  0%, 100% { transform: translateX(0); }
+  1047→  15% { transform: translateX(-6px); }
+  1048→  30% { transform: translateX(5px); }
+  1049→  45% { transform: translateX(-4px); }
+  1050→  60% { transform: translateX(3px); }
+  1051→  75% { transform: translateX(-2px); }
+  1052→}
+  1053→
+  1054→/* ============ CELEBRATE (scale up + rotate + sparkle) ============ */
+  1055→.celebrate {
+  1056→  animation: celebrateAnim 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  1057→}
+  1058→@keyframes celebrateAnim {
+  1059→  0% { transform: scale(0.5) rotate(0deg); opacity: 0.5; }
+  1060→  50% { transform: scale(1.15) rotate(5deg); opacity: 1; }
+  1061→  70% { transform: scale(0.95) rotate(-3deg); }
+  1062→  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  1063→}
+  1064→.celebrate::after {
+  1065→  content: '';
+  1066→  position: absolute;
+  1067→  inset: -10px;
+  1068→  border-radius: 50%;
+  1069→  background: radial-gradient(circle, rgba(255,217,61,0.3), transparent 70%);
+  1070→  animation: celebrateBurst 0.8s ease-out forwards;
+  1071→  pointer-events: none;
+  1072→}
+  1073→@keyframes celebrateBurst {
+  1074→  0% { transform: scale(0.5); opacity: 1; }
+  1075→  100% { transform: scale(2); opacity: 0; }
+  1076→}
+  1077→
+  1078→/* ============ FLOAT BADGE BOB (floating badge with bobbing) ============ */
+  1079→.float-badge-bob {
+  1080→  animation: floatBadgeBob 3s ease-in-out infinite;
+  1081→}
+  1082→@keyframes floatBadgeBob {
+  1083→  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  1084→  25% { transform: translateY(-8px) rotate(3deg); }
+  1085→  50% { transform: translateY(-3px) rotate(-1deg); }
+  1086→  75% { transform: translateY(-10px) rotate(2deg); }
+  1087→}
+  1088→
+  1089→/* ============ TICKING TIMER ICON ============ */
+  1090→.ticking-timer {
+  1091→  display: inline-block;
+  1092→  animation: tickingTimer 1s ease-in-out infinite;
+  1093→}
+  1094→@keyframes tickingTimer {
+  1095→  0%, 100% { transform: rotate(0deg); }
+  1096→  10% { transform: rotate(3deg); }
+  1097→  20% { transform: rotate(-2deg); }
+  1098→  30% { transform: rotate(0deg); }
+  1099→  100% { transform: rotate(0deg); }
+  1100→}
+  1101→
+  1102→/* ============ GRADIENT PROGRESS BAR GLOW ============ */
+  1103→.progress-bar-gradient {
+  1104→  position: relative;
+  1105→  overflow: hidden;
+  1106→  border-radius: 999px;
+  1107→}
+  1108→.progress-bar-gradient::before {
+  1109→  content: '';
+  1110→  position: absolute;
+  1111→  inset: 0;
+  1112→  background: linear-gradient(90deg, #FF6B6B, #FFD93D, #6BCB77, #4D96FF);
+  1113→  background-size: 200% 100%;
+  1114→  animation: gradientProgressMove 3s linear infinite;
+  1115→  border-radius: inherit;
+  1116→}
+  1117→.progress-bar-gradient .progress-bar-fill {
+  1118→  position: relative;
+  1119→  z-index: 1;
+  1120→  height: 100%;
+  1121→  border-radius: inherit;
+  1122→  background: rgba(255,255,255,0.9);
+  1123→  transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  1124→}
+  1125→.progress-bar-glow {
+  1126→  box-shadow: 0 0 10px rgba(255,107,107,0.4), 0 0 20px rgba(255,107,107,0.15);
+  1127→}
+  1128→@keyframes gradientProgressMove {
+  1129→  0% { background-position: 0% 50%; }
+  1130→  100% { background-position: 200% 50%; }
+  1131→}
+  1132→
+  1133→/* ============ SHIMMER PROGRESS BAR ============ */
+  1134→.shimmer-progress {
+  1135→  position: relative;
+  1136→  overflow: hidden;
+  1137→}
+  1138→.shimmer-progress::after {
+  1139→  content: '';
+  1140→  position: absolute;
+  1141→  top: 0;
+  1142→  left: -100%;
+  1143→  width: 60%;
+  1144→  height: 100%;
+  1145→  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
+  1146→  animation: shimmerProgressSlide 2s ease-in-out infinite;
+  1147→  border-radius: inherit;
+  1148→}
+  1149→@keyframes shimmerProgressSlide {
+  1150→  0% { left: -100%; }
+  1151→  100% { left: 200%; }
+  1152→}
+  1153→
+  1154→/* ============ ACHIEVEMENT SILHOUETTE (locked achievements) ============ */
+  1155→.achievement-locked {
+  1156→  filter: grayscale(1) brightness(0.6);
+  1157→  opacity: 0.5;
+  1158→}
+  1159→.achievement-unlocked {
+  1160→  animation: achievementUnlock 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  1161→}
+  1162→@keyframes achievementUnlock {
+  1163→  0% { transform: scale(0.5) rotateY(90deg); opacity: 0; filter: grayscale(1) brightness(0.6); }
+  1164→  60% { transform: scale(1.1) rotateY(-5deg); opacity: 1; filter: grayscale(0) brightness(1); }
+  1165→  100% { transform: scale(1) rotateY(0deg); opacity: 1; filter: grayscale(0) brightness(1); }
+  1166→}
+  1167→
+  1168→/* ============ STAR FIELD BACKGROUND ============ */
+  1169→.star-field {
+  1170→  position: absolute;
+  1171→  inset: 0;
+  1172→  overflow: hidden;
+  1173→  pointer-events: none;
+  1174→}
+  1175→.star-field-dot {
+  1176→  position: absolute;
+  1177→  width: 2px;
+  1178→  height: 2px;
+  1179→  border-radius: 50%;
+  1180→  background: rgba(255, 255, 255, 0.6);
+  1181→  animation: starTwinkle2 linear infinite;
+  1182→}
+  1183→@keyframes starTwinkle2 {
+  1184→  0%, 100% { opacity: 0.2; transform: scale(1); }
+  1185→  50% { opacity: 0.8; transform: scale(1.5); }
+  1186→}
+  1187→
+  1188→/* ============ GRADIENT FOOTER ============ */
+  1189→.gradient-footer {
+  1190→  background: linear-gradient(135deg,
+  1191→    rgba(255,107,107,0.06) 0%,
+  1192→    rgba(77,150,255,0.06) 25%,
+  1193→    rgba(107,203,119,0.06) 50%,
+  1194→    rgba(255,217,61,0.06) 75%,
+  1195→    rgba(155,89,182,0.06) 100%
+  1196→  );
+  1197→}
+  1198→
+  1199→/* ============ ANSWER CARD LEFT BORDER ============ */
+  1200→.answer-card {
+  1201→  position: relative;
+  1202→  border-left: 4px solid transparent;
+  1203→  transition: all 0.25s ease;
+  1204→}
+  1205→.answer-card:hover:not(:disabled) {
+  1206→  border-left-color: #4D96FF;
+  1207→  transform: translateX(4px);
+  1208→  box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+  1209→}
+  1210→.answer-card-correct {
+  1211→  border-left-color: #6BCB77 !important;
+  1212→  background: rgba(107,203,119,0.08) !important;
+  1213→}
+  1214→.answer-card-wrong {
+  1215→  border-left-color: #FF6B6B !important;
+  1216→  background: rgba(255,107,107,0.08) !important;
+  1217→}
+  1218→
+  1219→/* ============ PARALLAX BLOB ============ */
+  1220→.parallax-blob {
+  1221→  transition: transform 0.1s linear;
+  1222→  will-change: transform;
+  1223→}
+  1224→
+  1225→/* ============ LOCK BOUNCE ============ */
+  1226→.lock-bounce {
+  1227→  display: inline-block;
+  1228→  animation: lockBounce 2s ease-in-out infinite;
+  1229→}
+  1230→@keyframes lockBounce {
+  1231→  0%, 100% { transform: translateY(0) rotate(0deg); }
+  1232→  25% { transform: translateY(-4px) rotate(-5deg); }
+  1233→  50% { transform: translateY(0) rotate(0deg); }
+  1234→  75% { transform: translateY(-3px) rotate(5deg); }
+  1235→}
+  1236→
+  1237→/* ============ PROGRESS RING SVG ============ */
+  1238→.progress-ring-circle {
+  1239→  transition: stroke-dashoffset 1s cubic-bezier(0.4, 0, 0.2, 1);
+  1240→  transform: rotate(-90deg);
+  1241→  transform-origin: 50% 50%;
+  1242→}
+  1243→
+  1244→/* ============ STAT CARD COLORED ============ */
+  1245→.stat-card-colored {
+  1246→  position: relative;
+  1247→  overflow: hidden;
+  1248→}
+  1249→.stat-card-colored::before {
+  1250→  content: '';
+  1251→  position: absolute;
+  1252→  top: 0;
+  1253→  left: 0;
+  1254→  width: 4px;
+  1255→  height: 100%;
+  1256→  border-radius: 4px 0 0 4px;
+  1257→}
+  1258→
+  1259→/* ============ MINI PROGRESS BAR ============ */
+  1260→.mini-progress-bar {
+  1261→  height: 6px;
+  1262→  border-radius: 999px;
+  1263→  background: rgba(0,0,0,0.06);
+  1264→  overflow: hidden;
+  1265→}
+  1266→.mini-progress-bar-fill {
+  1267→  height: 100%;
+  1268→  border-radius: 999px;
+  1269→  transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+  1270→}
+  1271→
+  1272→/* ============ XP BAR GRADIENT ============ */
+  1273→.xp-bar-gradient {
+  1274→  background: linear-gradient(90deg, #FF6B6B, #FF9A3C, #FFD93D);
+  1275→  position: relative;
+  1276→  overflow: hidden;
+  1277→}
+  1278→.xp-bar-gradient::after {
+  1279→  content: '';
+  1280→  position: absolute;
+  1281→  top: 0;
+  1282→  left: -100%;
+  1283→  width: 50%;
+  1284→  height: 100%;
+  1285→  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+  1286→  animation: xpShimmer 2.5s ease-in-out infinite;
+  1287→}
+  1288→@keyframes xpShimmer {
+  1289→  0% { left: -100%; }
+  1290→  100% { left: 300%; }
+  1291→}
+  1292→
+  1293→/* ============ STREAK FIRE GLOW ============ */
+  1294→.streak-fire {
+  1295→  display: inline-flex;
+  1296→  align-items: center;
+  1297→  gap: 4px;
+  1298→  padding: 4px 12px;
+  1299→  border-radius: 999px;
+  1300→  background: linear-gradient(135deg, rgba(255,107,107,0.15), rgba(255,154,60,0.15));
+  1301→  border: 1px solid rgba(255,107,107,0.2);
+  1302→  animation: streakGlow 1.5s ease-in-out infinite;
+  1303→}
+  1304→@keyframes streakGlow {
+  1305→  0%, 100% { box-shadow: 0 0 5px rgba(255,107,107,0.2); }
+  1306→  50% { box-shadow: 0 0 15px rgba(255,107,107,0.4), 0 0 25px rgba(255,154,60,0.2); }
+  1307→}
+  1308→
+  1309→/* ============ TIP FADE TRANSITION ============ */
+  1310→.tip-fade-enter {
+  1311→  animation: tipFadeIn 0.5s ease forwards;
+  1312→}
+  1313→.tip-fade-exit {
+  1314→  animation: tipFadeOut 0.5s ease forwards;
+  1315→}
+  1316→@keyframes tipFadeIn {
+  1317→  from { opacity: 0; transform: translateY(5px); }
+  1318→  to { opacity: 1; transform: translateY(0); }
+  1319→}
+  1320→@keyframes tipFadeOut {
+  1321→  from { opacity: 1; transform: translateY(0); }
+  1322→  to { opacity: 0; transform: translateY(-5px); }
+  1323→}
+  1324→
+  1325→/* ============ GRAY OVERLAY FOR LOCKED WORLDS ============ */
+  1326→.locked-overlay {
+  1327→  position: relative;
+  1328→}
+  1329→.locked-overlay::after {
+  1330→  content: '';
+  1331→  position: absolute;
+  1332→  inset: 0;
+  1333→  border-radius: inherit;
+  1334→  background: rgba(128, 128, 128, 0.3);
+  1335→  pointer-events: none;
+  1336→  backdrop-filter: blur(1px);
+  1337→}
+  1338→

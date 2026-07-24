@@ -1,0 +1,1934 @@
+     1→     1→import { NextResponse } from 'next/server'
+     2→     2→import { db } from '@/lib/db'
+     3→     3→
+     4→     4→// ============ SEED DATA DEFINITIONS ============
+     5→     5→
+     6→     6→const worldsData = [
+     7→     7→  {
+     8→     8→    name: 'Hardware City',
+     9→     9→    slug: 'hardware-city',
+    10→    10→    description: 'Découvre les pièces d\'un ordinateur ! Apprends à connaître l\'écran, le clavier, la souris et bien plus encore.',
+    11→    11→    emoji: '🏙️',
+    12→    12→    color: '#FF6B6B',
+    13→    13→    orderIndex: 0,
+    14→    14→    unlockLevel: 1,
+    15→    15→  },
+    16→    16→  {
+    17→    17→    name: 'Internet Galaxy',
+    18→    18→    slug: 'internet-galaxy',
+    19→    19→    description: 'Explore l\'univers d\'Internet ! Découvre comment les ordinateurs communiquent entre eux dans le monde entier.',
+    20→    20→    emoji: '🌐',
+    21→    21→    color: '#4D96FF',
+    22→    22→    orderIndex: 1,
+    23→    23→    unlockLevel: 1,
+    24→    24→  },
+    25→    25→  {
+    26→    26→    name: 'Code Island',
+    27→    27→    slug: 'code-island',
+    28→    28→    description: 'Apprends à coder comme un vrai programmeur ! Découvre les bases de la programmation avec des activités amusantes.',
+    29→    29→    emoji: '💻',
+    30→    30→    color: '#6BCB77',
+    31→    31→    orderIndex: 2,
+    32→    32→    unlockLevel: 2,
+    33→    33→  },
+    34→    34→  {
+    35→    35→    name: 'Cyber Academy',
+    36→    36→    slug: 'cyber-academy',
+    37→    37→    description: 'Deviens un protecteur d\'Internet ! Apprends à te protéger en ligne et à reconnaître les dangers.',
+    38→    38→    emoji: '🛡️',
+    39→    39→    color: '#9B59B6',
+    40→    40→    orderIndex: 3,
+    41→    41→    unlockLevel: 3,
+    42→    42→  },
+    43→    43→  {
+    44→    44→    name: 'AI Lab',
+    45→    45→    slug: 'ai-lab',
+    46→    46→    description: 'Découvre l\'intelligence artificielle ! Comprends comment les machines apprennent et pensent.',
+    47→    47→    emoji: '🤖',
+    48→    48→    color: '#FF9A3C',
+    49→    49→    orderIndex: 4,
+    50→    50→    unlockLevel: 4,
+    51→    51→  },
+    52→    52→  {
+    53→    53→    name: 'Robot Factory',
+    54→    54→    slug: 'robot-factory',
+    55→    55→    description: 'Construis et programme des robots ! Découvre comment les robots fonctionnent et nous aident au quotidien.',
+    56→    56→    emoji: '⚙️',
+    57→    57→    color: '#2EC4B6',
+    58→    58→    orderIndex: 5,
+    59→    59→    unlockLevel: 5,
+    60→    60→  },
+    61→    61→  {
+    62→    62→    name: 'Creator Studio',
+    63→    63→    slug: 'creator-studio',
+    64→    64→    description: 'Lâche ton imagination ! Crée des images, des sons et des histoires avec les outils numériques.',
+    65→    65→    emoji: '🎨',
+    66→    66→    color: '#FF85A1',
+    67→    67→    orderIndex: 6,
+    68→    68→    unlockLevel: 6,
+    69→    69→  },
+    70→    70→]
+    71→    71→
+    72→    72→// Helper to define activities per world
+    73→    73→interface ActivityDef {
+    74→    74→  name: string
+    75→    75→  description: string
+    76→    76→  type: 'quiz' | 'memory' | 'dragdrop' | 'matching' | 'puzzle'
+    77→    77→  emoji: string
+    78→    78→  difficulty: number
+    79→    79→  xpReward: number
+    80→    80→  coinsReward: number
+    81→    81→  starsMax: number
+    82→    82→  minAge: number
+    83→    83→  maxAge: number
+    84→    84→  orderIndex: number
+    85→    85→  questions: {
+    86→    86→    question: string
+    87→    87→    options: string[]
+    88→    88→    correctAnswer: string
+    89→    89→    explanation: string
+    90→    90→  }[]
+    91→    91→}
+    92→    92→
+    93→    93→const activitiesByWorld: Record<string, ActivityDef[]> = {
+    94→    94→  'hardware-city': [
+    95→    95→    {
+    96→    96→      name: 'Les pièces de l\'ordinateur',
+    97→    97→      description: 'Identifie les différentes parties d\'un ordinateur !',
+    98→    98→      type: 'quiz',
+    99→    99→      emoji: '🖥️',
+   100→   100→      difficulty: 1,
+   101→   101→      xpReward: 10,
+   102→   102→      coinsReward: 5,
+   103→   103→      starsMax: 3,
+   104→   104→      minAge: 3,
+   105→   105→      maxAge: 7,
+   106→   106→      orderIndex: 0,
+   107→   107→      questions: [
+   108→   108→        {
+   109→   109→          question: 'À quoi sert l\'écran d\'un ordinateur ?',
+   110→   110→          options: ['Afficher des images et du texte', 'Imprimer des documents', 'Écouter de la musique', 'Téléphoner'],
+   111→   111→          correctAnswer: 'Afficher des images et du texte',
+   112→   112→          explanation: 'L\'écran affiche tout ce que l\'ordinateur veut te montrer : images, textes, vidéos et jeux !',
+   113→   113→        },
+   114→   114→        {
+   115→   115→          question: 'Quelle pièce sert à taper des lettres ?',
+   116→   116→          options: ['La souris', 'Le clavier', 'L\'écran', 'L\'imprimante'],
+   117→   117→          correctAnswer: 'Le clavier',
+   118→   118→          explanation: 'Le clavier a plein de touches avec des lettres et des chiffres pour écrire !',
+   119→   119→        },
+   120→   120→        {
+   121→   121→          question: 'À quoi sert la souris ?',
+   122→   122→          options: ['À manger du fromage', 'À cliquer et naviguer sur l\'écran', 'À écouter de la musique', 'À dessiner des images'],
+   123→   123→          correctAnswer: 'À cliquer et naviguer sur l\'écran',
+   124→   124→          explanation: 'La souris te permet de cliquer sur les choses à l\'écran et de te déplacer !',
+   125→   125→        },
+   126→   126→        {
+   127→   127→          question: 'Où l\'ordinateur conserve-t-il ses fichiers ?',
+   128→   128→          options: ['Sur l\'écran', 'Dans le disque dur', 'Dans le clavier', 'Dans la souris'],
+   129→   129→          correctAnswer: 'Dans le disque dur',
+   130→   130→          explanation: 'Le disque dur stocke tous tes documents, photos et jeux, comme un grand placard numérique !',
+   131→   131→        },
+   132→   132→        {
+   133→   133→          question: 'Que fait l\'imprimante ?',
+   134→   134→          options: ['Elle dessine sur l\'écran', 'Elle imprime des documents sur du papier', 'Elle prend des photos', 'Elle lit des livres'],
+   135→   135→          correctAnswer: 'Elle imprime des documents sur du papier',
+   136→   136→          explanation: 'L\'imprimante reproduit ce qui est à l\'écran sur une vraie feuille de papier !',
+   137→   137→        },
+   138→   138→      ],
+   139→   139→    },
+   140→   140→    {
+   141→   141→      name: 'Mémoire : Matériel informatique',
+   142→   142→      description: 'Retrouve les paires de pièces d\'ordinateur !',
+   143→   143→      type: 'memory',
+   144→   144→      emoji: '🧩',
+   145→   145→      difficulty: 1,
+   146→   146→      xpReward: 15,
+   147→   147→      coinsReward: 8,
+   148→   148→      starsMax: 3,
+   149→   149→      minAge: 3,
+   150→   150→      maxAge: 8,
+   151→   151→      orderIndex: 1,
+   152→   152→      questions: [
+   153→   153→        {
+   154→   154→          question: 'Trouve la paire : Écran',
+   155→   155→          options: ['Écran', 'Clavier', 'Souris', 'Imprimante'],
+   156→   156→          correctAnswer: 'Écran',
+   157→   157→          explanation: 'Bravo ! Tu as trouvé la paire de l\'écran !',
+   158→   158→        },
+   159→   159→        {
+   160→   160→          question: 'Trouve la paire : Clavier',
+   161→   161→          options: ['Écran', 'Clavier', 'Souris', 'Imprimante'],
+   162→   162→          correctAnswer: 'Clavier',
+   163→   163→          explanation: 'Super ! Le clavier est bien appairé !',
+   164→   164→        },
+   165→   165→      ],
+   166→   166→    },
+   167→   167→    {
+   168→   168→      name: 'Construis ton ordinateur',
+   169→   169→      description: 'Glisse les pièces au bon endroit pour assembler un ordinateur !',
+   170→   170→      type: 'dragdrop',
+   171→   171→      emoji: '🔧',
+   172→   172→      difficulty: 2,
+   173→   173→      xpReward: 15,
+   174→   174→      coinsReward: 10,
+   175→   175→      starsMax: 3,
+   176→   176→      minAge: 4,
+   177→   177→      maxAge: 9,
+   178→   178→      orderIndex: 2,
+   179→   179→      questions: [
+   180→   180→        {
+   181→   181→          question: 'Place l\'écran sur le bureau',
+   182→   182→          options: ['Écran', 'Clavier', 'Souris', 'Unité centrale'],
+   183→   183→          correctAnswer: 'Écran',
+   184→   184→          explanation: 'L\'écran se place sur le bureau, bien en face de toi !',
+   185→   185→        },
+   186→   186→        {
+   187→   187→          question: 'Place le clavier devant l\'écran',
+   188→   188→          options: ['Écran', 'Clavier', 'Souris', 'Unité centrale'],
+   189→   189→          correctAnswer: 'Clavier',
+   190→   190→          explanation: 'Le clavier se place juste devant l\'écran pour pouvoir taper facilement !',
+   191→   191→        },
+   192→   192→      ],
+   193→   193→    },
+   194→   194→    {
+   195→   195→      name: 'Devine le périphérique',
+   196→   196→      description: 'Devine à quel périphérique correspond chaque description !',
+   197→   197→      type: 'quiz',
+   198→   198→      emoji: '🔍',
+   199→   199→      difficulty: 2,
+   200→   200→      xpReward: 12,
+   201→   201→      coinsReward: 6,
+   202→   202→      starsMax: 3,
+   203→   203→      minAge: 5,
+   204→   204→      maxAge: 10,
+   205→   205→      orderIndex: 3,
+   206→   206→      questions: [
+   207→   207→        {
+   208→   208→          question: 'Je fais du son. Les gamers m\'adorent ! Qui suis-je ?',
+   209→   209→          options: ['L\'écran', 'Les enceintes', 'La souris', 'Le clavier'],
+   210→   210→          correctAnswer: 'Les enceintes',
+   211→   211→          explanation: 'Les enceintes produisent le son de l\'ordinateur : musique, effets spéciaux et voix !',
+   212→   212→        },
+   213→   213→        {
+   214→   214→          question: 'Je ressemble à une souris mais sans pattes. Je clique et je glisse ! Qui suis-je ?',
+   215→   215→          options: ['Le clavier', 'Le microphone', 'La souris', 'La webcam'],
+   216→   216→          correctAnswer: 'La souris',
+   217→   217→          explanation: 'La souris informatique permet de pointer, cliquer et déplacer des éléments à l\'écran !',
+   218→   218→        },
+   219→   219→        {
+   220→   220→          question: 'Je prens des photos et des vidéos. On me place au-dessus de l\'écran. Qui suis-je ?',
+   221→   221→          options: ['L\'imprimante', 'Le scanner', 'La webcam', 'Le casque'],
+   222→   222→          correctAnswer: 'La webcam',
+   223→   223→          explanation: 'La webcam est une petite caméra qui permet de se voir en vidéo lors des appels !',
+   224→   224→        },
+   225→   225→        {
+   226→   226→          question: 'Je scanne des documents papier pour les transformer en fichiers numériques. Qui suis-je ?',
+   227→   227→          options: ['L\'imprimante', 'Le scanner', 'La webcam', 'Le microphone'],
+   228→   228→          correctAnswer: 'Le scanner',
+   229→   229→          explanation: 'Le scanner lit un document papier et le transforme en image sur l\'ordinateur !',
+   230→   230→        },
+   231→   231→      ],
+   232→   232→    },
+   233→   233→    // ===== NEW: Les périphériques (quiz) =====
+   234→   234→    {
+   235→   235→      name: 'Les périphériques',
+   236→   236→      description: 'Apprends à reconnaître tous les périphériques d\'un ordinateur !',
+   237→   237→      type: 'quiz',
+   238→   238→      emoji: '🔌',
+   239→   239→      difficulty: 2,
+   240→   240→      xpReward: 15,
+   241→   241→      coinsReward: 8,
+   242→   242→      starsMax: 3,
+   243→   243→      minAge: 5,
+   244→   244→      maxAge: 10,
+   245→   245→      orderIndex: 4,
+   246→   246→      questions: [
+   247→   247→        {
+   248→   248→          question: 'Un périphérique d\'entrée, ça sert à :',
+   249→   249→          options: ['Afficher des informations', 'Envoyer des données à l\'ordinateur', 'Stocker des fichiers', 'Imprimer'],
+   250→   250→          correctAnswer: 'Envoyer des données à l\'ordinateur',
+   251→   251→          explanation: 'Un périphérique d\'entrée comme le clavier ou la souris envoie des informations à l\'ordinateur !',
+   252→   252→        },
+   253→   253→        {
+   254→   254→          question: 'Laquelle de ces choses est un périphérique de sortie ?',
+   255→   255→          options: ['Le clavier', 'La souris', 'L\'imprimante', 'Le microphone'],
+   256→   256→          correctAnswer: 'L\'imprimante',
+   257→   257→          explanation: 'L\'imprimante est un périphérique de sortie car elle produit quelque chose (sur papier) à partir de l\'ordinateur !',
+   258→   258→        },
+   259→   259→        {
+   260→   260→          question: 'Qu\'est-ce qu\'un périphérique de stockage ?',
+   261→   261→          options: ['Un écran', 'Une clé USB', 'Un haut-parleur', 'Une webcam'],
+   262→   262→          correctAnswer: 'Une clé USB',
+   263→   263→          explanation: 'Une clé USB stocke des fichiers : c\'est un périphérique de stockage, comme un disque dur portable !',
+   264→   264→        },
+   265→   265→        {
+   266→   266→          question: 'Le casque audio est un périphérique :',
+   267→   267→          options: ['D\'entrée seulement', 'De sortie seulement', 'D\'entrée ET de sortie', 'De stockage'],
+   268→   268→          correctAnswer: 'De sortie seulement',
+   269→   269→          explanation: 'Le casque émet du son, c\'est donc un périphérique de sortie !',
+   270→   270→        },
+   271→   271→        {
+   272→   272→          question: 'Quelle est la différence entre un périphérique et un composant ?',
+   273→   273→          options: ['Il n\'y a pas de différence', 'Le composant est à l\'intérieur, le périphérique se branche à l\'extérieur', 'Le périphérique est plus petit', 'Le composant est plus cher'],
+   274→   274→          correctAnswer: 'Le composant est à l\'intérieur, le périphérique se branche à l\'extérieur',
+   275→   275→          explanation: 'Les composants (processeur, RAM) sont internes. Les périphériques (souris, clavier) se branchent de l\'extérieur !',
+   276→   276→        },
+   277→   277→      ],
+   278→   278→    },
+   279→   279→    // ===== NEW: Brancher les câbles (matching) =====
+   280→   280→    {
+   281→   281→      name: 'Brancher les câbles',
+   282→   282→      description: 'Relie chaque câble au bon port de l\'ordinateur !',
+   283→   283→      type: 'matching',
+   284→   284→      emoji: '🔌',
+   285→   285→      difficulty: 2,
+   286→   286→      xpReward: 18,
+   287→   287→      coinsReward: 10,
+   288→   288→      starsMax: 3,
+   289→   289→      minAge: 4,
+   290→   290→      maxAge: 10,
+   291→   291→      orderIndex: 5,
+   292→   292→      questions: [
+   293→   293→        {
+   294→   294→          question: 'Relie : Le câble HDMI se branche sur...',
+   295→   295→          options: ['Le port USB', 'Le port HDMI de l\'écran', 'Le port Ethernet', 'Le port audio'],
+   296→   296→          correctAnswer: 'Le port HDMI de l\'écran',
+   297→   297→          explanation: 'Le câble HDMI transmet l\'image et le son vers l\'écran ou la télévision !',
+   298→   298→        },
+   299→   299→        {
+   300→   300→          question: 'Relie : La souris USB se branche sur...',
+   301→   301→          options: ['Le port HDMI', 'Le port USB', 'Le port VGA', 'Le port d\'alimentation'],
+   302→   302→          correctAnswer: 'Le port USB',
+   303→   303→          explanation: 'La souris se branche sur un port USB, le connecteur rectangulaire plat que tu trouves sur tous les ordinateurs !',
+   304→   304→        },
+   305→   305→        {
+   306→   306→          question: 'Relie : Le câble Ethernet (Internet) se branche sur...',
+   307→   307→          options: ['Le port USB', 'Le port HDMI', 'Le port réseau (RJ45)', 'Le port audio'],
+   308→   308→          correctAnswer: 'Le port réseau (RJ45)',
+   309→   309→          explanation: 'Le câble Ethernet se branche sur le port réseau pour avoir Internet par câble !',
+   310→   310→        },
+   311→   311→        {
+   312→   312→          question: 'Relie : Le casque audio se branche sur...',
+   313→   313→          options: ['Le port USB', 'Le port HDMI', 'Le port réseau', 'Le port audio (jack)'],
+   314→   314→          correctAnswer: 'Le port audio (jack)',
+   315→   315→          explanation: 'Le casque se branche sur le port audio, souvent reconnaissable à son petit trou rond avec un symbole de casque !',
+   316→   316→        },
+   317→   317→        {
+   318→   318→          question: 'Relie : Le câble d\'alimentation se branche sur...',
+   319→   319→          options: ['Le port USB', 'Le port HDMI', 'Le port d\'alimentation de l\'ordinateur', 'Le port Ethernet'],
+   320→   320→          correctAnswer: 'Le port d\'alimentation de l\'ordinateur',
+   321→   321→          explanation: 'Le câble d\'alimentation fournit l\'électricité nécessaire pour faire fonctionner l\'ordinateur !',
+   322→   322→        },
+   323→   323→      ],
+   324→   324→    },
+   325→   325→    // ===== NEW: Devine le mot (puzzle) =====
+   326→   326→    {
+   327→   327→      name: 'Devine le mot : Matériel',
+   328→   328→      description: 'Remets les lettres dans le bon ordre pour trouver les mots !',
+   329→   329→      type: 'puzzle',
+   330→   330→      emoji: '🔤',
+   331→   331→      difficulty: 2,
+   332→   332→      xpReward: 15,
+   333→   333→      coinsReward: 8,
+   334→   334→      starsMax: 3,
+   335→   335→      minAge: 4,
+   336→   336→      maxAge: 10,
+   337→   337→      orderIndex: 6,
+   338→   338→      questions: [
+   339→   339→        {
+   340→   340→          question: 'Je suis l\'écran de l\'ordinateur, le moniteur...',
+   341→   341→          options: ['Moniteur', 'Écran', 'Clavier', 'Souris'],
+   342→   342→          correctAnswer: 'Moniteur',
+   343→   343→          explanation: 'Le moniteur est le nom technique de l\'écran d\'ordinateur !',
+   344→   344→        },
+   345→   345→        {
+   346→   346→          question: 'Je stocke toutes les données, le disque...',
+   347→   347→          options: ['Clavier', 'Dur', 'Disque', 'Écran'],
+   348→   348→          correctAnswer: 'Disque dur',
+   349→   349→          explanation: 'Le disque dur conserve tes fichiers, tes photos et tes jeux en sécurité !',
+   350→   350→        },
+   351→   351→        {
+   352→   352→          question: 'Je relie les appareils entre eux, je suis le...',
+   353→   353→          options: ['Routeur', 'Câble', 'Souris', 'Clavier'],
+   354→   354→          correctAnswer: 'Routeur',
+   355→   355→          explanation: 'Le routeur distribue Internet à tous tes appareils à la maison !',
+   356→   356→        },
+   357→   357→        {
+   358→   358→          question: 'Je tape du texte avec mes touches, je suis le...',
+   359→   359→          options: ['Souris', 'Clavier', 'Écran', 'Imprimante'],
+   360→   360→          correctAnswer: 'Clavier',
+   361→   361→          explanation: 'Le clavier a plein de touches avec des lettres et des chiffres !',
+   362→   362→        },
+   363→   363→        {
+   364→   364→          question: 'Je transforme les documents numériques en papier, l\'...',
+   365→   365→          options: ['Imprimante', 'Écran', 'Clavier', 'Souris'],
+   366→   366→          correctAnswer: 'Imprimante',
+   367→   367→          explanation: 'L\'imprimante reproduit ce qui est à l\'écran sur une vraie feuille de papier !',
+   368→   368→        },
+   369→   369→      ],
+   370→   370→    },
+   371→   371→  ],
+   372→   372→  'internet-galaxy': [
+   373→   373→    {
+   374→   374→      name: 'Qu\'est-ce qu\'Internet ?',
+   375→   375→      description: 'Découvre ce qu\'est Internet et comment ça fonctionne !',
+   376→   376→      type: 'quiz',
+   377→   377→      emoji: '🌍',
+   378→   378→      difficulty: 1,
+   379→   379→      xpReward: 10,
+   380→   380→      coinsReward: 5,
+   381→   381→      starsMax: 3,
+   382→   382→      minAge: 3,
+   383→   383→      maxAge: 8,
+   384→   384→      orderIndex: 0,
+   385→   385→      questions: [
+   386→   386→        {
+   387→   387→          question: 'Internet, c\'est :',
+   388→   388→          options: ['Un grand réseau d\'ordinateurs connectés', 'Un seul gros ordinateur', 'Un jeu vidéo', 'Une télévision'],
+   389→   389→          correctAnswer: 'Un grand réseau d\'ordinateurs connectés',
+   390→   390→          explanation: 'Internet est un immense réseau qui relie des millions d\'ordinateurs dans le monde entier !',
+   391→   391→        },
+   392→   392→        {
+   393→   393→          question: 'Comment s\'appelle l\'adresse d\'un site web ?',
+   394→   394→          options: ['Un numéro de téléphone', 'Une adresse URL', 'Un code postal', 'Un mot de passe'],
+   395→   395→          correctAnswer: 'Une adresse URL',
+   396→   396→          explanation: 'L\'URL est l\'adresse d\'un site web, comme www.kidtech.com par exemple !',
+   397→   397→        },
+   398→   398→        {
+   399→   399→          question: 'Qui a inventé le World Wide Web ?',
+   400→   400→          options: ['Albert Einstein', 'Tim Berners-Lee', 'Thomas Edison', 'Léonard de Vinci'],
+   401→   401→          correctAnswer: 'Tim Berners-Lee',
+   402→   402→          explanation: 'Tim Berners-Lee a inventé le Web en 1989 pour partager des informations facilement !',
+   403→   403→        },
+   404→   404→        {
+   405→   405→          question: 'Que fait un navigateur web ?',
+   406→   406→          options: ['Il cherche des trésors', 'Il affiche les sites web', 'Il imprime des pages', 'Il envoie des emails'],
+   407→   407→          correctAnswer: 'Il affiche les sites web',
+   408→   408→          explanation: 'Un navigateur comme Chrome ou Firefox affiche les pages web pour que tu puisses les voir !',
+   409→   409→        },
+   410→   410→        {
+   411→   411→          question: 'À quoi sert Wi-Fi ?',
+   412→   412→          options: ['À faire du café', 'À se connecter à Internet sans fil', 'À charger une batterie', 'À écouter la radio'],
+   413→   413→          correctAnswer: 'À se connecter à Internet sans fil',
+   414→   414→          explanation: 'Le Wi-Fi permet de se connecter à Internet sans brancher de câble !',
+   415→   415→        },
+   416→   416→      ],
+   417→   417→    },
+   418→   418→    {
+   419→   419→      name: 'Mémoire : Protocoles web',
+   420→   420→      description: 'Retrouve les paires liées à Internet !',
+   421→   421→      type: 'memory',
+   422→   422→      emoji: '🔗',
+   423→   423→      difficulty: 2,
+   424→   424→      xpReward: 15,
+   425→   425→      coinsReward: 8,
+   426→   426→      starsMax: 3,
+   427→   427→      minAge: 4,
+   428→   428→      maxAge: 9,
+   429→   429→      orderIndex: 1,
+   430→   430→      questions: [
+   431→   431→        {
+   432→   432→          question: 'Trouve la paire : HTTP',
+   433→   433→          options: ['HTTP', 'HTTPS', 'FTP', 'SMTP'],
+   434→   434→          correctAnswer: 'HTTP',
+   435→   435→          explanation: 'HTTP est le protocole qui permet de charger les pages web !',
+   436→   436→        },
+   437→   437→        {
+   438→   438→          question: 'Trouve la paire : Email',
+   439→   439→          options: ['Email', 'Chat', 'Vidéo', 'Musique'],
+   440→   440→          correctAnswer: 'Email',
+   441→   441→          explanation: 'L\'email est un moyen de communiquer sur Internet !',
+   442→   442→        },
+   443→   443→      ],
+   444→   444→    },
+   445→   445→    {
+   446→   446→      name: 'Connecte les ordinateurs',
+   447→   447→      description: 'Relie les ordinateurs entre eux pour créer un réseau !',
+   448→   448→      type: 'dragdrop',
+   449→   449→      emoji: '📡',
+   450→   450→      difficulty: 2,
+   451→   451→      xpReward: 15,
+   452→   452→      coinsReward: 10,
+   453→   453→      starsMax: 3,
+   454→   454→      minAge: 5,
+   455→   455→      maxAge: 10,
+   456→   456→      orderIndex: 2,
+   457→   457→      questions: [
+   458→   458→        {
+   459→   459→          question: 'Place le routeur au centre du réseau',
+   460→   460→          options: ['Routeur', 'Ordinateur', 'Téléphone', 'Tablette'],
+   461→   461→          correctAnswer: 'Routeur',
+   462→   462→          explanation: 'Le routeur est au centre car il connecte tous les appareils entre eux !',
+   463→   463→        },
+   464→   464→        {
+   465→   465→          question: 'Connecte l\'ordinateur au routeur',
+   466→   466→          options: ['Routeur', 'Câble réseau', 'Wi-Fi', 'Switch'],
+   467→   467→          correctAnswer: 'Câble réseau',
+   468→   468→          explanation: 'Le câble réseau relie physiquement l\'ordinateur au routeur !',
+   469→   469→        },
+   470→   470→      ],
+   471→   471→    },
+   472→   472→    {
+   473→   473→      name: 'Les moteurs de recherche',
+   474→   474→      description: 'Apprends à chercher des informations sur Internet !',
+   475→   475→      type: 'quiz',
+   476→   476→      emoji: '🔎',
+   477→   477→      difficulty: 2,
+   478→   478→      xpReward: 12,
+   479→   479→      coinsReward: 6,
+   480→   480→      starsMax: 3,
+   481→   481→      minAge: 5,
+   482→   482→      maxAge: 10,
+   483→   483→      orderIndex: 3,
+   484→   484→      questions: [
+   485→   485→        {
+   486→   486→          question: 'Qu\'est-ce qu\'un moteur de recherche ?',
+   487→   487→          options: ['Un moteur de voiture', 'Un outil pour trouver des pages web', 'Un jeu de course', 'Une machine à fabriquer'],
+   488→   488→          correctAnswer: 'Un outil pour trouver des pages web',
+   489→   489→          explanation: 'Un moteur de recherche comme Google aide à trouver des informations sur le web !',
+   490→   490→        },
+   491→   491→        {
+   492→   492→          question: 'Comment faire une bonne recherche sur Internet ?',
+   493→   493→          options: ['Écrire un seul mot', 'Utiliser des mots précis et simples', 'Écrire très vite', 'Cliquer partout au hasard'],
+   494→   494→          correctAnswer: 'Utiliser des mots précis et simples',
+   495→   495→          explanation: 'Plus tes mots de recherche sont précis, meilleurs seront les résultats !',
+   496→   496→        },
+   497→   497→        {
+   498→   498→          question: 'Peut-on tout croire sur Internet ?',
+   499→   499→          options: ['Oui, tout est vrai', 'Non, il faut vérifier les sources', 'Seulement les vidéos', 'Seulement les images'],
+   500→   500→          correctAnswer: 'Non, il faut vérifier les sources',
+   501→   501→          explanation: 'Toutes les informations sur Internet ne sont pas vraies. Il faut toujours vérifier !',
+   502→   502→        },
+   503→   503→        {
+   504→   504→          question: 'Que signifie "www" au début d\'une adresse web ?',
+   505→   505→          options: ['Wonderful World Web', 'World Wide Web', 'We Want Widgets', 'Wild Wild West'],
+   506→   506→          correctAnswer: 'World Wide Web',
+   507→   507→          explanation: 'WWW veut dire World Wide Web, la "toile mondiale" qui relie tous les sites !',
+   508→   508→        },
+   509→   509→      ],
+   510→   510→    },
+   511→   511→    // ===== NEW: Les navigateurs web (quiz) =====
+   512→   512→    {
+   513→   513→      name: 'Les navigateurs web',
+   514→   514→      description: 'Découvre les différents navigateurs et leur fonctionnement !',
+   515→   515→      type: 'quiz',
+   516→   516→      emoji: '🌐',
+   517→   517→      difficulty: 2,
+   518→   518→      xpReward: 15,
+   519→   519→      coinsReward: 8,
+   520→   520→      starsMax: 3,
+   521→   521→      minAge: 5,
+   522→   522→      maxAge: 11,
+   523→   523→      orderIndex: 4,
+   524→   524→      questions: [
+   525→   525→        {
+   526→   526→          question: 'Quel est le rôle d\'un navigateur web ?',
+   527→   527→          options: ['Créer des sites web', 'Afficher et naviguer sur les sites web', 'Héberger des sites web', 'Bloquer Internet'],
+   528→   528→          correctAnswer: 'Afficher et naviguer sur les sites web',
+   529→   529→          explanation: 'Le navigateur (comme Chrome, Firefox, Safari) est ton véhicule pour voyager sur le web !',
+   530→   530→        },
+   531→   531→        {
+   532→   532→          question: 'Lequel de ces éléments est un navigateur web ?',
+   533→   533→          options: ['Google (moteur de recherche)', 'Google Chrome', 'Windows', 'YouTube'],
+   534→   534→          correctAnswer: 'Google Chrome',
+   535→   535→          explanation: 'Chrome est un navigateur. Google est un moteur de recherche qu\'on utilise DANS un navigateur !',
+   536→   536→        },
+   537→   537→        {
+   538→   538→          question: 'À quoi servent les onglets dans un navigateur ?',
+   539→   539→          options: ['À fermer le navigateur', 'À ouvrir plusieurs pages en même temps', 'À imprimer', 'À télécharger'],
+   540→   540→          correctAnswer: 'À ouvrir plusieurs pages en même temps',
+   541→   541→          explanation: 'Les onglets permettent d\'avoir plusieurs sites ouverts simultanément dans la même fenêtre !',
+   542→   542→        },
+   543→   543→        {
+   544→   544→          question: 'Que fait le bouton "retour" du navigateur ?',
+   545→   545→          options: ['Il ferme le site', 'Il retourne à la page précédente', 'Il efface l\'historique', 'Il quitte le navigateur'],
+   546→   546→          correctAnswer: 'Il retourne à la page précédente',
+   547→   547→          explanation: 'Le bouton retour (la flèche ←) te ramène à la page que tu visitais juste avant !',
+   548→   548→        },
+   549→   549→        {
+   550→   550→          question: 'Le mode "navigation privée" sert à :',
+   551→   551→          options: ['Naviguer plus vite', 'Ne pas enregistrer l\'historique de navigation', 'Bloquer les virus', 'Télécharger gratuitement'],
+   552→   552→          correctAnswer: 'Ne pas enregistrer l\'historique de navigation',
+   553→   553→          explanation: 'La navigation privée ne sauvegarde pas ton historique, tes cookies ou tes données de formulaire !',
+   554→   554→        },
+   555→   555→      ],
+   556→   556→    },
+   557→   557→    // ===== NEW: Rechercher en ligne (dragdrop) =====
+   558→   558→    {
+   559→   559→      name: 'Rechercher en ligne',
+   560→   560→      description: 'Classe les bonnes pratiques de recherche sur Internet !',
+   561→   561→      type: 'dragdrop',
+   562→   562→      emoji: '🔎',
+   563→   563→      difficulty: 3,
+   564→   564→      xpReward: 20,
+   565→   565→      coinsReward: 12,
+   566→   566→      starsMax: 3,
+   567→   567→      minAge: 6,
+   568→   568→      maxAge: 12,
+   569→   569→      orderIndex: 5,
+   570→   570→      questions: [
+   571→   571→        {
+   572→   572→          question: 'Étape 1 : Pour chercher "les planètes du système solaire", tape...',
+   573→   573→          options: ['planètes système solaire', 'xyz abcd efgh', 'a', 'bonjour'],
+   574→   574→          correctAnswer: 'planètes système solaire',
+   575→   575→          explanation: 'Utilise des mots-clés précis pour trouver exactement ce que tu cherches !',
+   576→   576→        },
+   577→   577→        {
+   578→   578→          question: 'Étape 2 : Parmi ces résultats, lequel est le plus fiable ?',
+   579→   579→          options: ['Un blog personnel sans source', 'Le site d\'un observatoire astronomique', 'Un commentaire YouTube', 'Un tweet'],
+   580→   580→          correctAnswer: 'Le site d\'un observatoire astronomique',
+   581→   581→          explanation: 'Les sites officiels et les institutions sont plus fiables que les blogs ou les réseaux sociaux !',
+   582→   582→        },
+   583→   583→        {
+   584→   584→          question: 'Étape 3 : Comment vérifier si l\'information est vraie ?',
+   585→   585→          options: ['La croire directement', 'Comparer avec d\'autres sources fiables', 'Demander à un inconnu', 'Ignorer et passer'],
+   586→   586→          correctAnswer: 'Comparer avec d\'autres sources fiables',
+   587→   587→          explanation: 'Toujours croiser les informations avec plusieurs sources fiables pour vérifier leur exactitude !',
+   588→   588→        },
+   589→   589→        {
+   590→   590→          question: 'Étape 4 : Que faire si tu trouves une information fausse ?',
+   591→   591→          options: ['La partager quand même', 'La signaler et ne pas la diffuser', 'La modifier', 'L\'ignorer'],
+   592→   592→          correctAnswer: 'La signaler et ne pas la diffuser',
+   593→   593→          explanation: 'Si tu repères une fausse information, ne la partage pas et signale-la si possible !',
+   594→   594→        },
+   595→   595→      ],
+   596→   596→    },
+   597→   597→  ],
+   598→   598→  'code-island': [
+   599→   599→    {
+   600→   600→      name: 'Les bases du code',
+   601→   601→      description: 'Découvre ce qu\'est le code informatique !',
+   602→   602→      type: 'quiz',
+   603→   603→      emoji: '📝',
+   604→   604→      difficulty: 1,
+   605→   605→      xpReward: 10,
+   606→   606→      coinsReward: 5,
+   607→   607→      starsMax: 3,
+   608→   608→      minAge: 4,
+   609→   609→      maxAge: 9,
+   610→   610→      orderIndex: 0,
+   611→   611→      questions: [
+   612→   612→        {
+   613→   613→          question: 'Le code informatique, c\'est :',
+   614→   614→          options: ['Un langage secret', 'Des instructions données à l\'ordinateur', 'Une recette de cuisine', 'Une partition de musique'],
+   615→   615→          correctAnswer: 'Des instructions données à l\'ordinateur',
+   616→   616→          explanation: 'Le code est comme une recette : il dit à l\'ordinateur exactement ce qu\'il doit faire !',
+   617→   617→        },
+   618→   618→        {
+   619→   619→          question: 'Comment s\'appelle quelqu\'un qui écrit du code ?',
+   620→   620→          options: ['Un professeur', 'Un programmeur', 'Un artiste', 'Un pilote'],
+   621→   621→          correctAnswer: 'Un programmeur',
+   622→   622→          explanation: 'Un programmeur (ou développeur) écrit du code pour créer des programmes informatiques !',
+   623→   623→        },
+   624→   624→        {
+   625→   625→          question: 'Un algorithme, c\'est :',
+   626→   626→          options: ['Un type de musique', 'Une suite d\'instructions pour résoudre un problème', 'Un jeu de cartes', 'Un animal'],
+   627→   627→          correctAnswer: 'Une suite d\'instructions pour résoudre un problème',
+   628→   628→          explanation: 'Un algorithme est comme une recette pas-à-pas qui explique comment résoudre un problème !',
+   629→   629→        },
+   630→   630→        {
+   631→   631→          question: 'Qu\'est-ce qu\'un "bug" en informatique ?',
+   632→   632→          options: ['Un insecte dans l\'ordinateur', 'Une erreur dans le code', 'Un nouveau programme', 'Un accessoire'],
+   633→   633→          correctAnswer: 'Une erreur dans le code',
+   634→   634→          explanation: 'Un bug est une erreur dans le code qui fait mal fonctionner le programme !',
+   635→   635→        },
+   636→   636→        {
+   637→   637→          question: 'Comment corrige-t-on un bug ?',
+   638→   638→          options: ['En éteignant l\'ordinateur', 'En trouvant et corrigeant l\'erreur dans le code', 'En achetant un nouveau programme', 'En tapant plus fort sur le clavier'],
+   639→   639→          correctAnswer: 'En trouvant et corrigeant l\'erreur dans le code',
+   640→   640→          explanation: 'Pour corriger un bug, le programmeur lit le code, trouve l\'erreur et la corrige !',
+   641→   641→        },
+   642→   642→      ],
+   643→   643→    },
+   644→   644→    {
+   645→   645→      name: 'Mémoire : Les langages de code',
+   646→   646→      description: 'Retrouve les paires de langages de programmation !',
+   647→   647→      type: 'memory',
+   648→   648→      emoji: '🃏',
+   649→   649→      difficulty: 2,
+   650→   650→      xpReward: 15,
+   651→   651→      coinsReward: 8,
+   652→   652→      starsMax: 3,
+   653→   653→      minAge: 5,
+   654→   654→      maxAge: 10,
+   655→   655→      orderIndex: 1,
+   656→   656→      questions: [
+   657→   657→        {
+   658→   658→          question: 'Trouve la paire : Python',
+   659→   659→          options: ['Python', 'JavaScript', 'Scratch', 'HTML'],
+   660→   660→          correctAnswer: 'Python',
+   661→   661→          explanation: 'Python est un langage de programmation très populaire et facile à apprendre !',
+   662→   662→        },
+   663→   663→        {
+   664→   664→          question: 'Trouve la paire : Scratch',
+   665→   665→          options: ['Python', 'JavaScript', 'Scratch', 'HTML'],
+   666→   666→          correctAnswer: 'Scratch',
+   667→   667→          explanation: 'Scratch est un langage visuel créé pour apprendre à programmer en s\'amusant !',
+   668→   668→        },
+   669→   669→      ],
+   670→   670→    },
+   671→   671→    {
+   672→   672→      name: 'Construis un algorithme',
+   673→   673→      description: 'Place les instructions dans le bon ordre !',
+   674→   674→      type: 'dragdrop',
+   675→   675→      emoji: '🧱',
+   676→   676→      difficulty: 2,
+   677→   677→      xpReward: 20,
+   678→   678→      coinsReward: 12,
+   679→   679→      starsMax: 3,
+   680→   680→      minAge: 5,
+   681→   681→      maxAge: 11,
+   682→   682→      orderIndex: 2,
+   683→   683→      questions: [
+   684→   684→        {
+   685→   685→          question: 'Étape 1 : Comment faire un sandwich ?',
+   686→   686→          options: ['Prendre deux tranches de pain', 'Ajouter la garniture', 'Refermer le sandwich', 'Manger'],
+   687→   687→          correctAnswer: 'Prendre deux tranches de pain',
+   688→   688→          explanation: 'D\'abord, il faut prendre les ingrédients de base : deux tranches de pain !',
+   689→   689→        },
+   690→   690→        {
+   691→   691→          question: 'Étape 2 : Que faire après avoir pris le pain ?',
+   692→   692→          options: ['Prendre deux tranches de pain', 'Ajouter la garniture', 'Refermer le sandwich', 'Manger'],
+   693→   693→          correctAnswer: 'Ajouter la garniture',
+   694→   694→          explanation: 'Ensuite, on ajoute ce qu\'on aime à l\'intérieur du sandwich !',
+   695→   695→        },
+   696→   696→      ],
+   697→   697→    },
+   698→   698→    {
+   699→   699→      name: 'Les boucles et les conditions',
+   700→   700→      description: 'Découvre les boucles et les conditions en programmation !',
+   701→   701→      type: 'quiz',
+   702→   702→      emoji: '🔄',
+   703→   703→      difficulty: 3,
+   704→   704→      xpReward: 18,
+   705→   705→      coinsReward: 10,
+   706→   706→      starsMax: 3,
+   707→   707→      minAge: 6,
+   708→   708→      maxAge: 12,
+   709→   709→      orderIndex: 3,
+   710→   710→      questions: [
+   711→   711→        {
+   712→   712→          question: 'Une boucle "pour" (for), ça veut dire :',
+   713→   713→          options: ['Faire quelque chose une seule fois', 'Répéter quelque chose plusieurs fois', 'Arrêter le programme', 'Effacer tout'],
+   714→   714→          correctAnswer: 'Répéter quelque chose plusieurs fois',
+   715→   715→          explanation: 'Une boucle répète une action plusieurs fois, comme quand tu comptes de 1 à 10 !',
+   716→   716→        },
+   717→   717→        {
+   718→   718→          question: 'Si... Alors... Sinon, c\'est :',
+   719→   719→          options: ['Une boucle', 'Une condition', 'Une variable', 'Une fonction'],
+   720→   720→          correctAnswer: 'Une condition',
+   721→   721→          explanation: 'Une condition permet de choisir : "SI il pleut ALORS prends un parapluie, SINON sors sans !"',
+   722→   722→        },
+   723→   723→        {
+   724→   724→          question: 'Qu\'est-ce qu\'une variable ?',
+   725→   725→          options: ['Un type de jeu', 'Une boîte qui stocke une valeur', 'Un insecte', 'Un outil'],
+   726→   726→          correctAnswer: 'Une boîte qui stocke une valeur',
+   727→   727→          explanation: 'Une variable est comme une boîte étiquetée qui contient une information !',
+   728→   728→        },
+   729→   729→        {
+   730→   730→          question: 'Que fait l\'instruction "print" ?',
+   731→   731→          options: ['Elle imprime sur papier', 'Elle affiche du texte à l\'écran', 'Elle efface tout', 'Elle ferme le programme'],
+   732→   732→          correctAnswer: 'Elle affiche du texte à l\'écran',
+   733→   733→          explanation: 'L\'instruction "print" affiche un message à l\'écran, comme "Bonjour !" par exemple !',
+   734→   734→        },
+   735→   735→      ],
+   736→   736→    },
+   737→   737→    // ===== NEW: Les boucles (quiz) =====
+   738→   738→    {
+   739→   739→      name: 'Les boucles',
+   740→   740→      description: 'Maîtrise les boucles en programmation !',
+   741→   741→      type: 'quiz',
+   742→   742→      emoji: '🔁',
+   743→   743→      difficulty: 3,
+   744→   744→      xpReward: 20,
+   745→   745→      coinsReward: 12,
+   746→   746→      starsMax: 3,
+   747→   747→      minAge: 7,
+   748→   748→      maxAge: 12,
+   749→   749→      orderIndex: 4,
+   750→   750→      questions: [
+   751→   751→        {
+   752→   752→          question: 'Quelle boucle s\'utilise quand on ne sait pas combien de fois répéter ?',
+   753→   753→          options: ['La boucle "pour" (for)', 'La boucle "tant que" (while)', 'La boucle "si" (if)', 'La boucle "sinon" (else)'],
+   754→   754→          correctAnswer: 'La boucle "tant que" (while)',
+   755→   755→          explanation: 'La boucle "while" continue tant qu\'une condition est vraie, parfait quand on ne connaît pas le nombre exact de répétitions !',
+   756→   756→        },
+   757→   757→        {
+   758→   758→          question: 'Si une boucle ne s\'arrête jamais, on appelle ça :',
+   759→   759→          options: ['Une boucle parfaite', 'Une boucle infinie (ça plante !)', 'Une boucle rapide', 'Une boucle magique'],
+   760→   760→          correctAnswer: 'Une boucle infinie (ça plante !)',
+   761→   761→          explanation: 'Une boucle infinie ne s\'arrête jamais et peut bloquer le programme. Il faut toujours une condition d\'arrêt !',
+   762→   762→        },
+   763→   763→        {
+   764→   764→          question: 'Combien de fois la boucle "pour i de 1 à 5" s\'exécute-t-elle ?',
+   765→   765→          options: ['4 fois', '5 fois', '6 fois', '1 fois'],
+   766→   766→          correctAnswer: '5 fois',
+   767→   767→          explanation: 'La boucle s\'exécute pour i=1, i=2, i=3, i=4 et i=5, donc 5 fois au total !',
+   768→   768→        },
+   769→   769→        {
+   770→   770→          question: 'À quoi sert "break" dans une boucle ?',
+   771→   771→          options: ['À casser l\'ordinateur', 'À sortir de la boucle immédiatement', 'À recommencer la boucle', 'À accélérer la boucle'],
+   772→   772→          correctAnswer: 'À sortir de la boucle immédiatement',
+   773→   773→          explanation: '"break" permet de sortir d\'une boucle avant qu\'elle ne soit terminée !',
+   774→   774→        },
+   775→   775→        {
+   776→   776→          question: 'Laquelle de ces actions est un bon exemple de boucle ?',
+   777→   777→          options: ['Manger une pomme', 'Compter de 1 à 100', 'Dormir', 'Regarder la télé'],
+   778→   778→          correctAnswer: 'Compter de 1 à 100',
+   779→   779→          explanation: 'Compter de 1 à 100, c\'est répéter la même action (ajouter 1) 100 fois. C\'est une boucle !',
+   780→   780→        },
+   781→   781→      ],
+   782→   782→    },
+   783→   783→    // ===== NEW: Debugger un programme (memory) =====
+   784→   784→    {
+   785→   785→      name: 'Debugger un programme',
+   786→   786→      description: 'Retrouve les paires de bugs et leurs solutions !',
+   787→   787→      type: 'memory',
+   788→   788→      emoji: '🐛',
+   789→   789→      difficulty: 3,
+   790→   790→      xpReward: 20,
+   791→   791→      coinsReward: 12,
+   792→   792→      starsMax: 3,
+   793→   793→      minAge: 7,
+   794→   794→      maxAge: 12,
+   795→   795→      orderIndex: 5,
+   796→   796→      questions: [
+   797→   797→        {
+   798→   798→          question: 'Trouve la paire : Erreur de syntaxe',
+   799→   799→          options: ['Erreur de syntaxe', 'Erreur de logique', 'Boucle infinie', 'Variable manquante'],
+   800→   800→          correctAnswer: 'Erreur de syntaxe',
+   801→   801→          explanation: 'Une erreur de syntaxe est une faute d\'orthographe dans le code, comme un mot mal écrit !',
+   802→   802→        },
+   803→   803→        {
+   804→   804→          question: 'Trouve la paire : Erreur de logique',
+   805→   805→          options: ['Erreur de syntaxe', 'Erreur de logique', 'Boucle infinie', 'Variable manquante'],
+   806→   806→          correctAnswer: 'Erreur de logique',
+   807→   807→          explanation: 'Une erreur de logique donne un mauvais résultat même si le code est correctement écrit !',
+   808→   808→        },
+   809→   809→        {
+   810→   810→          question: 'Trouve la paire : Boucle infinie',
+   811→   811→          options: ['Erreur de syntaxe', 'Erreur de logique', 'Boucle infinie', 'Variable manquante'],
+   812→   812→          correctAnswer: 'Boucle infinie',
+   813→   813→          explanation: 'Une boucle infinie se répète sans jamais s\'arrêter à cause d\'une mauvaise condition !',
+   814→   814→        },
+   815→   815→        {
+   816→   816→          question: 'Trouve la paire : Variable manquante',
+   817→   817→          options: ['Erreur de syntaxe', 'Erreur de logique', 'Boucle infinie', 'Variable manquante'],
+   818→   818→          correctAnswer: 'Variable manquante',
+   819→   819→          explanation: 'Une variable manquante provoque une erreur quand le programme essaie de l\'utiliser sans qu\'elle existe !',
+   820→   820→        },
+   821→   821→      ],
+   822→   822→    },
+   823→   823→    // ===== NEW: Devine le mot : Code (puzzle) =====
+   824→   824→    {
+   825→   825→      name: 'Devine le mot : Code',
+   826→   826→      description: 'Remets les lettres dans le bon ordre pour trouver les mots de programmation !',
+   827→   827→      type: 'puzzle',
+   828→   828→      emoji: '🧩',
+   829→   829→      difficulty: 2,
+   830→   830→      xpReward: 18,
+   831→   831→      coinsReward: 10,
+   832→   832→      starsMax: 3,
+   833→   833→      minAge: 5,
+   834→   834→      maxAge: 11,
+   835→   835→      orderIndex: 6,
+   836→   836→      questions: [
+   837→   837→        {
+   838→   838→          question: 'Une erreur dans le code, c\'est un...',
+   839→   839→          options: ['Bug', 'Code', 'Donnée', 'Fichier'],
+   840→   840→          correctAnswer: 'Bug',
+   841→   841→          explanation: 'Un bug est une erreur dans le code qui fait mal fonctionner le programme !',
+   842→   842→        },
+   843→   843→        {
+   844→   844→          question: 'Un ensemble d\'instructions pas-à-pas pour résoudre un problème, c\'est un...',
+   845→   845→          options: ['Tableau', 'Algorithme', 'Programme', 'Variable'],
+   846→   846→          correctAnswer: 'Algorithme',
+   847→   847→          explanation: 'Un algorithme est une recette d\'instructions que l\'ordinateur suit pour résoudre un problème !',
+   848→   848→        },
+   849→   849→        {
+   850→   850→          question: 'On répète une action plusieurs fois avec une...',
+   851→   851→          options: ['Variable', 'Condition', 'Boucle', 'Fonction'],
+   852→   852→          correctAnswer: 'Boucle',
+   853→   853→          explanation: 'La boucle permet de répéter une instruction plusieurs fois automatiquement !',
+   854→   854→        },
+   855→   855→        {
+   856→   856→          question: 'Une boîte qui stocke une valeur en programmation, c\'est une...',
+   857→   857→          options: ['Donnée', 'Variable', 'Classe', 'Méthode'],
+   858→   858→          correctAnswer: 'Variable',
+   859→   859→          explanation: 'Une variable est comme une boîte étiquetée qui contient une information !',
+   860→   860→        },
+   861→   861→        {
+   862→   862→          question: 'Celui qui écrit du code informatique est un...',
+   863→   863→          options: ['Professeur', 'Artiste', 'Programmeur', 'Scientifique'],
+   864→   864→          correctAnswer: 'Programmeur',
+   865→   865→          explanation: 'Un programmeur écrit des instructions que l\'ordinateur peut comprendre et exécuter !',
+   866→   866→        },
+   867→   867→      ],
+   868→   868→    },
+   869→   869→  ],
+   870→   870→  'cyber-academy': [
+   871→   871→    {
+   872→   872→      name: 'Sécurité en ligne',
+   873→   873→      description: 'Apprends à rester en sécurité sur Internet !',
+   874→   874→      type: 'quiz',
+   875→   875→      emoji: '🔐',
+   876→   876→      difficulty: 1,
+   877→   877→      xpReward: 10,
+   878→   878→      coinsReward: 5,
+   879→   879→      starsMax: 3,
+   880→   880→      minAge: 4,
+   881→   881→      maxAge: 9,
+   882→   882→      orderIndex: 0,
+   883→   883→      questions: [
+   884→   884→        {
+   885→   885→          question: 'Un bon mot de passe doit être :',
+   886→   886→          options: ['Court comme "1234"', 'Long et difficile à deviner', 'Le même partout', 'Ton nom'],
+   887→   887→          correctAnswer: 'Long et difficile à deviner',
+   888→   888→          explanation: 'Un bon mot de passe est long, mélange lettres et chiffres, et n\'est pas facile à deviner !',
+   889→   889→        },
+   890→   890→        {
+   891→   891→          question: 'Si un inconnu te demande ton nom sur Internet, tu dois :',
+   892→   892→          options: ['Lui donner', 'Ne jamais donner tes informations personnelles', 'Lui donner ton âge seulement', 'Ignorer et continuer'],
+   893→   893→          correctAnswer: 'Ne jamais donner tes informations personnelles',
+   894→   894→          explanation: 'Ne donne JAMAIS tes informations personnelles à un inconnu en ligne !',
+   895→   895→        },
+   896→   896→        {
+   897→   897→          question: 'Un lien bizarre dans un email, ça peut être :',
+   898→   898→          options: ['Un cadeau', 'Un piège (phishing)', 'Une blague', 'Un jeu'],
+   899→   899→          correctAnswer: 'Un piège (phishing)',
+   900→   900→          explanation: 'Le phishing est une arnaque où on te piège en cliquant sur un lien dangereux !',
+   901→   901→        },
+   902→   902→        {
+   903→   903→          question: 'Le cadenas vert à côté d\'une adresse web veut dire :',
+   904→   904→          options: ['Le site est lent', 'Le site est sécurisé', 'Le site est fermé', 'Le site est gratuit'],
+   905→   905→          correctAnswer: 'Le site est sécurisé',
+   906→   906→          explanation: 'Le petit cadenas 🔒 veut dire que tes données sont protégées sur ce site !',
+   907→   907→        },
+   908→   908→        {
+   909→   909→          question: 'Que faire si tu vois quelque chose qui te fait peur sur Internet ?',
+   910→   910→          options: ['Continuer à regarder', 'En parler à un adulte de confiance', 'Montrer à tous tes amis', 'Rien du tout'],
+   911→   911→          correctAnswer: 'En parler à un adulte de confiance',
+   912→   912→          explanation: 'Toujours en parler à un parent ou un adulte de confiance si quelque chose te tracasse en ligne !',
+   913→   913→        },
+   914→   914→      ],
+   915→   915→    },
+   916→   916→    {
+   917→   917→      name: 'Mémoire : Mots de passe sûrs',
+   918→   918→      description: 'Retrouve les paires de bonnes pratiques de sécurité !',
+   919→   919→      type: 'memory',
+   920→   920→      emoji: '🔑',
+   921→   921→      difficulty: 2,
+   922→   922→      xpReward: 15,
+   923→   923→      coinsReward: 8,
+   924→   924→      starsMax: 3,
+   925→   925→      minAge: 4,
+   926→   926→      maxAge: 9,
+   927→   927→      orderIndex: 1,
+   928→   928→      questions: [
+   929→   929→        {
+   930→   930→          question: 'Trouve la paire : Mot de passe',
+   931→   931→          options: ['Mot de passe', 'Verrouillage', 'Antivirus', 'Mise à jour'],
+   932→   932→          correctAnswer: 'Mot de passe',
+   933→   933→          explanation: 'Le mot de passe est la première protection de tes comptes en ligne !',
+   934→   934→        },
+   935→   935→        {
+   936→   936→          question: 'Trouve la paire : Verrouillage',
+   937→   937→          options: ['Mot de passe', 'Verrouillage', 'Antivirus', 'Mise à jour'],
+   938→   938→          correctAnswer: 'Verrouillage',
+   939→   939→          explanation: 'Le verrouillage empêche les autres d\'accéder à ton appareil !',
+   940→   940→        },
+   941→   941→      ],
+   942→   942→    },
+   943→   943→    {
+   944→   944→      name: 'Protège ton profil',
+   945→   945→      description: 'Glisse les bonnes pratiques pour sécuriser tes comptes !',
+   946→   946→      type: 'dragdrop',
+   947→   947→      emoji: '🛡️',
+   948→   948→      difficulty: 2,
+   949→   949→      xpReward: 20,
+   950→   950→      coinsReward: 12,
+   951→   951→      starsMax: 3,
+   952→   952→      minAge: 5,
+   953→   953→      maxAge: 11,
+   954→   954→      orderIndex: 2,
+   955→   955→      questions: [
+   956→   956→        {
+   957→   957→          question: 'Ajoute un mot de passe fort',
+   958→   958→          options: ['Mot de passe "123456"', 'Mot de passe "Dragon!2024"', 'Pas de mot de passe', 'Mot de passe "password"'],
+   959→   959→          correctAnswer: 'Mot de passe "Dragon!2024"',
+   960→   960→          explanation: 'Un mot de passe fort mélange lettres, chiffres et symboles comme "Dragon!2024" !',
+   961→   961→        },
+   962→   962→        {
+   963→   963→          question: 'Choisis la bonne action face à un email suspect',
+   964→   964→          options: ['Ouvrir le lien', 'Supprimer l\'email', 'Répondre à l\'expéditeur', 'Partager avec des amis'],
+   965→   965→          correctAnswer: 'Supprimer l\'email',
+   966→   966→          explanation: 'Face à un email suspect, il faut le supprimer sans cliquer sur aucun lien !',
+   967→   967→        },
+   968→   968→      ],
+   969→   969→    },
+   970→   970→    {
+   971→   971→      name: 'Les cybermenaces',
+   972→   972→      description: 'Découvre les dangers d\'Internet et comment s\'en protéger !',
+   973→   973→      type: 'quiz',
+   974→   974→      emoji: '⚠️',
+   975→   975→      difficulty: 3,
+   976→   976→      xpReward: 18,
+   977→   977→      coinsReward: 10,
+   978→   978→      starsMax: 3,
+   979→   979→      minAge: 7,
+   980→   980→      maxAge: 12,
+   981→   981→      orderIndex: 3,
+   982→   982→      questions: [
+   983→   983→        {
+   984→   984→          question: 'Un virus informatique, c\'est :',
+   985→   985→          options: ['Un vrai virus qui rend malade', 'Un programme malveillant qui abîme l\'ordinateur', 'Un jeu amusant', 'Un outil utile'],
+   986→   986→          correctAnswer: 'Un programme malveillant qui abîme l\'ordinateur',
+   987→   987→          explanation: 'Un virus informatique est un mauvais programme qui peut abîmer tes fichiers et ton ordinateur !',
+   988→   988→        },
+   989→   989→        {
+   990→   990→          question: 'Un antivirus, ça sert à :',
+   991→   991→          options: ['Guérir un rhume', 'Protéger l\'ordinateur des virus', 'Accélérer Internet', 'Télécharger des jeux'],
+   992→   992→          correctAnswer: 'Protéger l\'ordinateur des virus',
+   993→   993→          explanation: 'L\'antivirus détecte et supprime les programmes dangereux pour protéger ton ordinateur !',
+   994→   994→        },
+   995→   995→        {
+   996→   996→          question: 'Le cyberharcèlement, c\'est :',
+   997→   997→          options: ['Faire des blagues en ligne', 'Intimider ou menacer quelqu\'un sur Internet', 'Jouer avec des amis', 'Envoyer des messages gentils'],
+   998→   998→          correctAnswer: 'Intimider ou menacer quelqu\'un sur Internet',
+   999→   999→          explanation: 'Le cyberharcèlement est quand on utilise Internet pour embêter ou faire peur à quelqu\'un. C\'est grave !',
+  1000→  1000→        },
+  1001→  1001→      ],
+  1002→  1002→    },
+  1003→  1003→    // ===== NEW: Les mots de passe (quiz) =====
+  1004→  1004→    {
+  1005→  1005→      name: 'Les mots de passe',
+  1006→  1006→      description: 'Apprends à créer et gérer des mots de passe sécurisés !',
+  1007→  1007→      type: 'quiz',
+  1008→  1008→      emoji: '🔐',
+  1009→  1009→      difficulty: 2,
+  1010→  1010→      xpReward: 18,
+  1011→  1011→      coinsReward: 10,
+  1012→  1012→      starsMax: 3,
+  1013→  1013→      minAge: 6,
+  1014→  1014→      maxAge: 12,
+  1015→  1015→      orderIndex: 4,
+  1016→  1016→      questions: [
+  1017→  1017→        {
+  1018→  1018→          question: 'Un mot de passe fort doit contenir au minimum :',
+  1019→  1019→          options: ['3 caractères', '8 caractères avec des lettres et chiffres', 'Ton prénom', 'Ton année de naissance'],
+  1020→  1020→          correctAnswer: '8 caractères avec des lettres et chiffres',
+  1021→  1021→          explanation: 'Un bon mot de passe fait au moins 8 caractères et mélange des lettres, chiffres et symboles !',
+  1022→  1022→        },
+  1023→  1023→        {
+  1024→  1024→          question: 'Pourquoi ne faut-il pas utiliser le même mot de passe partout ?',
+  1025→  1025→          options: ['C\'est trop compliqué', 'Si un site est piraté, tous tes comptes sont en danger', 'C\'est interdit', 'Ça ne marche pas'],
+  1026→  1026→          correctAnswer: 'Si un site est piraté, tous tes comptes sont en danger',
+  1027→  1027→          explanation: 'Si tu utilises le même mot de passe partout, un seul piratage peut compromettre tous tes comptes !',
+  1028→  1028→        },
+  1029→  1029→        {
+  1030→  1030→          question: 'Qu\'est-ce qu\'un gestionnaire de mots de passe ?',
+  1031→  1031→          options: ['Un voleur de mots de passe', 'Un outil qui stocke tes mots de passe en sécurité', 'Un nouveau jeu', 'Un antivirus'],
+  1032→  1032→          correctAnswer: 'Un outil qui stocke tes mots de passe en sécurité',
+  1033→  1033→          explanation: 'Un gestionnaire de mots de passe garde tous tes mots de passe cryptés et t\'aide à créer des mots de passe forts !',
+  1034→  1034→        },
+  1035→  1035→        {
+  1036→  1036→          question: 'L\'authentification à deux facteurs (2FA), c\'est :',
+  1037→  1037→          options: ['Un double mot de passe', 'Un code supplémentaire envoyé sur ton téléphone en plus du mot de passe', 'Deux comptes différents', 'Un antivirus'],
+  1038→  1038→          correctAnswer: 'Un code supplémentaire envoyé sur ton téléphone en plus du mot de passe',
+  1039→  1039→          explanation: 'La 2FA ajoute une couche de sécurité : même si quelqu\'un a ton mot de passe, il lui faut aussi ton téléphone !',
+  1040→  1040→        },
+  1041→  1041→        {
+  1042→  1042→          question: 'Quel est le pire mot de passe possible ?',
+  1043→  1043→          options: ['MonChienPréféré2024!', '123456', 'BleuRoseSoleil88', 'Xk$9mP!qz2'],
+  1044→  1044→          correctAnswer: '123456',
+  1045→  1045→          explanation: '"123456" est le mot de passe le plus utilisé au monde et le plus facile à deviner. Jamais utiliser des suites simples !',
+  1046→  1046→        },
+  1047→  1047→      ],
+  1048→  1048→    },
+  1049→  1049→    // ===== NEW: Phishing: Attention ! (dragdrop) =====
+  1050→  1050→    {
+  1051→  1051→      name: 'Phishing : Attention !',
+  1052→  1052→      description: 'Identifie les signes de phishing et protège-toi !',
+  1053→  1053→      type: 'dragdrop',
+  1054→  1054→      emoji: '🎣',
+  1055→  1055→      difficulty: 3,
+  1056→  1056→      xpReward: 22,
+  1057→  1057→      coinsReward: 14,
+  1058→  1058→      starsMax: 3,
+  1059→  1059→      minAge: 7,
+  1060→  1060→      maxAge: 12,
+  1061→  1061→      orderIndex: 5,
+  1062→  1062→      questions: [
+  1063→  1063→        {
+  1064→  1064→          question: 'Un email te dit "Tu as gagné 1 million € !" Que dois-tu faire ?',
+  1065→  1065→          options: ['Cliquer sur le lien pour réclamer', 'Supprimer l\'email, c\'est du phishing', 'Répondre avec tes coordonnées', 'Le transférer à tes amis'],
+  1066→  1066→          correctAnswer: 'Supprimer l\'email, c\'est du phishing',
+  1067→  1067→          explanation: 'Les emails promettant des gains sont presque toujours des arnaques ! Ne clique jamais !',
+  1068→  1068→        },
+  1069→  1069→        {
+  1070→  1070→          question: 'Quel signe indique qu\'un site web pourrait être faux ?',
+  1071→  1071→          options: ['Il a beaucoup de couleurs', 'L\'adresse commence par "http://" au lieu de "https://"', 'Il y a des images', 'Il est en français'],
+  1072→  1072→          correctAnswer: 'L\'adresse commence par "http://" au lieu de "https://"',
+  1073→  1073→          explanation: 'Un site sécurisé utilise "https://" avec un cadenas. "http://" sans "s" signifie que la connexion n\'est pas sécurisée !',
+  1074→  1074→        },
+  1075→  1075→        {
+  1076→  1076→          question: 'Un message demande ton mot de passe "pour vérification". C\'est :',
+  1077→  1077→          options: ['Normal, ça arrive souvent', 'Du phishing, personne de sérieux ne demande ton mot de passe', 'Une mise à jour de sécurité', 'Un test du site'],
+  1078→  1078→          correctAnswer: 'Du phishing, personne de sérieux ne demande ton mot de passe',
+  1079→  1079→          explanation: 'AUCUN service sérieux ne te demandera ton mot de passe par email ou message !',
+  1080→  1080→        },
+  1081→  1081→        {
+  1082→  1082→          question: 'Tu reçois un email avec des fautes d\'orthographe qui demande des infos personnelles. C\'est probablement :',
+  1083→  1083→          options: ['Un email professionnel', 'Une tentative de phishing', 'Un jeu', 'Un devoir'],
+  1084→  1084→          correctAnswer: 'Une tentative de phishing',
+  1085→  1085→          explanation: 'Les fautes d\'orthographe sont un signe courant de phishing. Les entreprises sérieuses relisent leurs emails !',
+  1086→  1086→        },
+  1087→  1087→      ],
+  1088→  1088→    },
+  1089→  1089→    // ===== NEW: Devine le mot : Cybersécurité (puzzle) =====
+  1090→  1090→    {
+  1091→  1091→      name: 'Devine le mot : Sécurité',
+  1092→  1092→      description: 'Remets les lettres dans le bon ordre pour trouver les mots de cybersécurité !',
+  1093→  1093→      type: 'puzzle',
+  1094→  1094→      emoji: '🔒',
+  1095→  1095→      difficulty: 2,
+  1096→  1096→      xpReward: 18,
+  1097→  1097→      coinsReward: 10,
+  1098→  1098→      starsMax: 3,
+  1099→  1099→      minAge: 6,
+  1100→  1100→      maxAge: 12,
+  1101→  1101→      orderIndex: 6,
+  1102→  1102→      questions: [
+  1103→  1103→        {
+  1104→  1104→          question: 'Un programme malveillant qui abîme l\'ordinateur, un...',
+  1105→  1105→          options: ['Virus', 'Bug', 'Code', 'Fichier'],
+  1106→  1106→          correctAnswer: 'Virus',
+  1107→  1107→          explanation: 'Un virus informatique est un mauvais programme qui peut abîmer tes fichiers !',
+  1108→  1108→        },
+  1109→  1109→        {
+  1110→  1110→          question: 'Un programme qui protège l\'ordinateur des virus, un...',
+  1111→  1111→          options: ['Pare-feu', 'Antivirus', 'Firewall', 'Cryptage'],
+  1112→  1112→          correctAnswer: 'Antivirus',
+  1113→  1113→          explanation: 'L\'antivirus détecte et supprime les programmes dangereux !',
+  1114→  1114→        },
+  1115→  1115→        {
+  1116→  1116→          question: 'Un mot secret pour protéger ton compte, un mot de...',
+  1117→  1117→          options: ['Passe', 'Code', 'Clé', 'Verrou'],
+  1118→  1118→          correctAnswer: 'Passe',
+  1119→  1119→          explanation: 'Le mot de passe est ta première protection pour tes comptes en ligne !',
+  1120→  1120→        },
+  1121→  1121→        {
+  1122→  1122→          question: 'Quand on utilise Internet pour embêter quelqu\'un, c\'est du cyber...',
+  1123→  1123→          options: ['Jeu', 'Harcèlement', 'Code', 'Piratage'],
+  1124→  1124→          correctAnswer: 'Harcèlement',
+  1125→  1125→          explanation: 'Le cyberharcèlement est grave : utiliser Internet pour faire peur à quelqu\'un n\'est jamais acceptable !',
+  1126→  1126→        },
+  1127→  1127→      ],
+  1128→  1128→    },
+  1129→  1129→  ],
+  1130→  1130→  'ai-lab': [
+  1131→  1131→    {
+  1132→  1132→      name: 'Qu\'est-ce que l\'IA ?',
+  1133→  1133→      description: 'Découvre l\'intelligence artificielle !',
+  1134→  1134→      type: 'quiz',
+  1135→  1135→      emoji: '🧠',
+  1136→  1136→      difficulty: 1,
+  1137→  1137→      xpReward: 10,
+  1138→  1138→      coinsReward: 5,
+  1139→  1139→      starsMax: 3,
+  1140→  1140→      minAge: 4,
+  1141→  1141→      maxAge: 9,
+  1142→  1142→      orderIndex: 0,
+  1143→  1143→      questions: [
+  1144→  1144→        {
+  1145→  1145→          question: 'L\'intelligence artificielle (IA), c\'est :',
+  1146→  1146→          options: ['Un robot qui pense comme un humain', 'Un programme qui apprend et prend des décisions', 'Un jeu vidéo', 'Un ordinateur normal'],
+  1147→  1147→          correctAnswer: 'Un programme qui apprend et prend des décisions',
+  1148→  1148→          explanation: 'L\'IA est un programme informatique capable d\'apprendre et de prendre des décisions !',
+  1149→  1149→        },
+  1150→  1150→        {
+  1151→  1151→          question: 'L\'IA peut apprendre à :',
+  1152→  1152→          options: ['Seule, sans données', 'Reconnaître des images et des mots', 'Devenir humaine', 'Résoudre tous les problèmes'],
+  1153→  1153→          correctAnswer: 'Reconnaître des images et des mots',
+  1154→  1154→          explanation: 'L\'IA peut apprendre à reconnaître des images, comprendre des mots, et bien d\'autres choses !',
+  1155→  1155→        },
+  1156→  1156→        {
+  1157→  1157→          question: 'Où utilisons-nous l\'IA au quotidien ?',
+  1158→  1158→          options: ['Nulle part', 'Dans les assistants vocaux et les recommandations', 'Seulement dans les laboratoires', 'Dans les jouets seulement'],
+  1159→  1159→          correctAnswer: 'Dans les assistants vocaux et les recommandations',
+  1160→  1160→          explanation: 'On utilise l\'IA partout : assistants vocaux, YouTube, traduction automatique et même les jeux vidéo !',
+  1161→  1161→        },
+  1162→  1162→        {
+  1163→  1163→          question: 'L\'IA peut-elle remplacer les humains ?',
+  1164→  1164→          options: ['Oui, complètement', 'Non, elle est un outil qui nous aide', 'Oui, dans tous les domaines', 'C\'est déjà fait'],
+  1165→  1165→          correctAnswer: 'Non, elle est un outil qui nous aide',
+  1166→  1166→          explanation: 'L\'IA est un outil puissant mais elle ne peut pas remplacer la créativité et les émotions humaines !',
+  1167→  1167→        },
+  1168→  1168→        {
+  1169→  1169→          question: 'Le machine learning, c\'est :',
+  1170→  1170→          options: ['Apprendre avec des machines', 'L\'apprentissage automatique par l\'ordinateur', 'Apprendre à réparer des machines', 'Une nouvelle matière à l\'école'],
+  1171→  1171→          correctAnswer: 'L\'apprentissage automatique par l\'ordinateur',
+  1172→  1172→          explanation: 'Le machine learning permet à un ordinateur d\'apprendre tout seul à partir d\'exemples !',
+  1173→  1173→        },
+  1174→  1174→      ],
+  1175→  1175→    },
+  1176→  1176→    {
+  1177→  1177→      name: 'Mémoire : L\'IA au quotidien',
+  1178→  1178→      description: 'Retrouve les paires d\'applications de l\'IA !',
+  1179→  1179→      type: 'memory',
+  1180→  1180→      emoji: '💡',
+  1181→  1181→      difficulty: 2,
+  1182→  1182→      xpReward: 15,
+  1183→  1183→      coinsReward: 8,
+  1184→  1184→      starsMax: 3,
+  1185→  1185→      minAge: 5,
+  1186→  1186→      maxAge: 10,
+  1187→  1187→      orderIndex: 1,
+  1188→  1188→      questions: [
+  1189→  1189→        {
+  1190→  1190→          question: 'Trouve la paire : Assistant vocal',
+  1191→  1191→          options: ['Assistant vocal', 'Reconnaissance faciale', 'Traduction', 'Recommandation'],
+  1192→  1192→          correctAnswer: 'Assistant vocal',
+  1193→  1193→          explanation: 'Les assistants vocaux comme Siri et Alexa utilisent l\'IA pour comprendre la voix !',
+  1194→  1194→        },
+  1195→  1195→        {
+  1196→  1196→          question: 'Trouve la paire : Traduction',
+  1197→  1197→          options: ['Assistant vocal', 'Reconnaissance faciale', 'Traduction', 'Recommandation'],
+  1198→  1198→          correctAnswer: 'Traduction',
+  1199→  1199→          explanation: 'La traduction automatique utilise l\'IA pour traduire des centaines de langues !',
+  1200→  1200→        },
+  1201→  1201→      ],
+  1202→  1202→    },
+  1203→  1203→    {
+  1204→  1204→      name: 'Entraîne ton IA',
+  1205→  1205→      description: 'Classe les données pour entraîner une IA !',
+  1206→  1206→      type: 'dragdrop',
+  1207→  1207→      emoji: '📊',
+  1208→  1208→      difficulty: 2,
+  1209→  1209→      xpReward: 20,
+  1210→  1210→      coinsReward: 12,
+  1211→  1211→      starsMax: 3,
+  1212→  1212→      minAge: 5,
+  1213→  1213→      maxAge: 11,
+  1214→  1214→      orderIndex: 2,
+  1215→  1215→      questions: [
+  1216→  1216→        {
+  1217→  1217→          question: 'Classe : Un chat dans la catégorie animaux',
+  1218→  1218→          options: ['Chat', 'Chien', 'Voiture', 'Maison'],
+  1219→  1219→          correctAnswer: 'Chat',
+  1220→  1220→          explanation: 'Le chat est un animal ! L\'IA apprend à classer les images en les voyant beaucoup de fois !',
+  1221→  1221→        },
+  1222→  1222→        {
+  1223→  1223→          question: 'Classe : Une voiture dans la catégorie véhicules',
+  1224→  1224→          options: ['Vélo', 'Voiture', 'Arbre', 'Chat'],
+  1225→  1225→          correctAnswer: 'Voiture',
+  1226→  1226→          explanation: 'La voiture est un véhicule ! En voyant beaucoup d\'exemples, l\'IA apprend à les reconnaître !',
+  1227→  1227→        },
+  1228→  1228→      ],
+  1229→  1229→    },
+  1230→  1230→    // ===== NEW: Le Machine Learning (quiz) =====
+  1231→  1231→    {
+  1232→  1232→      name: 'Le Machine Learning',
+  1233→  1233→      description: 'Comprends comment les machines apprennent !',
+  1234→  1234→      type: 'quiz',
+  1235→  1235→      emoji: '📈',
+  1236→  1236→      difficulty: 3,
+  1237→  1237→      xpReward: 20,
+  1238→  1238→      coinsReward: 12,
+  1239→  1239→      starsMax: 3,
+  1240→  1240→      minAge: 7,
+  1241→  1241→      maxAge: 12,
+  1242→  1242→      orderIndex: 3,
+  1243→  1243→      questions: [
+  1244→  1244→        {
+  1245→  1245→          question: 'Le "Machine Learning" (apprentissage automatique) permet à un ordinateur de :',
+  1246→  1246→          options: ['Devenir intelligent comme un humain', 'Apprendre à partir de données sans être programmé pour chaque cas', 'Jouer tout seul', 'Réparer ses propres erreurs'],
+  1247→  1247→          correctAnswer: 'Apprendre à partir de données sans être programmé pour chaque cas',
+  1248→  1248→          explanation: 'Le Machine Learning permet à l\'ordinateur d\'apprendre des modèles dans les données au lieu d\'être programmé étape par étape !',
+  1249→  1249→        },
+  1250→  1250→        {
+  1251→  1251→          question: 'Pour qu\'une IA apprenne à reconnaître des chats, elle a besoin de :',
+  1252→  1252→          options: ['D\'un livre sur les chats', 'De milliers de photos de chats et de non-chats', 'De toucher un vrai chat', 'D\'un nom de chat'],
+  1253→  1253→          correctAnswer: 'De milliers de photos de chats et de non-chats',
+  1254→  1254→          explanation: 'L\'IA a besoin de beaucoup d\'exemples (données d\'entraînement) pour apprendre à reconnaître un chat !',
+  1255→  1255→        },
+  1256→  1256→        {
+  1257→  1257→          question: 'Le "surapprentissage" (overfitting), c\'est quand :',
+  1258→  1258→          options: ['L\'IA apprend trop vite', 'L\'IA apprend par cœur les exemples mais ne généralise pas', 'L\'IA est trop intelligente', 'L\'IA oublie tout'],
+  1259→  1259→          correctAnswer: 'L\'IA apprend par cœur les exemples mais ne généralise pas',
+  1260→  1260→          explanation: 'Le surapprentissage, c\'est comme apprendre une leçon par cœur sans la comprendre : l\'IA ne sait pas gérer les nouveaux cas !',
+  1261→  1261→        },
+  1262→  1262→        {
+  1263→  1263→          question: 'Qu\'est-ce qu\'un jeu de données d\'entraînement ?',
+  1264→  1264→          options: ['Un jeu vidéo sur l\'IA', 'Les exemples utilisés pour apprendre à l\'IA', 'Un exercice de maths', 'Un puzzle'],
+  1265→  1265→          correctAnswer: 'Les exemples utilisés pour apprendre à l\'IA',
+  1266→  1266→          explanation: 'Le jeu d\'entraînement contient tous les exemples avec les bonnes réponses pour que l\'IA puisse apprendre !',
+  1267→  1267→        },
+  1268→  1268→        {
+  1269→  1269→          question: 'L\'IA peut-elle apprendre toute seule, sans données ?',
+  1270→  1270→          options: ['Oui, facilement', 'Non, elle a toujours besoin de données pour apprendre', 'Seulement la nuit', 'Seulement avec de l\'électricité'],
+  1271→  1271→          correctAnswer: 'Non, elle a toujours besoin de données pour apprendre',
+  1272→  1272→          explanation: 'Sans données à apprendre, une IA ne peut rien faire. Les données sont sa "nourriture" !',
+  1273→  1273→        },
+  1274→  1274→      ],
+  1275→  1275→    },
+  1276→  1276→    // ===== NEW: Les biais algorithmiques (matching) =====
+  1277→  1277→    {
+  1278→  1278→      name: 'Les biais algorithmiques',
+  1279→  1279→      description: 'Comprends les biais et l\'équité dans l\'IA !',
+  1280→  1280→      type: 'matching',
+  1281→  1281→      emoji: '⚖️',
+  1282→  1282→      difficulty: 3,
+  1283→  1283→      xpReward: 22,
+  1284→  1284→      coinsReward: 14,
+  1285→  1285→      starsMax: 3,
+  1286→  1286→      minAge: 8,
+  1287→  1287→      maxAge: 12,
+  1288→  1288→      orderIndex: 4,
+  1289→  1289→      questions: [
+  1290→  1290→        {
+  1291→  1291→          question: 'Relie : Un biais dans l\'IA vient souvent de...',
+  1292→  1292→          options: ['Données d\'entraînement non représentatives', 'Un bug dans l\'ordinateur', 'Un câble débranché', 'Un écran cassé'],
+  1293→  1293→          correctAnswer: 'Données d\'entraînement non représentatives',
+  1294→  1294→          explanation: 'Si les données d\'entraînement ne représentent pas la diversité du monde réel, l\'IA reproduira ces biais !',
+  1295→  1295→        },
+  1296→  1296→        {
+  1297→  1297→          question: 'Relie : Pour réduire les biais, il faut...',
+  1298→  1298→          options: ['Ignorer le problème', 'Utiliser des données diverses et vérifier les résultats', 'Éteindre l\'IA', 'Utiliser moins de données'],
+  1299→  1299→          correctAnswer: 'Utiliser des données diverses et vérifier les résultats',
+  1300→  1300→          explanation: 'Des données diverses et des tests réguliers aident à créer une IA plus juste et équitable !',
+  1301→  1301→        },
+  1302→  1302→        {
+  1303→  1303→          question: 'Relie : L\'équité algorithmique signifie...',
+  1304→  1304→          options: ['Que l\'IA est toujours parfaite', 'Que l\'IA traite tout le monde de manière juste', 'Que l\'IA est gratuite', 'Que l\'IA va vite'],
+  1305→  1305→          correctAnswer: 'Que l\'IA traite tout le monde de manière juste',
+  1306→  1306→          explanation: 'L\'équité algorithmique, c\'est s\'assurer que l\'IA ne discrimine personne !',
+  1307→  1307→        },
+  1308→  1308→        {
+  1309→  1309→          question: 'Relie : Exemple de biais : une IA qui recommande...',
+  1310→  1310→          options: ['Des livres à tout le monde', 'Seulement des jouets pour garçons aux garçons ET aux filles', 'Des films pour enfants', 'De la musique'],
+  1311→  1311→          correctAnswer: 'Seulement des jouets pour garçons aux garçons ET aux filles',
+  1312→  1312→          explanation: 'Ce biais vient de données d\'entraînement qui renforcent les stéréotypes de genre !',
+  1313→  1313→        },
+  1314→  1314→      ],
+  1315→  1315→    },
+  1316→  1316→  ],
+  1317→  1317→  'robot-factory': [
+  1318→  1318→    {
+  1319→  1319→      name: 'Les bases de la robotique',
+  1320→  1320→      description: 'Découvre le monde fascinant des robots !',
+  1321→  1321→      type: 'quiz',
+  1322→  1322→      emoji: '🤖',
+  1323→  1323→      difficulty: 1,
+  1324→  1324→      xpReward: 10,
+  1325→  1325→      coinsReward: 5,
+  1326→  1326→      starsMax: 3,
+  1327→  1327→      minAge: 3,
+  1328→  1328→      maxAge: 8,
+  1329→  1329→      orderIndex: 0,
+  1330→  1330→      questions: [
+  1331→  1331→        {
+  1332→  1332→          question: 'Un robot, c\'est :',
+  1333→  1333→          options: ['Un humain en costume', 'Une machine programmée pour faire des tâches', 'Un jouet seulement', 'Un animal mécanique'],
+  1334→  1334→          correctAnswer: 'Une machine programmée pour faire des tâches',
+  1335→  1335→          explanation: 'Un robot est une machine qu\'on programme pour accomplir différentes tâches automatiquement !',
+  1336→  1336→        },
+  1337→  1337→        {
+  1338→  1338→          question: 'Où trouve-t-on des robots dans la vie de tous les jours ?',
+  1339→  1339→          options: ['Nulle part', 'Dans les usines, les hôpitaux et à la maison', 'Seulement dans l\'espace', 'Seulement dans les films'],
+  1340→  1340→          correctAnswer: 'Dans les usines, les hôpitaux et à la maison',
+  1341→  1341→          explanation: 'Les robots sont partout : aspirateurs robots, bras dans les usines, robots chirurgicaux !',
+  1342→  1342→        },
+  1343→  1343→        {
+  1344→  1344→          question: 'Un capteur, ça sert à :',
+  1345→  1345→          options: ['Alimenter le robot', 'Percevoir l\'environnement (lumière, son, distance)', 'Déplacer le robot', 'Éteindre le robot'],
+  1346→  1346→          correctAnswer: 'Percevoir l\'environnement (lumière, son, distance)',
+  1347→  1347→          explanation: 'Les capteurs sont les "sens" du robot : ils détectent la lumière, le son, la chaleur et les obstacles !',
+  1348→  1348→        },
+  1349→  1349→        {
+  1350→  1350→          question: 'Qu\'est-ce qu\'un actionneur ?',
+  1351→  1351→          options: ['Un capteur', 'Un moteur qui fait bouger le robot', 'Une batterie', 'Un programme'],
+  1352→  1352→          correctAnswer: 'Un moteur qui fait bouger le robot',
+  1353→  1353→          explanation: 'L\'actionneur (comme un moteur) transforme l\'énergie en mouvement : il fait avancer le robot !',
+  1354→  1354→        },
+  1355→  1355→        {
+  1356→  1356→          question: 'Les robots peuvent-ils ressentir des émotions ?',
+  1357→  1357→          options: ['Oui, comme les humains', 'Non, ils simulent parfois les émotions', 'Oui, ils sont vivants', 'Ça dépend du modèle'],
+  1358→  1358→          correctAnswer: 'Non, ils simulent parfois les émotions',
+  1359→  1359→          explanation: 'Les robots ne ressentent pas d\'émotions mais certains sont programmés pour en simuler !',
+  1360→  1360→        },
+  1361→  1361→      ],
+  1362→  1362→    },
+  1363→  1363→    {
+  1364→  1364→      name: 'Mémoire : Types de robots',
+  1365→  1365→      description: 'Retrouve les paires de robots et leurs fonctions !',
+  1366→  1366→      type: 'memory',
+  1367→  1367→      emoji: '🦾',
+  1368→  1368→      difficulty: 2,
+  1369→  1369→      xpReward: 15,
+  1370→  1370→      coinsReward: 8,
+  1371→  1371→      starsMax: 3,
+  1372→  1372→      minAge: 4,
+  1373→  1373→      maxAge: 9,
+  1374→  1374→      orderIndex: 1,
+  1375→  1375→      questions: [
+  1376→  1376→        {
+  1377→  1377→          question: 'Trouve la paire : Robot explorateur',
+  1378→  1378→          options: ['Robot explorateur', 'Robot chirurgien', 'Robot peintre', 'Robot danseur'],
+  1379→  1379→          correctAnswer: 'Robot explorateur',
+  1380→  1380→          explanation: 'Les robots explorateurs vont dans l\'espace et sous l\'eau là où les humains ne peuvent pas aller !',
+  1381→  1381→        },
+  1382→  1382→        {
+  1383→  1383→          question: 'Trouve la paire : Robot chirurgien',
+  1384→  1384→          options: ['Robot explorateur', 'Robot chirurgien', 'Robot peintre', 'Robot danseur'],
+  1385→  1385→          correctAnswer: 'Robot chirurgien',
+  1386→  1386→          explanation: 'Les robots chirurgicaux aident les médecins à faire des opérations très précises !',
+  1387→  1387→        },
+  1388→  1388→      ],
+  1389→  1389→    },
+  1390→  1390→    {
+  1391→  1391→      name: 'Construis un robot',
+  1392→  1392→      description: 'Glisse les pièces pour assembler ton robot !',
+  1393→  1393→      type: 'dragdrop',
+  1394→  1394→      emoji: '🏗️',
+  1395→  1395→      difficulty: 2,
+  1396→  1396→      xpReward: 20,
+  1397→  1397→      coinsReward: 12,
+  1398→  1398→      starsMax: 3,
+  1399→  1399→      minAge: 4,
+  1400→  1400→      maxAge: 10,
+  1401→  1401→      orderIndex: 2,
+  1402→  1402→      questions: [
+  1403→  1403→        {
+  1404→  1404→          question: 'Place le microcontrôleur (le cerveau)',
+  1405→  1405→          options: ['Moteur', 'Microcontrôleur', 'Capteur', 'Batterie'],
+  1406→  1406→          correctAnswer: 'Microcontrôleur',
+  1407→  1407→          explanation: 'Le microcontrôleur est le "cerveau" du robot : il contrôle tout les autres composants !',
+  1408→  1408→        },
+  1409→  1409→        {
+  1410→  1410→          question: 'Ajoute les moteurs (les jambes)',
+  1411→  1411→          options: ['Moteur', 'Microcontrôleur', 'Capteur', 'Batterie'],
+  1412→  1412→          correctAnswer: 'Moteur',
+  1413→  1413→          explanation: 'Les moteurs sont les "jambes" du robot : ils le font bouger et avancer !',
+  1414→  1414→        },
+  1415→  1415→      ],
+  1416→  1416→    },
+  1417→  1417→    {
+  1418→  1418→      name: 'Programme ton robot',
+  1419→  1419→      description: 'Apprends les bases de la programmation de robots !',
+  1420→  1420→      type: 'quiz',
+  1421→  1421→      emoji: '📟',
+  1422→  1422→      difficulty: 3,
+  1423→  1423→      xpReward: 18,
+  1424→  1424→      coinsReward: 10,
+  1425→  1425→      starsMax: 3,
+  1426→  1426→      minAge: 6,
+  1427→  1427→      maxAge: 12,
+  1428→  1428→      orderIndex: 3,
+  1429→  1429→      questions: [
+  1430→  1430→        {
+  1431→  1431→          question: 'Comment donne-t-on des instructions à un robot ?',
+  1432→  1432→          options: ['En lui parlant', 'En le programmant avec du code', 'En le touchant', 'En le regardant'],
+  1433→  1433→          correctAnswer: 'En le programmant avec du code',
+  1434→  1434→          explanation: 'On programme un robot en écrivant du code qu\'il peut comprendre et exécuter !',
+  1435→  1435→        },
+  1436→  1436→        {
+  1437→  1437→          question: 'Qu\'est-ce qu\'un robot autonome ?',
+  1438→  1438→          options: ['Un robot cassé', 'Un robot qui décide et agit seul', 'Un robot qui fait rien', 'Un robot télécommandé'],
+  1439→  1439→          correctAnswer: 'Un robot qui décide et agit seul',
+  1440→  1440→          explanation: 'Un robot autonome peut prendre des décisions et agir sans intervention humaine grâce à ses capteurs et son programme !',
+  1441→  1441→        },
+  1442→  1442→        {
+  1443→  1443→          question: 'Dans Scratch, on programme un robot avec :',
+  1444→  1444→          options: ['Du texte seulement', 'Des blocs de couleurs qu\'on assemble', 'Des chiffres', 'Des images'],
+  1445→  1445→          correctAnswer: 'Des blocs de couleurs qu\'on assemble',
+  1446→  1446→          explanation: 'Dans Scratch, on glisse-dépose des blocs colorés pour créer des programmes visuellement !',
+  1447→  1447→        },
+  1448→  1448→        {
+  1449→  1449→          question: 'Un robot suiveur de ligne, il utilise :',
+  1450→  1450→          options: ['Un GPS', 'Des capteurs infrarouges sous le robot', 'Une caméra vidéo', 'Un micro'],
+  1451→  1451→          correctAnswer: 'Des capteurs infrarouges sous le robot',
+  1452→  1452→          explanation: 'Le robot suiveur de ligne utilise des capteurs pour détecter la ligne noire et rester dessus !',
+  1453→  1453→        },
+  1454→  1454→      ],
+  1455→  1455→    },
+  1456→  1456→    // ===== NEW: Les capteurs (quiz) =====
+  1457→  1457→    {
+  1458→  1458→      name: 'Les capteurs',
+  1459→  1459→      description: 'Découvre comment les robots perçoivent le monde !',
+  1460→  1460→      type: 'quiz',
+  1461→  1461→      emoji: '📡',
+  1462→  1462→      difficulty: 2,
+  1463→  1463→      xpReward: 18,
+  1464→  1464→      coinsReward: 10,
+  1465→  1465→      starsMax: 3,
+  1466→  1466→      minAge: 5,
+  1467→  1467→      maxAge: 11,
+  1468→  1468→      orderIndex: 4,
+  1469→  1469→      questions: [
+  1470→  1470→        {
+  1471→  1471→          question: 'Un capteur de lumière permet au robot de :',
+  1472→  1472→          options: ['Produire de la lumière', 'Détecter si c\'est clair ou sombre', 'Allumer une ampoule', 'Voir les couleurs'],
+  1473→  1473→          correctAnswer: 'Détecter si c\'est clair ou sombre',
+  1474→  1474→          explanation: 'Le capteur de lumière mesure la luminosité. Le robot peut ainsi savoir s\'il fait jour ou nuit !',
+  1475→  1475→        },
+  1476→  1476→        {
+  1477→  1477→          question: 'Un capteur de distance (ultrasons) fonctionne comme :',
+  1478→  1478→          options: ['Une radio', 'Le sonar d\'un bateau : il émet un son et mesure le temps de retour', 'Un microscope', 'Un téléscope'],
+  1479→  1479→          correctAnswer: 'Le sonar d\'un bateau : il émet un son et mesure le temps de retour',
+  1480→  1480→          explanation: 'Le capteur ultrasons envoie un son inaudible et calcule la distance en mesurant le temps que le son met à revenir !',
+  1481→  1481→        },
+  1482→  1482→        {
+  1483→  1483→          question: 'Un accéléromètre mesure :',
+  1484→  1484→          options: ['La température', 'Les mouvements et les changements de vitesse', 'Le son', 'La lumière'],
+  1485→  1485→          correctAnswer: 'Les mouvements et les changements de vitesse',
+  1486→  1486→          explanation: 'L\'accéléromètre détecte les mouvements et les changements de direction. Ton téléphone en a un aussi !',
+  1487→  1487→        },
+  1488→  1488→        {
+  1489→  1489→          question: 'Un capteur de température dans un robot peut servir à :',
+  1490→  1490→          options: ['Refroidir la pièce', 'Détecter le feu ou la chaleur dangereuse', 'Chauffer l\'ordinateur', 'Mesurer la taille'],
+  1491→  1491→          correctAnswer: 'Détecter le feu ou la chaleur dangereuse',
+  1492→  1492→          explanation: 'Les robots de secours utilisent des capteurs de température pour détecter les incendies !',
+  1493→  1493→        },
+  1494→  1494→        {
+  1495→  1495→          question: 'La caméra d\'un robot est un capteur qui permet de :',
+  1496→  1496→          options: ['Prendre des selfies', 'Voir et reconnaître des objets', 'Regarder la télé', 'Enregistrer des films'],
+  1497→  1497→          correctAnswer: 'Voir et reconnaître des objets',
+  1498→  1498→          explanation: 'La caméra du robot fonctionne comme ses "yeux" : elle lui permet de voir et reconnaître son environnement !',
+  1499→  1499→        },
+  1500→  1500→      ],
+  1501→  1501→    },
+  1502→  1502→    // ===== NEW: Programmer un robot (dragdrop) =====
+  1503→  1503→    {
+  1504→  1504→      name: 'Programmer un robot',
+  1505→  1505→      description: 'Place les instructions dans le bon ordre pour programmer un robot !',
+  1506→  1506→      type: 'dragdrop',
+  1507→  1507→      emoji: '🤖',
+  1508→  1508→      difficulty: 3,
+  1509→  1509→      xpReward: 22,
+  1510→  1510→      coinsReward: 14,
+  1511→  1511→      starsMax: 3,
+  1512→  1512→      minAge: 6,
+  1513→  1513→      maxAge: 12,
+  1514→  1514→      orderIndex: 5,
+  1515→  1515→      questions: [
+  1516→  1516→        {
+  1517→  1517→          question: 'Le robot doit avancer jusqu\'au mur puis tourner. Première étape :',
+  1518→  1518→          options: ['Tourner à droite', 'Avancer tout droit', 'Reculer', 'S\'arrêter'],
+  1519→  1519→          correctAnswer: 'Avancer tout droit',
+  1520→  1520→          explanation: 'D\'abord le robot doit avancer vers le mur avant de pouvoir réagir !',
+  1521→  1521→        },
+  1522→  1522→        {
+  1523→  1523→          question: 'Quand le capteur détecte le mur (distance < 10cm), le robot doit :',
+  1524→  1524→          options: ['Continuer d\'avancer', 'S\'arrêter et tourner', 'Reculer vite', 'Allumer ses phares'],
+  1525→  1525→          correctAnswer: 'S\'arrêter et tourner',
+  1526→  1526→          explanation: 'Le robot utilise son capteur de distance pour détecter le mur, puis il s\'arrête et tourne !',
+  1527→  1527→        },
+  1528→  1528→        {
+  1529→  1529→          question: 'Pour que le robot suive une ligne, il doit :',
+  1530→  1530→          options: ['Ignorer la ligne', 'Lire ses capteurs en boucle et corriger sa trajectoire', 'Avancer au hasard', 'S\'arrêter sur la ligne'],
+  1531→  1531→          correctAnswer: 'Lire ses capteurs en boucle et corriger sa trajectoire',
+  1532→  1532→          explanation: 'Le robot lit ses capteurs en continu et ajuste sa direction pour rester sur la ligne !',
+  1533→  1533→        },
+  1534→  1534→        {
+  1535→  1535→          question: 'Dernière étape d\'un programme de livraison : quand le robot arrive à destination, il doit :',
+  1536→  1536→          options: ['Continuer à rouler', 'S\'arrêter et déposer le colis', 'Faire demi-tour', 'Rentrer à la base'],
+  1537→  1537→          correctAnswer: 'S\'arrêter et déposer le colis',
+  1538→  1538→          explanation: 'Une fois arrivé, le robot s\'arrête et effectue sa tâche : déposer le colis !',
+  1539→  1539→        },
+  1540→  1540→      ],
+  1541→  1541→    },
+  1542→  1542→  ],
+  1543→  1543→  'creator-studio': [
+  1544→  1544→    {
+  1545→  1545→      name: 'La création numérique',
+  1546→  1546→      description: 'Découvre les outils numériques pour créer !',
+  1547→  1547→      type: 'quiz',
+  1548→  1548→      emoji: '🖌️',
+  1549→  1549→      difficulty: 1,
+  1550→  1550→      xpReward: 10,
+  1551→  1551→      coinsReward: 5,
+  1552→  1552→      starsMax: 3,
+  1553→  1553→      minAge: 3,
+  1554→  1554→      maxAge: 8,
+  1555→  1555→      orderIndex: 0,
+  1556→  1556→      questions: [
+  1557→  1557→        {
+  1558→  1558→          question: 'Qu\'est-ce qu\'un outil de dessin numérique ?',
+  1559→  1559→          options: ['Un vrai pinceau', 'Un logiciel pour dessiner sur ordinateur', 'Une feuille de papier', 'Un crayon magique'],
+  1560→  1560→          correctAnswer: 'Un logiciel pour dessiner sur ordinateur',
+  1561→  1561→          explanation: 'Un outil de dessin numérique te permet de créer des œuvres d\'art sur un ordinateur ou une tablette !',
+  1562→  1562→        },
+  1563→  1563→        {
+  1564→  1564→          question: 'On peut créer de la musique sur un ordinateur grâce à :',
+  1565→  1565→          options: ['Un vrai piano seulement', 'Des logiciels de musique', 'Une guitare', 'Un CD'],
+  1566→  1566→          correctAnswer: 'Des logiciels de musique',
+  1567→  1567→          explanation: 'Avec des logiciels comme GarageBand, tu peux composer de la musique sans vrais instruments !',
+  1568→  1568→        },
+  1569→  1569→        {
+  1570→  1570→          question: 'La 3D, c\'est :',
+  1571→  1571→          options: ['Deux dimensions', 'Trois dimensions (longueur, largeur, hauteur)', 'Un seul plan', 'Une photo'],
+  1572→  1572→          correctAnswer: 'Trois dimensions (longueur, largeur, hauteur)',
+  1573→  1573→          explanation: 'La 3D crée des objets avec trois dimensions, comme dans la vraie vie !',
+  1574→  1574→        },
+  1575→  1575→        {
+  1576→  1576→          question: 'L\'animation, c\'est :',
+  1577→  1577→          options: ['Une photo immobile', 'Des images qui défilent pour créer du mouvement', 'Un film en direct', 'Un dessin fixe'],
+  1578→  1578→          correctAnswer: 'Des images qui défilent pour créer du mouvement',
+  1579→  1579→          explanation: 'L\'animation crée l\'illusion du mouvement en affichant une suite d\'images rapidement !',
+  1580→  1580→        },
+  1581→  1581→        {
+  1582→  1582→          question: 'Un montage vidéo, ça veut dire :',
+  1583→  1583→          options: ['Filmer une vidéo', 'Couper et assembler des vidéos pour en faire une nouvelle', 'Regarder la télé', 'Supprimer une vidéo'],
+  1584→  1584→          correctAnswer: 'Couper et assembler des vidéos pour en faire une nouvelle',
+  1585→  1585→          explanation: 'Le montage vidéo consiste à couper, assembler et ajouter des effets à des vidéos !',
+  1586→  1586→        },
+  1587→  1587→      ],
+  1588→  1588→    },
+  1589→  1589→    {
+  1590→  1590→      name: 'Mémoire : Outils créatifs',
+  1591→  1591→      description: 'Retrouve les paires d\'outils et leurs fonctions !',
+  1592→  1592→      type: 'memory',
+  1593→  1593→      emoji: '🎬',
+  1594→  1594→      difficulty: 2,
+  1595→  1595→      xpReward: 15,
+  1596→  1596→      coinsReward: 8,
+  1597→  1597→      starsMax: 3,
+  1598→  1598→      minAge: 4,
+  1599→  1599→      maxAge: 9,
+  1600→  1600→      orderIndex: 1,
+  1601→  1601→      questions: [
+  1602→  1602→        {
+  1603→  1603→          question: 'Trouve la paire : Dessin',
+  1604→  1604→          options: ['Dessin', 'Musique', 'Vidéo', '3D'],
+  1605→  1605→          correctAnswer: 'Dessin',
+  1606→  1606→          explanation: 'Les outils de dessin numérique permettent de créer des illustrations sur ordinateur !',
+  1607→  1607→        },
+  1608→  1608→        {
+  1609→  1609→          question: 'Trouve la paire : Musique',
+  1610→  1610→          options: ['Dessin', 'Musique', 'Vidéo', '3D'],
+  1611→  1611→          correctAnswer: 'Musique',
+  1612→  1612→          explanation: 'Les logiciels de musique permettent de composer, mixer et créer des mélodies !',
+  1613→  1613→        },
+  1614→  1614→      ],
+  1615→  1615→    },
+  1616→  1616→    {
+  1617→  1617→      name: 'Crée ta bande dessinée',
+  1618→  1618→      description: 'Glisse les éléments pour construire ta BD !',
+  1619→  1619→      type: 'dragdrop',
+  1620→  1620→      emoji: '💬',
+  1621→  1621→      difficulty: 2,
+  1622→  1622→      xpReward: 20,
+  1623→  1623→      coinsReward: 12,
+  1624→  1624→      starsMax: 3,
+  1625→  1625→      minAge: 5,
+  1626→  1626→      maxAge: 11,
+  1627→  1627→      orderIndex: 2,
+  1628→  1628→      questions: [
+  1629→  1629→        {
+  1630→  1630→          question: 'Place le titre en haut de la première page',
+  1631→  1631→          options: ['Title', 'Premier plan', 'Dialogue', 'Décor'],
+  1632→  1632→          correctAnswer: 'Title',
+  1633→  1633→          explanation: 'Le titre se place en haut pour que les lecteurs sachent de quoi parle la BD !',
+  1634→  1634→        },
+  1635→  1635→        {
+  1636→  1636→          question: 'Ajoute un dialogue dans la bulle',
+  1637→  1637→          options: ['Title', 'Bulle de dialogue', 'Onomatopée', 'Narration'],
+  1638→  1638→          correctAnswer: 'Bulle de dialogue',
+  1639→  1639→          explanation: 'La bulle de dialogue contient ce que disent les personnages dans la BD !',
+  1640→  1640→        },
+  1641→  1641→      ],
+  1642→  1642→    },
+  1643→  1643→    {
+  1644→  1644→      name: 'Design et créativité',
+  1645→  1645→      description: 'Apprends les bases du design numérique !',
+  1646→  1646→      type: 'quiz',
+  1647→  1647→      emoji: '✨',
+  1648→  1648→      difficulty: 2,
+  1649→  1649→      xpReward: 15,
+  1650→  1650→      coinsReward: 8,
+  1651→  1651→      starsMax: 3,
+  1652→  1652→      minAge: 5,
+  1653→  1653→      maxAge: 12,
+  1654→  1654→      orderIndex: 3,
+  1655→  1655→      questions: [
+  1656→  1656→        {
+  1657→  1657→          question: 'Qu\'est-ce qu\'un pixel ?',
+  1658→  1658→          options: ['Un petit point de couleur', 'Un grand carré noir', 'Un type de musique', 'Un outil'],
+  1659→  1659→          correctAnswer: 'Un petit point de couleur',
+  1660→  1660→          explanation: 'Un pixel est le plus petit point d\'une image numérique. Les images sont faites de millions de pixels !',
+  1661→  1661→        },
+  1662→  1662→        {
+  1663→  1663→          question: 'Les couleurs primaires en informatique sont :',
+  1664→  1664→          options: ['Rouge, jaune, bleu', 'Rouge, vert, bleu (RGB)', 'Noir, blanc, gris', 'Rose, violet, orange'],
+  1665→  1665→          correctAnswer: 'Rouge, vert, bleu (RGB)',
+  1666→  1666→          explanation: 'En informatique, les écrans utilisent le système RGB : Rouge, Vert, Bleu pour créer toutes les couleurs !',
+  1667→  1667→        },
+  1668→  1668→        {
+  1669→  1669→          question: 'Qu\'est-ce qu\'un design "responsive" ?',
+  1670→  1670→          options: ['Un design qui répond aux questions', 'Un design qui s\'adapte à la taille de l\'écran', 'Un design qui est rapide', 'Un design qui est coloré'],
+  1671→  1671→          correctAnswer: 'Un design qui s\'adapte à la taille de l\'écran',
+  1672→  1672→          explanation: 'Un design responsive s\'adapte automatiquement pour être agréable sur téléphone, tablette et ordinateur !',
+  1673→  1673→        },
+  1674→  1674→        {
+  1675→  1675→          question: 'Pourquoi est-il important de protéger ses créations numériques ?',
+  1676→  1676→          options: ['Ça n\'est pas important', 'Pour éviter que d\'autres les copient sans permission', 'Pour les perdre', 'Pour les effacer'],
+  1677→  1677→          correctAnswer: 'Pour éviter que d\'autres les copient sans permission',
+  1678→  1678→          explanation: 'Le droit d\'auteur protège tes créations : dessins, musiques, vidéos appartiennent à leur créateur !',
+  1679→  1679→        },
+  1680→  1680→      ],
+  1681→  1681→    },
+  1682→  1682→    // ===== NEW ACTIVITY: L'art génératif (quiz) =====
+  1683→  1683→    {
+  1684→  1684→      name: 'L\'art génératif',
+  1685→  1685→      description: 'Découvre comment l\'IA peut créer de l\'art !',
+  1686→  1686→      type: 'quiz',
+  1687→  1687→      emoji: '🎨',
+  1688→  1688→      difficulty: 3,
+  1689→  1689→      xpReward: 18,
+  1690→  1690→      coinsReward: 10,
+  1691→  1691→      starsMax: 3,
+  1692→  1692→      minAge: 6,
+  1693→  1693→      maxAge: 12,
+  1694→  1694→      orderIndex: 4,
+  1695→  1695→      questions: [
+  1696→  1696→        {
+  1697→  1697→          question: 'L\'art génératif, c\'est :',
+  1698→  1698→          options: ['Un dessin fait à la main', 'De l\'art créé par un algorithme ou un programme', 'Une photo modifiée', 'Un tableau peint'],
+  1699→  1699→          correctAnswer: 'De l\'art créé par un algorithme ou un programme',
+  1700→  1700→          explanation: 'L\'art génératif utilise des algorithmes et du code pour créer des œuvres d\'art uniques !',
+  1701→  1701→        },
+  1702→  1702→        {
+  1703→  1703→          question: 'Comment un programme peut-il créer des images ?',
+  1704→  1704→          options: ['En tapant sur le clavier', 'En utilisant des règles mathématiques et du hasard', 'En imprimant', 'En dessinant'],
+  1705→  1705→          correctAnswer: 'En utilisant des règles mathématiques et du hasard',
+  1706→  1706→          explanation: 'Les programmes créatifs utilisent des formules mathématiques et de l\'aléatoire pour générer des images !',
+  1707→  1707→        },
+  1708→  1708→        {
+  1709→  1709→          question: 'Quel outil permet de créer de l\'art avec de l\'IA ?',
+  1710→  1710→          options: ['Un marteau', 'Un générateur d\'images IA comme DALL-E', 'Une calculatrice', 'Un stylo'],
+  1711→  1711→          correctAnswer: 'Un générateur d\'images IA comme DALL-E',
+  1712→  1712→          explanation: 'DALL-E et d\'autres outils IA peuvent créer des images à partir de descriptions en texte !',
+  1713→  1713→        },
+  1714→  1714→        {
+  1715→  1715→          question: 'L\'art génératif est-il toujours différent ?',
+  1716→  1716→          options: ['Non, c\'est toujours le même', 'Oui, chaque exécution peut créer un résultat unique', 'Seulement le matin', 'Ça dépend de l\'ordinateur'],
+  1717→  1717→          correctAnswer: 'Oui, chaque exécution peut créer un résultat unique',
+  1718→  1718→          explanation: 'Grâce au hasard contrôlé dans le code, chaque création générative est unique !',
+  1719→  1719→        },
+  1720→  1720→        {
+  1721→  1721→          question: 'La fractale est un exemple d\'art génératif car :',
+  1722→  1722→          options: ['Elle est peinte à la main', 'Elle se répète à l\'infini grâce à des formules mathématiques', 'Elle utilise que du noir', 'Elle est toujours carrée'],
+  1723→  1723→          correctAnswer: 'Elle se répète à l\'infini grâce à des formules mathématiques',
+  1724→  1724→          explanation: 'Les fractales sont des motifs mathématiques qui se répètent à différentes échelles, créant des images magnifiques !',
+  1725→  1725→        },
+  1726→  1726→      ],
+  1727→  1727→    },
+  1728→  1728→    // ===== NEW ACTIVITY: Design d'interface (memory) =====
+  1729→  1729→    {
+  1730→  1730→      name: 'Design d\'interface',
+  1731→  1731→      description: 'Retrouve les paires d\'éléments de design d\'interface !',
+  1732→  1732→      type: 'memory',
+  1733→  1733→      emoji: '🖼️',
+  1734→  1734→      difficulty: 2,
+  1735→  1735→      xpReward: 15,
+  1736→  1736→      coinsReward: 8,
+  1737→  1737→      starsMax: 3,
+  1738→  1738→      minAge: 5,
+  1739→  1739→      maxAge: 11,
+  1740→  1740→      orderIndex: 5,
+  1741→  1741→      questions: [
+  1742→  1742→        {
+  1743→  1743→          question: 'Trouve la paire : Bouton',
+  1744→  1744→          options: ['Bouton', 'Menu', 'Slider', 'Texte'],
+  1745→  1745→          correctAnswer: 'Bouton',
+  1746→  1746→          explanation: 'Un bouton est un élément cliquable dans une interface pour déclencher une action !',
+  1747→  1747→        },
+  1748→  1748→        {
+  1749→  1749→          question: 'Trouve la paire : Menu',
+  1750→  1750→          options: ['Bouton', 'Menu', 'Slider', 'Texte'],
+  1751→  1751→          correctAnswer: 'Menu',
+  1752→  1752→          explanation: 'Le menu permet de naviguer entre les différentes sections d\'une application !',
+  1753→  1753→        },
+  1754→  1754→        {
+  1755→  1755→          question: 'Trouve la paire : Slider',
+  1756→  1756→          options: ['Slider', 'Barre de recherche', 'Checkbox', 'Bouton'],
+  1757→  1757→          correctAnswer: 'Slider',
+  1758→  1758→          explanation: 'Un slider permet de choisir une valeur en faisant glisser un curseur !',
+  1759→  1759→        },
+  1760→  1760→        {
+  1761→  1761→          question: 'Trouve la paire : Barre de recherche',
+  1762→  1762→          options: ['Slider', 'Barre de recherche', 'Checkbox', 'Bouton'],
+  1763→  1763→          correctAnswer: 'Barre de recherche',
+  1764→  1764→          explanation: 'La barre de recherche permet de taper des mots pour trouver ce qu\'on cherche !',
+  1765→  1765→        },
+  1766→  1766→      ],
+  1767→  1767→    },
+  1768→  1768→  ],
+  1769→  1769→}
+  1770→  1770→
+  1771→  1771→const achievementsData = [
+  1772→  1772→  {
+  1773→  1773→    name: 'Premier pas',
+  1774→  1774→    description: 'Complète ta première activité',
+  1775→  1775→    emoji: '👶',
+  1776→  1776→    condition: JSON.stringify({ type: 'first_activity' }),
+  1777→  1777→  },
+  1778→  1778→  {
+  1779→  1779→    name: 'Explorateur',
+  1780→  1780→    description: 'Visite tous les mondes',
+  1781→  1781→    emoji: '🗺️',
+  1782→  1782→    condition: JSON.stringify({ type: 'visit_all_worlds', value: 7 }),
+  1783→  1783→  },
+  1784→  1784→  {
+  1785→  1785→    name: 'Génie du hardware',
+  1786→  1786→    description: 'Complète toutes les activités de Hardware City',
+  1787→  1787→    emoji: '🖥️',
+  1788→  1788→    condition: JSON.stringify({ type: 'complete_world', slug: 'hardware-city' }),
+  1789→  1789→  },
+  1790→  1790→  {
+  1791→  1791→    name: 'Star du code',
+  1792→  1792→    description: 'Complète toutes les activités de Code Island',
+  1793→  1793→    emoji: '⭐',
+  1794→  1794→    condition: JSON.stringify({ type: 'complete_world', slug: 'code-island' }),
+  1795→  1795→  },
+  1796→  1796→  {
+  1797→  1797→    name: 'Maître cyber',
+  1798→  1798→    description: 'Complète toutes les activités de Cyber Academy',
+  1799→  1799→    emoji: '🛡️',
+  1800→  1800→    condition: JSON.stringify({ type: 'complete_world', slug: 'cyber-academy' }),
+  1801→  1801→  },
+  1802→  1802→  {
+  1803→  1803→    name: 'Collectionneur',
+  1804→  1804→    description: 'Gagne 100 étoiles',
+  1805→  1805→    emoji: '🌟',
+  1806→  1806→    condition: JSON.stringify({ type: 'stars', value: 100 }),
+  1807→  1807→  },
+  1808→  1808→  {
+  1809→  1809→    name: 'Riche en XP',
+  1810→  1810→    description: 'Atteins le niveau 5',
+  1811→  1811→    emoji: '📈',
+  1812→  1812→    condition: JSON.stringify({ type: 'level', value: 5 }),
+  1813→  1813→  },
+  1814→  1814→  {
+  1815→  1815→    name: 'Streak champion',
+  1816→  1816→    description: 'Enchaîne 7 jours de jeu',
+  1817→  1817→    emoji: '🔥',
+  1818→  1818→    condition: JSON.stringify({ type: 'streak', value: 7 }),
+  1819→  1819→  },
+  1820→  1820→  {
+  1821→  1821→    name: 'Petit professeur',
+  1822→  1822→    description: 'Complète 10 activités',
+  1823→  1823→    emoji: '📚',
+  1824→  1824→    condition: JSON.stringify({ type: 'completed_activities', value: 10 }),
+  1825→  1825→  },
+  1826→  1826→  {
+  1827→  1827→    name: 'Millionnaire',
+  1828→  1828→    description: 'Gagne 500 pièces',
+  1829→  1829→    emoji: '💰',
+  1830→  1830→    condition: JSON.stringify({ type: 'coins', value: 500 }),
+  1831→  1831→  },
+  1832→  1832→  {
+  1833→  1833→    name: 'Cybernauta averti',
+  1834→  1834→    description: 'Complète toutes les activités d\'Internet Galaxy',
+  1835→  1835→    emoji: '🌐',
+  1836→  1836→    condition: JSON.stringify({ type: 'complete_world', slug: 'internet-galaxy' }),
+  1837→  1837→  },
+  1838→  1838→  {
+  1839→  1839→    name: 'Artisan de l\'IA',
+  1840→  1840→    description: 'Complète toutes les activités de AI Lab',
+  1841→  1841→    emoji: '🤖',
+  1842→  1842→    condition: JSON.stringify({ type: 'complete_world', slug: 'ai-lab' }),
+  1843→  1843→  },
+  1844→  1844→]
+  1845→  1845→
+  1846→  1846→// ============ SEED ROUTE ============
+  1847→  1847→
+  1848→  1848→export async function POST() {
+  1849→  1849→  try {
+  1850→  1850→    const stats = { worlds: 0, activities: 0, questions: 0, achievements: 0 }
+  1851→  1851→
+  1852→  1852→    // Seed worlds
+  1853→  1853→    for (const worldData of worldsData) {
+  1854→  1854→      const world = await db.world.upsert({
+  1855→  1855→        where: { slug: worldData.slug },
+  1856→  1856→        update: worldData,
+  1857→  1857→        create: worldData,
+  1858→  1858→      })
+  1859→  1859→      stats.worlds++
+  1860→  1860→
+  1861→  1861→      // Seed activities for this world
+  1862→  1862→      const worldActivities = activitiesByWorld[worldData.slug]
+  1863→  1863→      if (worldActivities) {
+  1864→  1864→        for (const actData of worldActivities) {
+  1865→  1865→          const { questions, ...activityFields } = actData
+  1866→  1866→          const actId = `${worldData.slug}-${actData.orderIndex}`
+  1867→  1867→          const activity = await db.activity.upsert({
+  1868→  1868→            where: { id: actId },
+  1869→  1869→            update: { ...activityFields, worldId: world.id },
+  1870→  1870→            create: {
+  1871→  1871→              ...activityFields,
+  1872→  1872→              id: actId,
+  1873→  1873→              worldId: world.id,
+  1874→  1874→            },
+  1875→  1875→          })
+  1876→  1876→          stats.activities++
+  1877→  1877→
+  1878→  1878→          // Seed questions for this activity
+  1879→  1879→          if (questions && questions.length > 0) {
+  1880→  1880→            for (let i = 0; i < questions.length; i++) {
+  1881→  1881→              const qData = questions[i]
+  1882→  1882→              const qId = `${worldData.slug}-${actData.orderIndex}-q${i}`
+  1883→  1883→              await db.activityQuestion.upsert({
+  1884→  1884→                where: { id: qId },
+  1885→  1885→                update: {
+  1886→  1886→                  question: qData.question,
+  1887→  1887→                  options: JSON.stringify(qData.options),
+  1888→  1888→                  correctAnswer: qData.correctAnswer,
+  1889→  1889→                  explanation: qData.explanation,
+  1890→  1890→                  orderIndex: i,
+  1891→  1891→                },
+  1892→  1892→                create: {
+  1893→  1893→                  id: qId,
+  1894→  1894→                  activityId: activity.id,
+  1895→  1895→                  question: qData.question,
+  1896→  1896→                  options: JSON.stringify(qData.options),
+  1897→  1897→                  correctAnswer: qData.correctAnswer,
+  1898→  1898→                  explanation: qData.explanation,
+  1899→  1899→                  orderIndex: i,
+  1900→  1900→                },
+  1901→  1901→              })
+  1902→  1902→              stats.questions++
+  1903→  1903→            }
+  1904→  1904→          }
+  1905→  1905→        }
+  1906→  1906→      }
+  1907→  1907→    }
+  1908→  1908→
+  1909→  1909→    // Seed achievements
+  1910→  1910→    for (let i = 0; i < achievementsData.length; i++) {
+  1911→  1911→      const achData = achievementsData[i]
+  1912→  1912→      const achId = `achievement-${i}`
+  1913→  1913→      await db.achievement.upsert({
+  1914→  1914→        where: { id: achId },
+  1915→  1915→        update: achData,
+  1916→  1916→        create: { ...achData, id: achId },
+  1917→  1917→      })
+  1918→  1918→      stats.achievements++
+  1919→  1919→    }
+  1920→  1920→
+  1921→  1921→    return NextResponse.json({
+  1922→  1922→      success: true,
+  1923→  1923→      message: 'Données initialisées avec succès !',
+  1924→  1924→      stats,
+  1925→  1925→    })
+  1926→  1926→  } catch (error) {
+  1927→  1927→    console.error('Seed error:', error)
+  1928→  1928→    return NextResponse.json(
+  1929→  1929→      { success: false, message: 'Erreur lors de l\'initialisation des données', error: String(error) },
+  1930→  1930→      { status: 500 }
+  1931→  1931→    )
+  1932→  1932→  }
+  1933→  1933→}
+  1934→  1934→

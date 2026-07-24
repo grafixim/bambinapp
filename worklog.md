@@ -786,3 +786,154 @@ Priority Recommendations for Next Phase:
 8. Add a "Word Scramble" game with actual letter tile manipulation (true puzzle)
 9. Add progress export (PDF report card for parents)
 10. Add dark mode theme support (currently theme selector says "bientôt")
+
+---
+Task ID: 5
+Agent: Styling & Features Agent
+Task: Improve LeaderboardPage and AgeSelectPage styling and animations
+
+Work Log:
+- Enhanced LeaderboardPage with:
+  - Gold animated glow (drop-shadow filter) for 🥇 #1, silver shine for 🥈 #2, bronze for 🥉 #3
+  - Staggered spring animations from bottom (y: 40 → 0) for each leaderboard entry
+  - Podium visualization with 3 distinct heights, centered with order-2 for 1st place
+  - Pulsing coral border for "your rank" highlight (pulseCoralRing keyframe animation)
+  - Three-tab period toggle: "Cette semaine" / "Ce mois" / "Tous les temps"
+  - Enhanced empty state with animated rocket mascot, orbiting sparkles, "Soyez le premier !" message, and CTA button
+  - French locale XP formatting via `toLocaleString('fr-FR')` (e.g., 1 250 XP)
+  - Level badges with rank emoji + colored background pill in both podium and list
+- Enhanced AgeSelectPage with:
+  - 3D tilt effect on hover using Framer Motion useMotionValue/useTransform/useSpring
+  - Color-matched glowing shadow on hover (boxShadow with group.color)
+  - Card scale up (1.08) and float upward (-8px) on hover
+  - Floating themed emojis in each card background that become more visible on hover
+  - Full-page floating background emojis with gentle drift animation
+  - Animated emoji mascot with bounce + rotate + scale wobble
+  - Gradient shimmer border overlay on hover
+  - Staggered spring entrance with slight rotation that settles (±8° → 0°)
+  - "⭐ Recommandé" badge for age group matching current child's age
+  - Interactive tooltip on hover showing skills they'll learn per age group
+- Fixed lint error: added missing AnimatePresence import in AgeSelectPage
+- All changes pass `bun run lint` with no errors
+
+Stage Summary:
+- LeaderboardPage now features an immersive podium with animated medal glows, pulsing user highlights, 3-period tabs, French-formatted numbers, and a playful empty state with animated mascot
+- AgeSelectPage now features advanced 3D perspective tilt hover, shimmer borders, floating themed emojis, recommended badges, and skill tooltips
+
+---
+Task ID: 6
+Agent: Micro-animations & DragDrop Agent
+Task: Add micro-animations and improve DragDrop game
+
+Work Log:
+- Added new CSS animation classes to globals.css: shimmer-text, pulse-ring, bounce-in, float-up-in, wobble-btn, gradient-border, shake, xp-popup, glow-pulse, target-indicator, star-burst
+- Rewrote DragDropGame.tsx with comprehensive enhancements:
+  - Better drag visual feedback: ghost effect (semi-transparent, scaled down) when dragging
+  - Hovered drop zones glow with pulsing orange border and target indicator emoji
+  - Animated crosshair on valid drop zones during drag
+  - +10 XP popup floats up when correct match is made
+  - Essaie encore with shake animation on wrong match
+  - Progress bar animates smoothly with gradient fill
+  - Colored left borders on draggable cards (8-color palette by index)
+  - Matched pairs show green checkmark overlay with spring animation and green bottom bar
+  - Selected card (tap-to-select) has pulsing ring border
+  - Completion celebration: animated stars, confetti emojis, stats display
+  - Fixed syntax bugs in original file
+  - Uses Framer Motion for all component-level animations
+  - All text in French
+- Ran lint: 0 errors
+
+Stage Summary:
+- New CSS classes available for use across the platform
+- DragDropGame has polished drag/drop feedback, XP popups, shake on wrong answers, colored card borders, and a full completion celebration with stats
+
+---
+Task ID: 3
+Agent: Main Developer (Round 3 - QA, Bug Fixes, Styling, Features)
+Task: Comprehensive QA testing, bug fixes, seed data expansion, styling improvements, and new features
+
+Work Log:
+- **QA Testing**: Used agent-browser to test full user flow:
+  - Welcome page → Age select → Profile creation → World map → World detail → Quiz game → Memory game
+  - All pages render correctly (child dashboard, parent dashboard, shop, leaderboard)
+  - Daily bonus popup and tutorial overlay work as expected
+  - Confirmed dev server compiles with no errors after all changes
+- **Seed Data Enhancement**: Expanded all memory/matching/dragdrop games from 2-4 questions to 5-6 questions each:
+  - Hardware City Memory: 2→6 pairs (Écran, Clavier, Souris, Imprimante, Haut-parleurs, Webcam)
+  - Internet Galaxy Memory: 2→6 pairs (HTTP, Email, Wi-Fi, Navigateur, Moteur de recherche, Lien hypertexte)
+  - Code Island Memory: 2→6 pairs (Python, Scratch, JavaScript, HTML, CSS, Java)
+  - Code Island Debugger Memory: 4→6 pairs (added Division par zéro, Débordement)
+  - Cyber Academy Security Memory: 2→6 pairs (Mot de passe, Verrouillage, Antivirus, Mise à jour, VPN, 2FA)
+  - AI Lab Memory: 2→6 pairs (Assistant vocal, Traduction, Reconnaissance faciale, Recommandation, Voiture autonome, Chatbot)
+  - Robot Factory Memory: 2→6 pairs (explorateur, chirurgien, agriculteur, sous-marin, spatial, drone)
+  - Creator Studio Memory: 2→6 pairs (Dessin, Musique, Montage vidéo, Modélisation 3D, Photographie, Animation)
+  - Hardware City DragDrop: 2→5 items
+  - Internet Galaxy DragDrop: 2→5 items
+  - Code Island Algorithm DragDrop: 2→5 steps
+- **Bug Fixes**:
+  - Removed unused GameResultPage import from page.tsx (component was empty placeholder)
+  - Verified memory game now shows 12 cards (6 pairs) instead of 4 cards (2 pairs)
+- **MemoryGame Component Overhaul** (by sub-agent):
+  - Dynamic grid columns based on card count (3/4/5/6 cols)
+  - Taller cards (aspect-[3/4]) for better text display
+  - Live elapsed timer
+  - Found pairs panel at bottom
+  - 3D card flip with per-card gradient variation
+  - Sparkle burst on match (6 random emoji sparkles)
+  - Full-screen celebration modal with confetti rain and star rating
+  - Type badges ("❓ Question" / "💡 Réponse") on revealed cards
+  - Themed colored shadows on unmatched card backs
+- **WorldMapPage Enhancements** (by sub-agent):
+  - Animated gradient border glow (world-card-glow) using CSS @property conic-gradient
+  - Dotted path connectors between world cards
+  - Dramatic lock effect with foggy blur overlay for locked worlds
+  - Parallax tilt on hover (TiltCard with mouse tracking)
+  - Mini progress ring per world card
+  - Star rating display below each world
+  - Level-up progress bar in header
+  - XP pulse animation on value changes
+  - Streak flame animation (flicker + brightness + rotation)
+- **ChildDashboardPage - Daily Streak Calendar** (by sub-agent):
+  - Weekly calendar strip (Mon-Sun) with 3 states: green ✅ played, orange 🔥 active streak, gray inactive
+  - Current streak count with spring animation
+  - Best streak record with trophy emoji
+  - Motivational messages (4 tiers based on streak length)
+  - Demo data fallback
+  - Updated types with streakDays and bestStreak fields
+  - Updated Zustand store for streak tracking
+- **LeaderboardPage Enhancements** (by sub-agent):
+  - 🥇🥈🥉 Medals with glow effects for top 3
+  - Podium visualization (different heights, 1st centered)
+  - Staggered spring animations for list entries
+  - Pulsing border for current child's rank
+  - Three-period tabs: Cette semaine / Ce mois / Tous les temps
+  - Enhanced empty state with animated rocket
+  - French locale number formatting
+  - Level badges with rank emoji
+- **AgeSelectPage Enhancements** (by sub-agent):
+  - 3D tilt effect on hover using Framer Motion motion values
+  - Color-matched glowing shadows
+  - Scale up + float on hover
+  - Per-card themed floating emojis
+  - Animated emoji mascot with wobble
+  - Shimmer gradient border
+  - Staggered entrance with rotation
+  - "⭐ Recommandé" badge for matching age
+  - Skill tooltips on hover
+- **Micro-animations** (by sub-agent):
+  - New CSS classes: shimmer-text, pulse-ring, bounce-in, float-up-in, wobble-btn, gradient-border
+  - DragDropGame: drag ghost effect, drop zone glow, +10 XP popup, wrong answer shake, colored borders, green checkmarks, completion celebration
+- **Removed dead code**: Unused GameResultPage.tsx import, empty placeholder component
+
+Stage Summary:
+- All 9 memory/matching/dragdrop games now have 5-6 questions (up from 2)
+- MemoryGame has full UI overhaul with timer, sparkle effects, celebration modal
+- WorldMapPage has animated glow borders, path connectors, parallax tilt, progress rings
+- Daily Streak Calendar added to Child Dashboard
+- Leaderboard has podium, medals, animations, and time-period tabs
+- AgeSelectPage has 3D tilt hover, shimmer borders, skill tooltips
+- 11 new CSS animation classes added for platform-wide use
+- DragDropGame has polished drag feedback and completion celebration
+- Lint passes clean ✅
+- All pages tested via agent-browser and confirmed working
+- Dev server compiles without errors

@@ -1,11 +1,66 @@
 'use client'
 
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { motion } from 'framer-motion'
+import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion'
 import { useAppStore } from '@/lib/store'
 import { RANK_EMOJIS, RANK_TITLES } from '@/lib/ranks'
-import { getAvatarEmoji } from '@/lib/utils'
+import { getAvatarEmoji, getNextLevelXP } from '@/lib/utils'
 import type { WorldData, ActivityData } from '@/types'
+
+// Parallax tilt card wrapper
+function TiltCard({ children, color, className = '' }: { children: React.ReactNode; color: string; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const x = useMotionValue(0)
+  const y = useMotionValue(0)
+
+  const rotateX = useSpring(useTransform(y, [-0.5, 0.5], [6, -6]), { stiffness: 300, damping: 30 })
+  const rotateY = useSpring(useTransform(x, [-0.5, 0.5], [-6, 6]), { stiffness: 300, damping: 30 })
+
+  const handleMouseMove = useCallback((e: React.MouseEvent) => {
+    if (!ref.current) return
+    const rect = ref.current.getBoundingClientRect()
+    const px = (e.clientX - rect.left) / rect.width - 0.5
+    const py = (e.clientY - rect.top) / rect.height - 0.5
+    x.set(px)
+    y.set(py)
+  }, [x, y])
+
+  const handleMouseLeave = useCallback(() => {
+    x.set(0)
+    y.set(0)
+  }, [x, y])
+
+  return (
+    <div
+      ref={ref}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      style={{
+        rotateX,
+        rotateY,
+        transformStyle: 'preserve-3d',
+        '--glow-color': color,
+      } as React.CSSProperties}
+      className={className}
+    >
+      {children}
+    </div>
+  )
+}
+
+// Star rating from percentage
+function WorldStarRating({ progress }: { progress: number }) {
+  const starCount = progress >= 100 ? 3 : progress >= 50 ? 2 : progress > 0 ? 1 : 0
+  return (
+    <div className="flex gap-0.5 mt-1.5">
+      {[0, 1, 2].map((i) => (
+        <span key={i} className={`mini-star ${i < starCount ? 'mini-star-filled' : 'mini-star-empty'}`}>
+          ★
+        </span>
+      ))}
+    </div>
+  )
+}
 
 // Animated counter component
 function AnimatedStatCounter({ target, duration = 1500 }: { target: number; duration?: number }) {
@@ -62,6 +117,23 @@ function ProgressRing({ progress, size = 56, strokeWidth = 4, color }: { progres
         style={{ transition: 'stroke-dashoffset 1.2s cubic-bezier(0.4, 0, 0.2, 1)' }}
       />
     </svg>
+  )
+}
+
+// Animated level-up progress bar for header
+function LevelUpBar({ level, xp }: { level: number; xp: number }) {
+  const nextXP = getNextLevelXP(level)
+  const progress = nextXP > 0 ? Math.min((xp / nextXP) * 100, 100) : 100
+  return (
+    <div className="w-20 levelup-bar mt-0.5">
+      <motion.div
+        className="levelup-bar-fill"
+        style={{ background: `linear-gradient(90deg, #FF6B6B, #FFD93D)`, width: `${progress}%` }}
+        initial={{ width: 0 }}
+        animate={{ width: `${progress}%` }}
+        transition={{ duration: 1, delay: 0.5 }}
+      />
+    </div>
   )
 }
 
@@ -295,11 +367,27 @@ export function WorldMapPage() {
             <div className="flex items-center gap-2 sm:gap-3 flex-wrap justify-end">
               <div className="flex items-center gap-1 px-2 py-1 rounded-lg bg-white/80 shadow-sm">
                 <span className="text-sm star-twinkle">⭐</span>
-                <span className="font-bold text-sm text-sun">{currentChild.stars}</span>
+                <motion.span
+                  key={currentChild.stars}
+                  className="font-bold text-sm text-sun"
+                  initial={{ scale: 1 }}
+                  animate={{ scale: [1, 1.3, 1] }}
+                  transition={{ duration: 0.5 }}
+                >
+                  {currentChild.stars}
+                </motion.span>
               </div>
               <div className="flex items-center gap-1 px-2 py-1 rounded-lg bg-white/80 shadow-sm">
                 <span className="text-sm">🪙</span>
-                <span className="font-bold text-sm text-orange">{currentChild.coins}</span>
+                <motion.span
+                  key={currentChild.coins}
+                  className="font-bold text-sm text-orange"
+                  initial={{ scale: 1 }}
+                  animate={{ scale: [1, 1.3, 1] }}
+                  transition={{ duration: 0.5 }}
+                >
+                  {currentChild.coins}
+                </motion.span>
               </div>
               {currentChild.streak > 0 && (
                 <motion.div
@@ -307,7 +395,7 @@ export function WorldMapPage() {
                   animate={{ scale: 1 }}
                   className="streak-fire"
                 >
-                  <motion.span animate={{ scale: [1, 1.2, 1] }} transition={{ duration: 1, repeat: Infinity }}>🔥</motion.span>
+                  <span className="streak-flame text-lg">🔥</span>
                   <span className="font-bold text-sm text-coral">{currentChild.streak}j</span>
                 </motion.div>
               )}
@@ -322,7 +410,10 @@ export function WorldMapPage() {
                 className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white shadow-md hover:shadow-lg transition-shadow text-sm font-bold border-2 border-coral/20 hover:border-coral/40 squish"
               >
                 <span className="text-xl">{getAvatarEmoji(currentChild.avatarSeed)}</span>
-                <span className="hidden sm:inline">{currentChild.name}</span>
+                <div className="hidden sm:flex flex-col items-start leading-tight">
+                  <span>{currentChild.name}</span>
+                  <LevelUpBar level={currentChild.level} xp={currentChild.xp} />
+                </div>
               </button>
             </div>
           )}
@@ -451,13 +542,14 @@ export function WorldMapPage() {
         )}
 
         {/* World Grid */}
-        <div className="stagger-in grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <div className="stagger-in grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
           {worlds.map((world, i) => {
             const isLocked = currentChild && world.unlockLevel > currentChild.level
             const progress = world.activityCount > 0
               ? Math.round((world.completedCount / world.activityCount) * 100)
               : 0
             const isComplete = progress === 100
+            const isLastCard = i === worlds.length - 1
 
             return (
               <motion.div
@@ -465,101 +557,125 @@ export function WorldMapPage() {
                 initial={{ scale: 0, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ delay: 0.3 + i * 0.08, type: 'spring', stiffness: 200, damping: 15 }}
+                className={`${!isLastCard ? 'path-connector' : ''}`}
               >
-                <button
-                  onClick={() => !isLocked && handleSelectWorld(world)}
-                  disabled={isLocked}
-                  className={`w-full text-left game-card card-tilt rounded-2xl p-5 shadow-lg transition-all duration-300 overflow-hidden relative ${
-                    isLocked
-                      ? 'bg-gray-100 cursor-not-allowed locked-overlay'
-                      : isComplete
-                      ? 'bg-white hover:shadow-xl ring-2 glow-ring'
-                      : 'bg-white hover:shadow-xl'
-                  } border border-border/50`}
-                  style={{
-                    backgroundImage: !isLocked
-                      ? `linear-gradient(135deg, ${world.color}15, ${world.color}05)`
-                      : undefined,
-                    ...(isComplete ? { '--tw-ring-color': `${world.color}40`, borderColor: `${world.color}40` } as React.CSSProperties : {}),
-                  }}
-                >
-                  {/* Shine effect */}
-                  {!isLocked && <div className="world-card-shine absolute inset-0 pointer-events-none" />}
+                <TiltCard color={world.color}>
+                  <button
+                    onClick={() => !isLocked && handleSelectWorld(world)}
+                    disabled={isLocked}
+                    className={`w-full text-left rounded-2xl p-5 shadow-lg transition-all duration-300 overflow-hidden relative ${
+                      isLocked
+                        ? 'locked-dramatic bg-gray-100 cursor-not-allowed'
+                        : isComplete
+                        ? 'bg-white hover:shadow-xl world-card-glow'
+                        : 'bg-white hover:shadow-xl world-card-glow'
+                    }`}
+                    style={{
+                      backgroundImage: !isLocked
+                        ? `linear-gradient(135deg, ${world.color}15, ${world.color}05)`
+                        : undefined,
+                      perspective: '800px',
+                    }}
+                  >
+                    {/* Dramatic lock overlay */}
+                    {isLocked && (
+                      <>
+                        <div className="locked-fog" />
+                        <div className="locked-icon">
+                          <motion.span
+                            className="text-5xl"
+                            animate={{ scale: [1, 1.1, 1], rotate: [-5, 5, -5] }}
+                            transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+                          >
+                            🔒
+                          </motion.span>
+                        </div>
+                      </>
+                    )}
 
-                  <div className="relative z-10">
-                    <div className="flex items-start gap-3 mb-3">
-                      {/* Progress ring around emoji */}
-                      <div className="relative shrink-0">
-                        {!isLocked && progress > 0 ? (
-                          <div className="relative flex items-center justify-center">
-                            <ProgressRing progress={progress} size={56} strokeWidth={4} color={world.color} />
-                            <span className="absolute text-2xl">
-                              {isComplete ? '🏆' : world.emoji}
-                            </span>
-                          </div>
-                        ) : (
-                          <div className="w-14 h-14 rounded-full flex items-center justify-center">
-                            <span className={`text-4xl ${isLocked ? 'lock-bounce' : ''}`}>
-                              {isLocked ? '🔒' : world.emoji}
-                            </span>
-                          </div>
-                        )}
-                      </div>
+                    {/* Shine effect */}
+                    {!isLocked && <div className="world-card-shine absolute inset-0 pointer-events-none" />}
 
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-1.5 mb-1">
-                          {isComplete && (
-                            <motion.span
-                              initial={{ scale: 0 }}
-                              animate={{ scale: 1 }}
-                              className="text-sm font-bold text-lime"
-                            >
-                              ✓
-                            </motion.span>
-                          )}
-                          {progress > 0 && !isComplete && (
-                            <div className="flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold"
-                              style={{ backgroundColor: `${world.color}20`, color: world.color }}
-                            >
-                              {progress}%
+                    <div className="relative z-10">
+                      <div className="flex items-start gap-3 mb-2">
+                        {/* Mini progress ring around emoji */}
+                        <div className="relative shrink-0">
+                          {!isLocked && progress > 0 ? (
+                            <div className="relative flex items-center justify-center">
+                              <ProgressRing progress={progress} size={52} strokeWidth={3} color={world.color} />
+                              <span className="absolute text-xl">
+                                {isComplete ? '🏆' : world.emoji}
+                              </span>
+                            </div>
+                          ) : (
+                            <div className="w-[52px] h-[52px] rounded-full flex items-center justify-center">
+                              <span className="text-3xl">
+                                {isLocked ? '' : world.emoji}
+                              </span>
                             </div>
                           )}
                         </div>
-                        <h3 className="text-lg font-black mb-0.5 truncate" style={{ color: isLocked ? '#999' : world.color }}>
-                          {world.name}
-                        </h3>
-                        <p className="text-xs text-muted-foreground line-clamp-2">
-                          {world.description}
-                        </p>
+
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-1.5 mb-1">
+                            {isComplete && (
+                              <motion.span
+                                initial={{ scale: 0 }}
+                                animate={{ scale: 1 }}
+                                className="text-sm font-bold text-lime"
+                              >
+                                ✓
+                              </motion.span>
+                            )}
+                            {progress > 0 && !isComplete && (
+                              <div className="flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold"
+                                style={{ backgroundColor: `${world.color}20`, color: world.color }}
+                              >
+                                {progress}%
+                              </div>
+                            )}
+                          </div>
+                          <h3 className="text-lg font-black mb-0.5 truncate" style={{ color: isLocked ? '#999' : world.color }}>
+                            {world.name}
+                          </h3>
+                          <p className="text-xs text-muted-foreground line-clamp-2">
+                            {world.description}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Star rating */}
+                      {!isLocked && (
+                        <WorldStarRating progress={progress} />
+                      )}
+
+                      {/* Progress bar */}
+                      <div className="w-full h-2.5 rounded-full bg-black/5 mb-2 mt-2 overflow-hidden">
+                        <motion.div
+                          className={`h-full rounded-full shimmer-progress ${isComplete ? 'progress-glow' : ''}`}
+                          style={{ backgroundColor: world.color }}
+                          initial={{ width: 0 }}
+                          animate={{ width: `${progress}%` }}
+                          transition={{ delay: 0.5 + i * 0.1, duration: 1 }}
+                        />
+                      </div>
+
+                      <div className="flex items-center justify-between text-xs text-muted-foreground">
+                        <span>{world.activityCount} activités</span>
+                        {!isLocked && (
+                          <motion.span
+                            whileHover={{ scale: 1.15, x: 3 }}
+                            className="font-bold"
+                            style={{ color: world.color }}
+                          >
+                            {isComplete ? 'Rejouer →' : 'Jouer →'}
+                          </motion.span>
+                        )}
+                        {isLocked && <span className="text-xs text-gray-400">Niveau {world.unlockLevel}</span>}
                       </div>
                     </div>
-
-                    {/* Progress bar */}
-                    <div className="w-full h-2.5 rounded-full bg-black/5 mb-2 overflow-hidden">
-                      <motion.div
-                        className={`h-full rounded-full progress-fill shimmer-progress ${isComplete ? 'progress-glow' : ''}`}
-                        style={{ backgroundColor: world.color }}
-                        initial={{ width: 0 }}
-                        animate={{ width: `${progress}%` }}
-                        transition={{ delay: 0.5 + i * 0.1, duration: 1 }}
-                      />
-                    </div>
-
-                    <div className="flex items-center justify-between text-xs text-muted-foreground">
-                      <span>{world.activityCount} activités</span>
-                      {!isLocked && (
-                        <motion.span
-                          whileHover={{ scale: 1.15, x: 3 }}
-                          className="font-bold"
-                          style={{ color: world.color }}
-                        >
-                          {isComplete ? 'Rejouer →' : 'Jouer →'}
-                        </motion.span>
-                      )}
-                      {isLocked && <span className="text-xs text-gray-400">🔒 Niveau {world.unlockLevel}</span>}
-                    </div>
-                  </div>
-                </button>
+                  </button>
+                </TiltCard>
               </motion.div>
             )
           })}

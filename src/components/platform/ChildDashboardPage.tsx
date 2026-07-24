@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useMemo } from 'react'
 import { motion } from 'framer-motion'
 import { useAppStore } from '@/lib/store'
 import { getRank } from '@/lib/ranks'
@@ -38,6 +38,132 @@ function DashboardCounter({ target, duration = 1500 }: { target: number; duratio
   }, [target, duration])
 
   return <>{display.toLocaleString('fr-FR')}</>
+}
+
+// Demo streak data (used when no real streak data exists)
+const DEMO_STREAK_DAYS = ['2025-07-19', '2025-07-20', '2025-07-21', '2025-07-22', '2025-07-23', '2025-07-24', '2025-07-25']
+const DEMO_BEST_STREAK = 7
+
+// Streak Calendar component
+function StreakCalendar({ streakDays, bestStreak, currentStreak }: { streakDays: string[]; bestStreak: number; currentStreak: number }) {
+  const today = new Date()
+  const dayOfWeek = today.getDay() // 0=Sun, 1=Mon...
+  const mondayOffset = dayOfWeek === 0 ? 6 : dayOfWeek - 1
+
+  // Generate this week's 7 days (Mon to Sun)
+  const weekDays = useMemo(() => {
+    const days = []
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(today)
+      d.setDate(today.getDate() - mondayOffset + i)
+      days.push({
+        date: d.toISOString().slice(0, 10),
+        label: d.toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', ''),
+        dayNum: d.getDate(),
+        isToday: d.toISOString().slice(0, 10) === today.toISOString().slice(0, 10),
+        isPlayed: streakDays.includes(d.toISOString().slice(0, 10)),
+        // Check if this day is part of the current active streak (consecutive days ending today)
+        isActive: (() => {
+          if (!streakDays.includes(d.toISOString().slice(0, 10))) return false
+          const todayStr = today.toISOString().slice(0, 10)
+          const diffDays = Math.floor((new Date(todayStr).getTime() - new Date(d.toISOString().slice(0, 10)).getTime()) / (1000 * 60 * 60 * 24))
+          return diffDays < currentStreak
+        })(),
+      })
+    }
+    return days
+  }, [today, mondayOffset, streakDays, currentStreak])
+
+  const motivationMessages = currentStreak >= 7
+    ? ['🔥 Incroyable ! Tu es en feu !', '🌟 Champion de la régularité !', '💪 Personne ne t\'arrête !']
+    : currentStreak >= 3
+    ? ['🎯 Continue comme ça !', '⭐ Super série en cours !', '🚀 Tu es sur la bonne voie !']
+    : currentStreak > 0
+    ? ['👏 Bien commencé !', '✨ Continue ta série !', '🎯 Reviens demain !']
+    : ['🌱 Commence ta série aujourd\'hui !', '🎮 Joue pour démarrer !', '⭐ Un jour à la fois !']
+
+  const motivationMsg = motivationMessages[Math.floor(Math.random() * motivationMessages.length)]
+
+  return (
+    <div className="bg-white rounded-2xl p-5 shadow-lg border border-border/30 relative overflow-hidden">
+      {/* Decorative gradient top */}
+      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-coral via-orange to-sun" />
+
+      {/* Header with streak info */}
+      <div className="flex items-center justify-between mb-4">
+        <div>
+          <h3 className="font-black text-lg flex items-center gap-2">
+            <span className="streak-flame">🔥</span>
+            Série quotidienne
+          </h3>
+          <p className="text-xs text-muted-foreground">Reviens chaque jour pour garder ta série !</p>
+        </div>
+        <div className="flex gap-3">
+          <div className="text-center">
+            <motion.div
+              className="text-2xl font-black"
+              key={currentStreak}
+              initial={{ scale: 0.5, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ type: 'spring', stiffness: 300 }}
+              style={{ color: currentStreak > 0 ? '#FF6B6B' : '#ccc' }}
+            >
+              {currentStreak}
+            </motion.div>
+            <div className="text-[10px] text-muted-foreground">jours</div>
+          </div>
+          <div className="text-center">
+            <div className="text-2xl font-black text-sun">🏆</div>
+            <div className="text-[10px] text-muted-foreground">Record: {bestStreak}</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Weekly calendar strip */}
+      <div className="flex justify-between gap-1.5 sm:gap-2 px-1 mb-4">
+        {weekDays.map((day, i) => (
+          <motion.div
+            key={day.date}
+            initial={{ scale: 0, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ delay: i * 0.06, type: 'spring' }}
+            className="flex flex-col items-center gap-1 flex-1"
+          >
+            <span className="text-[10px] font-bold text-muted-foreground uppercase">{day.label}</span>
+            <div
+              className={`streak-day ${day.isPlayed ? (day.isActive ? 'streak-day-active' : 'streak-day-played') : 'streak-day-empty'} ${day.isToday ? 'streak-day-today' : ''}`}
+            >
+              {day.isPlayed && day.isActive ? (
+                <motion.span
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  className="text-sm"
+                >🔥</motion.span>
+              ) : day.isPlayed ? (
+                <motion.span
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  className="text-sm"
+                >✅</motion.span>
+              ) : (
+                <span className="text-xs">{day.dayNum}</span>
+              )}
+            </div>
+          </motion.div>
+        ))}
+      </div>
+
+      {/* Motivational message */}
+      <motion.div
+        initial={{ opacity: 0, y: 5 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.5 }}
+        className={`text-center text-sm font-bold px-4 py-2 rounded-xl motivation-banner ${currentStreak >= 3 ? 'bg-gradient-to-r from-coral/10 via-orange/10 to-sun/10' : 'bg-gray-50'}`}
+      >
+        {motivationMsg}
+      </motion.div>
+    </div>
+  )
 }
 
 export function ChildDashboardPage() {
@@ -295,6 +421,20 @@ export function ChildDashboardPage() {
               <p className="text-muted-foreground text-sm">Aucune activité encore — Commence à explorer !</p>
             </div>
           )}
+        </motion.div>
+
+        {/* Daily Streak Calendar */}
+        <motion.div
+          initial={{ y: 20, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ delay: 0.7 }}
+          className="mb-6"
+        >
+          <StreakCalendar
+            streakDays={currentChild.streakDays?.length ? currentChild.streakDays : DEMO_STREAK_DAYS}
+            bestStreak={currentChild.bestStreak || DEMO_BEST_STREAK}
+            currentStreak={currentChild.streak}
+          />
         </motion.div>
 
         {/* Achievements - with unlock animation and locked silhouettes */}

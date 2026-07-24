@@ -150,18 +150,12 @@ const activitiesByWorld: Record<string, ActivityDef[]> = {
       maxAge: 8,
       orderIndex: 1,
       questions: [
-        {
-          question: 'Trouve la paire : Écran',
-          options: ['Écran', 'Clavier', 'Souris', 'Imprimante'],
-          correctAnswer: 'Écran',
-          explanation: 'Bravo ! Tu as trouvé la paire de l\'écran !',
-        },
-        {
-          question: 'Trouve la paire : Clavier',
-          options: ['Écran', 'Clavier', 'Souris', 'Imprimante'],
-          correctAnswer: 'Clavier',
-          explanation: 'Super ! Le clavier est bien appairé !',
-        },
+        { question: 'Écran', options: ['Écran'], correctAnswer: 'Affiche des images et du texte', explanation: 'L\'écran montre tout ce qui se passe sur l\'ordinateur !' },
+        { question: 'Clavier', options: ['Clavier'], correctAnswer: 'Pour taper des lettres et des chiffres', explanation: 'Le clavier sert à écrire des mots et des nombres !' },
+        { question: 'Souris', options: ['Souris'], correctAnswer: 'Pour déplacer le curseur sur l\'écran', explanation: 'La souris permet de cliquer et de naviguer !' },
+        { question: 'Imprimante', options: ['Imprimante'], correctAnswer: 'Pour imprimer des documents sur papier', explanation: 'L\'imprimante transforme l\'écran en papier !' },
+        { question: 'Haut-parleurs', options: ['Haut-parleurs'], correctAnswer: 'Pour écouter des sons et de la musique', explanation: 'Les haut-parleurs diffusent le son de l\'ordinateur !' },
+        { question: 'Webcam', options: ['Webcam'], correctAnswer: 'Pour faire des vidéos et des photos', explanation: 'La webcam filme ce qui se passe devant l\'ordinateur !' },
       ],
     },
     {
@@ -177,18 +171,11 @@ const activitiesByWorld: Record<string, ActivityDef[]> = {
       maxAge: 9,
       orderIndex: 2,
       questions: [
-        {
-          question: 'Place l\'écran sur le bureau',
-          options: ['Écran', 'Clavier', 'Souris', 'Unité centrale'],
-          correctAnswer: 'Écran',
-          explanation: 'L\'écran se place sur le bureau, bien en face de toi !',
-        },
-        {
-          question: 'Place le clavier devant l\'écran',
-          options: ['Écran', 'Clavier', 'Souris', 'Unité centrale'],
-          correctAnswer: 'Clavier',
-          explanation: 'Le clavier se place juste devant l\'écran pour pouvoir taper facilement !',
-        },
+        { question: 'Écran - Affiche l\'image', options: ['Écran'], correctAnswer: 'Écran', explanation: 'L\'écran se place sur le bureau, bien en face de toi !' },
+        { question: 'Clavier - Pour écrire', options: ['Clavier'], correctAnswer: 'Clavier', explanation: 'Le clavier se place devant l\'écran !' },
+        { question: 'Souris - Pour cliquer', options: ['Souris'], correctAnswer: 'Souris', explanation: 'La souris se place à côté du clavier !' },
+        { question: 'Unité centrale - Le cerveau', options: ['Unité centrale'], correctAnswer: 'Unité centrale', explanation: 'L\'unité centrale se place sous le bureau !' },
+        { question: 'Imprimante - Pour imprimer', options: ['Imprimante'], correctAnswer: 'Imprimante', explanation: 'L\'imprimante se place à côté du bureau !' },
       ],
     },
     {
@@ -428,18 +415,12 @@ const activitiesByWorld: Record<string, ActivityDef[]> = {
       maxAge: 9,
       orderIndex: 1,
       questions: [
-        {
-          question: 'Trouve la paire : HTTP',
-          options: ['HTTP', 'HTTPS', 'FTP', 'SMTP'],
-          correctAnswer: 'HTTP',
-          explanation: 'HTTP est le protocole qui permet de charger les pages web !',
-        },
-        {
-          question: 'Trouve la paire : Email',
-          options: ['Email', 'Chat', 'Vidéo', 'Musique'],
-          correctAnswer: 'Email',
-          explanation: 'L\'email est un moyen de communiquer sur Internet !',
-        },
+        { question: 'HTTP', options: ['HTTP'], correctAnswer: 'Protocole pour charger les pages web', explanation: 'HTTP est le protocole qui permet de charger les pages web !' },
+        { question: 'Email', options: ['Email'], correctAnswer: 'Envoyer et recevoir des messages', explanation: 'L\'email permet d\'envoyer des messages sur Internet !' },
+        { question: 'Wi-Fi', options: ['Wi-Fi'], correctAnswer: 'Internet sans fil', explanation: 'Le Wi-Fi connecte les appareils sans câble !' },
+        { question: 'Navigateur', options: ['Navigateur'], correctAnswer: 'Pour visiter des sites web', explanation: 'Le navigateur comme Chrome ou Firefox affiche les sites web !' },
+        { question: 'Moteur de recherche', options: ['Moteur de recherche'], correctAnswer: 'Pour trouver des informations', explanation: 'Google est un moteur de recherche !' },
+        { question: 'Lien hypertexte', options: ['Lien hypertexte'], correctAnswer: 'Pour naviguer entre les pages', explanation: 'Un lien hypertexte te mène d\'une page à une autre !' },
       ],
     },
     {
@@ -455,18 +436,11 @@ const activitiesByWorld: Record<string, ActivityDef[]> = {
       maxAge: 10,
       orderIndex: 2,
       questions: [
-        {
-          question: 'Place le routeur au centre du réseau',
-          options: ['Routeur', 'Ordinateur', 'Téléphone', 'Tablette'],
-          correctAnswer: 'Routeur',
-          explanation: 'Le routeur est au centre car il connecte tous les appareils entre eux !',
-        },
-        {
-          question: 'Connecte l\'ordinateur au routeur',
-          options: ['Routeur', 'Câble réseau', 'Wi-Fi', 'Switch'],
-          correctAnswer: 'Câble réseau',
-          explanation: 'Le câble réseau relie physiquement l\'ordinateur au routeur !',
-        },
+        { question: 'Le routeur - Centre du réseau', options: ['Routeur'], correctAnswer: 'Routeur', explanation: 'Le routeur connecte tous les appareils entre eux !' },
+        { question: 'Le câble réseau - Connexion filaire', options: ['Câble réseau'], correctAnswer: 'Câble réseau', explanation: 'Le câble réseau relie l\'ordinateur au routeur !' },
+        { question: 'Le Wi-Fi - Sans fil', options: ['Wi-Fi'], correctAnswer: 'Wi-Fi', explanation: 'Le Wi-Fi permet de se connecter sans câble !' },
+        { question: 'Le modem - Fournisseur Internet', options: ['Modem'], correctAnswer: 'Modem', explanation: 'Le modem reçoit Internet de ton fournisseur !' },
+        { question: 'Le switch - Réseau local', options: ['Switch'], correctAnswer: 'Switch', explanation: 'Le switch connecte plusieurs ordinateurs en réseau local !' },
       ],
     },
     {
@@ -654,18 +628,12 @@ const activitiesByWorld: Record<string, ActivityDef[]> = {
       maxAge: 10,
       orderIndex: 1,
       questions: [
-        {
-          question: 'Trouve la paire : Python',
-          options: ['Python', 'JavaScript', 'Scratch', 'HTML'],
-          correctAnswer: 'Python',
-          explanation: 'Python est un langage de programmation très populaire et facile à apprendre !',
-        },
-        {
-          question: 'Trouve la paire : Scratch',
-          options: ['Python', 'JavaScript', 'Scratch', 'HTML'],
-          correctAnswer: 'Scratch',
-          explanation: 'Scratch est un langage visuel créé pour apprendre à programmer en s\'amusant !',
-        },
+        { question: 'Python', options: ['Python'], correctAnswer: 'Langage facile et populaire', explanation: 'Python est très utilisé par les débutants et les pros !' },
+        { question: 'Scratch', options: ['Scratch'], correctAnswer: 'Langage visuel par blocs', explanation: 'Scratch permet de programmer en glissant des blocs !' },
+        { question: 'JavaScript', options: ['JavaScript'], correctAnswer: 'Langage des sites web', explanation: 'JavaScript rend les pages web interactives !' },
+        { question: 'HTML', options: ['HTML'], correctAnswer: 'Langage pour les pages web', explanation: 'HTML crée la structure d\'une page web !' },
+        { question: 'CSS', options: ['CSS'], correctAnswer: 'Langage pour le style des pages', explanation: 'CSS ajoute couleurs et mise en page aux sites !' },
+        { question: 'Java', options: ['Java'], correctAnswer: 'Langage pour les applications', explanation: 'Java est utilisé pour créer des apps et des jeux !' },
       ],
     },
     {
@@ -681,18 +649,11 @@ const activitiesByWorld: Record<string, ActivityDef[]> = {
       maxAge: 11,
       orderIndex: 2,
       questions: [
-        {
-          question: 'Étape 1 : Comment faire un sandwich ?',
-          options: ['Prendre deux tranches de pain', 'Ajouter la garniture', 'Refermer le sandwich', 'Manger'],
-          correctAnswer: 'Prendre deux tranches de pain',
-          explanation: 'D\'abord, il faut prendre les ingrédients de base : deux tranches de pain !',
-        },
-        {
-          question: 'Étape 2 : Que faire après avoir pris le pain ?',
-          options: ['Prendre deux tranches de pain', 'Ajouter la garniture', 'Refermer le sandwich', 'Manger'],
-          correctAnswer: 'Ajouter la garniture',
-          explanation: 'Ensuite, on ajoute ce qu\'on aime à l\'intérieur du sandwich !',
-        },
+        { question: 'Étape 1 - Prendre le pain', options: ['Prendre le pain'], correctAnswer: 'Prendre deux tranches de pain', explanation: 'D\'abord, il faut les ingrédients de base !' },
+        { question: 'Étape 2 - Ajouter la garniture', options: ['Ajouter la garniture'], correctAnswer: 'Étaler le beurre et ajouter le jambon', explanation: 'Ensuite, on garnit le sandwich !' },
+        { question: 'Étape 3 - Refermer', options: ['Refermer'], correctAnswer: 'Poser la deuxième tranche par-dessus', explanation: 'Puis on ferme le sandwich !' },
+        { question: 'Étape 4 - Couper', options: ['Couper'], correctAnswer: 'Couper en deux triangles', explanation: 'On coupe pour mieux manger !' },
+        { question: 'Étape 5 - Servir', options: ['Servir'], correctAnswer: 'Mettre sur une assiette et manger', explanation: 'Le meilleur moment : manger !' },
       ],
     },
     {
@@ -794,30 +755,12 @@ const activitiesByWorld: Record<string, ActivityDef[]> = {
       maxAge: 12,
       orderIndex: 5,
       questions: [
-        {
-          question: 'Trouve la paire : Erreur de syntaxe',
-          options: ['Erreur de syntaxe', 'Erreur de logique', 'Boucle infinie', 'Variable manquante'],
-          correctAnswer: 'Erreur de syntaxe',
-          explanation: 'Une erreur de syntaxe est une faute d\'orthographe dans le code, comme un mot mal écrit !',
-        },
-        {
-          question: 'Trouve la paire : Erreur de logique',
-          options: ['Erreur de syntaxe', 'Erreur de logique', 'Boucle infinie', 'Variable manquante'],
-          correctAnswer: 'Erreur de logique',
-          explanation: 'Une erreur de logique donne un mauvais résultat même si le code est correctement écrit !',
-        },
-        {
-          question: 'Trouve la paire : Boucle infinie',
-          options: ['Erreur de syntaxe', 'Erreur de logique', 'Boucle infinie', 'Variable manquante'],
-          correctAnswer: 'Boucle infinie',
-          explanation: 'Une boucle infinie se répète sans jamais s\'arrêter à cause d\'une mauvaise condition !',
-        },
-        {
-          question: 'Trouve la paire : Variable manquante',
-          options: ['Erreur de syntaxe', 'Erreur de logique', 'Boucle infinie', 'Variable manquante'],
-          correctAnswer: 'Variable manquante',
-          explanation: 'Une variable manquante provoque une erreur quand le programme essaie de l\'utiliser sans qu\'elle existe !',
-        },
+        { question: 'Erreur de syntaxe', options: ['Erreur de syntaxe'], correctAnswer: 'Faute d\'orthographe dans le code', explanation: 'Une erreur de syntaxe est comme une faute d\'orthographe !' },
+        { question: 'Erreur de logique', options: ['Erreur de logique'], correctAnswer: 'Le code tourne mais donne un mauvais résultat', explanation: 'L\'erreur de logique est invisible mais dangereuse !' },
+        { question: 'Boucle infinie', options: ['Boucle infinie'], correctAnswer: 'Se répète sans jamais s\'arrêter', explanation: 'La boucle infinie bloque le programme !' },
+        { question: 'Variable manquante', options: ['Variable manquante'], correctAnswer: 'Le programme utilise une variable inexistante', explanation: 'Toujours déclarer ses variables !' },
+        { question: 'Division par zéro', options: ['Division par zéro'], correctAnswer: 'Impossible mathématiquement', explanation: 'Diviser par zéro provoque une erreur !' },
+        { question: 'Débordement', options: ['Débordement'], correctAnswer: 'Trop de données en mémoire', explanation: 'Le débordement peut faire planter le programme !' },
       ],
     },
     // ===== NEW: Devine le mot : Code (puzzle) =====
@@ -926,18 +869,12 @@ const activitiesByWorld: Record<string, ActivityDef[]> = {
       maxAge: 9,
       orderIndex: 1,
       questions: [
-        {
-          question: 'Trouve la paire : Mot de passe',
-          options: ['Mot de passe', 'Verrouillage', 'Antivirus', 'Mise à jour'],
-          correctAnswer: 'Mot de passe',
-          explanation: 'Le mot de passe est la première protection de tes comptes en ligne !',
-        },
-        {
-          question: 'Trouve la paire : Verrouillage',
-          options: ['Mot de passe', 'Verrouillage', 'Antivirus', 'Mise à jour'],
-          correctAnswer: 'Verrouillage',
-          explanation: 'Le verrouillage empêche les autres d\'accéder à ton appareil !',
-        },
+        { question: 'Mot de passe', options: ['Mot de passe'], correctAnswer: 'Protège tes comptes en ligne', explanation: 'Le mot de passe est ta première ligne de défense !' },
+        { question: 'Verrouillage', options: ['Verrouillage'], correctAnswer: 'Empêche l\'accès à ton appareil', explanation: 'Toujours verrouiller ton écran quand tu t\'absentes !' },
+        { question: 'Antivirus', options: ['Antivirus'], correctAnswer: 'Protège contre les virus', explanation: 'L\'antivirus détecte et supprime les programmes dangereux !' },
+        { question: 'Mise à jour', options: ['Mise à jour'], correctAnswer: 'Corrige les failles de sécurité', explanation: 'Les mises à jour sont essentielles pour la sécurité !' },
+        { question: 'VPN', options: ['VPN'], correctAnswer: 'Cache ta connexion Internet', explanation: 'Le VPN protège ta vie privée en ligne !' },
+        { question: 'Authentification 2FA', options: ['2FA'], correctAnswer: 'Double vérification de ton identité', explanation: 'La double authentification renforce la sécurité !' },
       ],
     },
     {
@@ -1186,18 +1123,12 @@ const activitiesByWorld: Record<string, ActivityDef[]> = {
       maxAge: 10,
       orderIndex: 1,
       questions: [
-        {
-          question: 'Trouve la paire : Assistant vocal',
-          options: ['Assistant vocal', 'Reconnaissance faciale', 'Traduction', 'Recommandation'],
-          correctAnswer: 'Assistant vocal',
-          explanation: 'Les assistants vocaux comme Siri et Alexa utilisent l\'IA pour comprendre la voix !',
-        },
-        {
-          question: 'Trouve la paire : Traduction',
-          options: ['Assistant vocal', 'Reconnaissance faciale', 'Traduction', 'Recommandation'],
-          correctAnswer: 'Traduction',
-          explanation: 'La traduction automatique utilise l\'IA pour traduire des centaines de langues !',
-        },
+        { question: 'Assistant vocal', options: ['Assistant vocal'], correctAnswer: 'Comprend et répond à la voix', explanation: 'Siri et Alexa utilisent l\'IA !' },
+        { question: 'Traduction', options: ['Traduction'], correctAnswer: 'Traduit automatiquement les langues', explanation: 'Google Translate utilise l\'IA !' },
+        { question: 'Reconnaissance faciale', options: ['Reconnaissance faciale'], correctAnswer: 'Identifie les visages sur les photos', explanation: 'Les téléphones utilisent la reconnaissance faciale !' },
+        { question: 'Recommandation', options: ['Recommandation'], correctAnswer: 'Suggère des films et musiques', explanation: 'YouTube et Netflix recommandent grâce à l\'IA !' },
+        { question: 'Voiture autonome', options: ['Voiture autonome'], correctAnswer: 'Conduit toute seule sans humain', explanation: 'Les voitures autonomes utilisent l\'IA pour voir la route !' },
+        { question: 'Chatbot', options: ['Chatbot'], correctAnswer: 'Discute automatiquement avec toi', explanation: 'Les chatbots IA peuvent répondre à tes questions !' },
       ],
     },
     {
@@ -1373,18 +1304,12 @@ const activitiesByWorld: Record<string, ActivityDef[]> = {
       maxAge: 9,
       orderIndex: 1,
       questions: [
-        {
-          question: 'Trouve la paire : Robot explorateur',
-          options: ['Robot explorateur', 'Robot chirurgien', 'Robot peintre', 'Robot danseur'],
-          correctAnswer: 'Robot explorateur',
-          explanation: 'Les robots explorateurs vont dans l\'espace et sous l\'eau là où les humains ne peuvent pas aller !',
-        },
-        {
-          question: 'Trouve la paire : Robot chirurgien',
-          options: ['Robot explorateur', 'Robot chirurgien', 'Robot peintre', 'Robot danseur'],
-          correctAnswer: 'Robot chirurgien',
-          explanation: 'Les robots chirurgicaux aident les médecins à faire des opérations très précises !',
-        },
+        { question: 'Robot explorateur', options: ['Robot explorateur'], correctAnswer: 'Explore l\'espace et les abysses', explanation: 'Les robots explorent là où les humains ne peuvent pas aller !' },
+        { question: 'Robot chirurgien', options: ['Robot chirurgien'], correctAnswer: 'Aide les médecins en opération', explanation: 'Les robots chirurgicaux font des opérations très précises !' },
+        { question: 'Robot agriculteur', options: ['Robot agriculteur'], correctAnswer: 'Récolte les fruits et légumes', explanation: 'Les robots agricoles aident à cultiver les champs !' },
+        { question: 'Robot sous-marin', options: ['Robot sous-marin'], correctAnswer: 'Explore les profondeurs de l\'océan', explanation: 'Les robots sous-marins descendent très profond !' },
+        { question: 'Robot spatial', options: ['Robot spatial'], correctAnswer: 'Explore les planètes et les étoiles', explanation: 'Les rovers comme Curiosity explorent Mars !' },
+        { question: 'Robot drone', options: ['Robot drone'], correctAnswer: 'Vole et prend des photos du ciel', explanation: 'Les drones filment et prennent des photos depuis les airs !' },
       ],
     },
     {
@@ -1599,18 +1524,12 @@ const activitiesByWorld: Record<string, ActivityDef[]> = {
       maxAge: 9,
       orderIndex: 1,
       questions: [
-        {
-          question: 'Trouve la paire : Dessin',
-          options: ['Dessin', 'Musique', 'Vidéo', '3D'],
-          correctAnswer: 'Dessin',
-          explanation: 'Les outils de dessin numérique permettent de créer des illustrations sur ordinateur !',
-        },
-        {
-          question: 'Trouve la paire : Musique',
-          options: ['Dessin', 'Musique', 'Vidéo', '3D'],
-          correctAnswer: 'Musique',
-          explanation: 'Les logiciels de musique permettent de composer, mixer et créer des mélodies !',
-        },
+        { question: 'Dessin numérique', options: ['Dessin'], correctAnswer: 'Créer des illustrations sur ordinateur', explanation: 'Les outils de dessin numériques sont magiques !' },
+        { question: 'Musique', options: ['Musique'], correctAnswer: 'Composer et mixer des mélodies', explanation: 'Crée ta propre musique sur ordinateur !' },
+        { question: 'Montage vidéo', options: ['Vidéo'], correctAnswer: 'Couper et assembler des clips', explanation: 'Le montage vidéo transforme tes films !' },
+        { question: 'Modélisation 3D', options: ['3D'], correctAnswer: 'Créer des objets en trois dimensions', explanation: 'La 3D donne vie à tes créations !' },
+        { question: 'Photographie', options: ['Photo'], correctAnswer: 'Capturer et retoucher des images', explanation: 'Retouche tes photos comme un pro !' },
+        { question: 'Animation', options: ['Animation'], correctAnswer: 'Donner vie à tes dessins', explanation: 'L\'animation transforme des images en mouvement !' },
       ],
     },
     {
