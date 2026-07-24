@@ -1,0 +1,332 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  /* KidTech Custom Colors */
+  --color-sun: #FFD93D;
+  --color-sky: #4D96FF;
+  --color-coral: #FF6B6B;
+  --color-lime: #6BCB77;
+  --color-grape: #9B59B6;
+  --color-pink: #FF85A1;
+  --color-orange: #FF9A3C;
+  --color-teal: #2EC4B6;
+  --color-ocean: #0077B6;
+}
+
+:root {
+  --radius: 1rem;
+  --background: #FFF8F0;
+  --foreground: #2D2D2D;
+  --card: #FFFFFF;
+  --card-foreground: #2D2D2D;
+  --popover: #FFFFFF;
+  --popover-foreground: #2D2D2D;
+  --primary: #FF6B6B;
+  --primary-foreground: #FFFFFF;
+  --secondary: #FFD93D;
+  --secondary-foreground: #2D2D2D;
+  --muted: #FFF0E0;
+  --muted-foreground: #8B7E74;
+  --accent: #4D96FF;
+  --accent-foreground: #FFFFFF;
+  --destructive: #FF4444;
+  --border: #FFE0D0;
+  --input: #FFF0E0;
+  --ring: #FF6B6B;
+  --chart-1: #FF6B6B;
+  --chart-2: #4D96FF;
+  --chart-3: #6BCB77;
+  --chart-4: #FFD93D;
+  --chart-5: #9B59B6;
+  --sidebar: #FFF8F0;
+  --sidebar-foreground: #2D2D2D;
+  --sidebar-primary: #FF6B6B;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #FFF0E0;
+  --sidebar-accent-foreground: #2D2D2D;
+  --sidebar-border: #FFE0D0;
+  --sidebar-ring: #FF6B6B;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+}
+
+/* ============ CUSTOM SCROLLBAR ============ */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #FFF0E0;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb {
+  background: #FFD0B0;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #FFB080;
+}
+
+/* ============ ANIMATED BACKGROUND ============ */
+.animated-bg {
+  position: relative;
+  overflow: hidden;
+}
+
+.animated-bg::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle at 20% 30%, rgba(255, 107, 107, 0.08) 0%, transparent 50%),
+              radial-gradient(circle at 80% 70%, rgba(77, 150, 255, 0.08) 0%, transparent 50%),
+              radial-gradient(circle at 50% 50%, rgba(255, 217, 61, 0.06) 0%, transparent 50%);
+  animation: bgFloat 20s ease-in-out infinite;
+  z-index: 0;
+}
+
+@keyframes bgFloat {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  33% { transform: translate(2%, -2%) rotate(1deg); }
+  66% { transform: translate(-1%, 1%) rotate(-0.5deg); }
+}
+
+/* ============ FLOATING ELEMENTS ============ */
+.float-element {
+  animation: float 6s ease-in-out infinite;
+}
+.float-element:nth-child(2n) { animation-delay: -2s; animation-duration: 7s; }
+.float-element:nth-child(3n) { animation-delay: -4s; animation-duration: 5s; }
+.float-element:nth-child(5n) { animation-delay: -1s; animation-duration: 8s; }
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-15px) rotate(3deg); }
+}
+
+/* ============ BOUNCE ============ */
+.bounce-in {
+  animation: bounceIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+@keyframes bounceIn {
+  0% { transform: scale(0.3); opacity: 0; }
+  50% { transform: scale(1.05); }
+  70% { transform: scale(0.95); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* ============ PULSE GLOW ============ */
+.pulse-glow {
+  animation: pulseGlow 2s ease-in-out infinite;
+}
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 5px rgba(255, 107, 107, 0.3); }
+  50% { box-shadow: 0 0 20px rgba(255, 107, 107, 0.6), 0 0 40px rgba(255, 107, 107, 0.2); }
+}
+
+/* ============ WOBBLE ============ */
+.wobble {
+  animation: wobble 3s ease-in-out infinite;
+}
+
+@keyframes wobble {
+  0%, 100% { transform: rotate(-1deg); }
+  50% { transform: rotate(1deg); }
+}
+
+/* ============ SPARKLE ============ */
+.sparkle {
+  animation: sparkle 1.5s ease-in-out infinite;
+}
+
+@keyframes sparkle {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.2); }
+}
+
+/* ============ CONFETTI ============ */
+.confetti-piece {
+  position: fixed;
+  width: 10px;
+  height: 10px;
+  top: -10px;
+  animation: confettiFall linear forwards;
+  z-index: 9999;
+  pointer-events: none;
+}
+
+@keyframes confettiFall {
+  0% { top: -10px; transform: rotate(0deg) translateX(0); opacity: 1; }
+  100% { top: 110vh; transform: rotate(720deg) translateX(var(--drift, 50px)); opacity: 0; }
+}
+
+/* ============ CLOUDS ============ */
+.cloud {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.8);
+  border-radius: 50px;
+  animation: cloudDrift linear infinite;
+}
+
+.cloud::before,
+.cloud::after {
+  content: '';
+  position: absolute;
+  background: rgba(255, 255, 255, 0.8);
+  border-radius: 50%;
+}
+
+@keyframes cloudDrift {
+  0% { transform: translateX(-200px); }
+  100% { transform: translateX(calc(100vw + 200px)); }
+}
+
+/* ============ STAR RATING ============ */
+.star-filled {
+  color: #FFD93D;
+  filter: drop-shadow(0 0 4px rgba(255, 217, 61, 0.5));
+}
+
+.star-empty {
+  color: #E0D5C8;
+}
+
+/* ============ CARD HOVER ============ */
+.game-card {
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.game-card:hover {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+}
+
+/* ============ WORLD BUTTON ============ */
+.world-btn {
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.world-btn:hover {
+  transform: scale(1.08);
+}
+.world-btn:active {
+  transform: scale(0.98);
+}
+
+/* ============ PROGRESS BAR ANIMATION ============ */
+.progress-fill {
+  transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ============ TYPING EFFECT ============ */
+.typing-cursor::after {
+  content: '|';
+  animation: blink 1s step-end infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* ============ GRADIENT TEXT ============ */
+.gradient-text {
+  background: linear-gradient(135deg, #FF6B6B, #FFD93D, #4D96FF, #6BCB77);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.gradient-text-2 {
+  background: linear-gradient(135deg, #FF85A1, #FF9A3C, #FFD93D);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ============ MEMORY CARD FLIP ============ */
+.memory-card {
+  perspective: 1000px;
+}
+.memory-card-inner {
+  transition: transform 0.5s;
+  transform-style: preserve-3d;
+}
+.memory-card.flipped .memory-card-inner {
+  transform: rotateY(180deg);
+}
+.memory-card-front,
+.memory-card-back {
+  backface-visibility: hidden;
+}
+.memory-card-back {
+  transform: rotateY(180deg);
+}
+
+/* ============ DRAG DROP ============ */
+.dragging {
+  opacity: 0.5;
+  transform: scale(1.05);
+}
+.drag-over {
+  border: 3px dashed #FF6B6B;
+  background: rgba(255, 107, 107, 0.1);
+}
+
+/* ============ RESPONSIVE TWEAKS ============ */
+@media (max-width: 640px) {
+  .game-card:hover {
+    transform: translateY(-4px) scale(1.01);
+  }
+}

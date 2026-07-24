@@ -1,0 +1,132 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ============ CHILD PROFILES ============
+
+model Child {
+  id          String   @id @default(cuid())
+  name        String
+  age         Int
+  avatarSeed  String   @default("default")
+  xp          Int      @default(0)
+  level       Int      @default(1)
+  coins       Int      @default(0)
+  stars       Int      @default(0)
+  streak      Int      @default(0)
+  lastPlayed  DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  progress     ChildProgress[]
+  achievements ChildAchievement[]
+}
+
+// ============ LEARNING WORLDS ============
+
+model World {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String
+  emoji       String
+  color       String
+  minAge      Int      @default(3)
+  maxAge      Int      @default(12)
+  orderIndex  Int      @default(0)
+  unlockLevel Int      @default(1)
+  isLocked    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  activities Activity[]
+}
+
+// ============ ACTIVITIES ============
+
+model Activity {
+  id          String   @id @default(cuid())
+  worldId     String
+  name        String
+  description String
+  type        String   // quiz, memory, dragdrop, matching, puzzle
+  emoji       String
+  difficulty  Int      @default(1)
+  xpReward    Int      @default(10)
+  coinsReward Int      @default(5)
+  starsMax    Int      @default(3)
+  minAge      Int      @default(3)
+  maxAge      Int      @default(12)
+  orderIndex  Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  world     World    @relation(fields: [worldId], references: [id], onDelete: Cascade)
+  questions ActivityQuestion[]
+  progress  ChildProgress[]
+}
+
+// ============ ACTIVITY QUESTIONS ============
+
+model ActivityQuestion {
+  id         String   @id @default(cuid())
+  activityId String
+  question   String
+  imageHint  String?
+  options    String   // JSON array of options
+  correctAnswer String // correct answer
+  explanation  String?
+  orderIndex Int      @default(0)
+
+  activity Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+}
+
+// ============ CHILD PROGRESS ============
+
+model ChildProgress {
+  id           String   @id @default(cuid())
+  childId      String
+  activityId   String
+  score        Int      @default(0)
+  starsEarned  Int      @default(0)
+  attempts     Int      @default(0)
+  bestScore    Int      @default(0)
+  bestStars    Int      @default(0)
+  completed    Boolean  @default(false)
+  lastPlayed   DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  child    Child    @relation(fields: [childId], references: [id], onDelete: Cascade)
+  activity Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+
+  @@unique([childId, activityId])
+}
+
+// ============ ACHIEVEMENTS ============
+
+model Achievement {
+  id          String @id @default(cuid())
+  name        String
+  description String
+  emoji       String
+  condition   String // JSON: { type: "xp", value: 100 } etc.
+  createdAt   DateTime @default(now())
+
+  children ChildAchievement[]
+}
+
+model ChildAchievement {
+  id            String      @id @default(cuid())
+  childId       String
+  achievementId String
+  unlockedAt    DateTime    @default(now())
+
+  child      Child      @relation(fields: [childId], references: [id], onDelete: Cascade)
+  achievement Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+
+  @@unique([childId, achievementId])
+}
