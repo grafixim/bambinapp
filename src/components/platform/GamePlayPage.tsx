@@ -7,6 +7,7 @@ import type { QuestionData, GameResult } from '@/types'
 import { MemoryGame } from './games/MemoryGame'
 import { DragDropGame } from './games/DragDropGame'
 import { MatchingGame } from './games/MatchingGame'
+import { GameTutorial } from './GameTutorial'
 import { playCorrect, playWrong, playWin, playClick, playLevelUp, initAudio } from '@/lib/sounds'
 
 export function GamePlayPage() {
@@ -30,9 +31,28 @@ export function GamePlayPage() {
   const [gameFinished, setGameFinished] = useState(false)
   const [lastResult, setLastResult] = useState<GameResult | null>(null)
   const [totalMoves, setTotalMoves] = useState(0)
+  const [showTutorial, setShowTutorial] = useState(false)
 
   // Init audio context on mount
   useEffect(() => { initAudio() }, [])
+
+  // Check if tutorial has been seen for this game type
+  useEffect(() => {
+    if (!currentActivity || loading) return
+    const seen = JSON.parse(localStorage.getItem('kidtech-tutorials-seen') || '{}')
+    if (!seen[currentActivity.type]) {
+      setShowTutorial(true)
+    }
+  }, [currentActivity, loading])
+
+  const handleDismissTutorial = useCallback(() => {
+    setShowTutorial(false)
+    if (currentActivity) {
+      const seen = JSON.parse(localStorage.getItem('kidtech-tutorials-seen') || '{}')
+      seen[currentActivity.type] = true
+      localStorage.setItem('kidtech-tutorials-seen', JSON.stringify(seen))
+    }
+  }, [currentActivity])
 
   // Fetch questions
   useEffect(() => {
@@ -216,6 +236,20 @@ export function GamePlayPage() {
 
   return (
     <div className="page-enter min-h-screen flex flex-col" style={{ background: `linear-gradient(180deg, ${color}08, white 30%)` }}>
+      {/* Game Tutorial Modal */}
+      <AnimatePresence>
+        {showTutorial && currentActivity && !loading && (
+          <GameTutorial
+            gameType={currentActivity.type}
+            onStart={handleDismissTutorial}
+            onSkip={handleDismissTutorial}
+            color={color}
+            activityName={currentActivity.name}
+            emoji={currentActivity.emoji}
+          />
+        )}
+      </AnimatePresence>
+
       {/* Top bar */}
       <div className="sticky top-0 z-10 bg-white/90 backdrop-blur-sm border-b border-border">
         <div className="max-w-2xl mx-auto px-4 py-2">

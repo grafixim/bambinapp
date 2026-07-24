@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion'
+import { motion, AnimatePresence, useMotionValue, useSpring, useTransform } from 'framer-motion'
 import { useAppStore } from '@/lib/store'
 import { RANK_EMOJIS, RANK_TITLES } from '@/lib/ranks'
 import { getAvatarEmoji, getNextLevelXP } from '@/lib/utils'
@@ -423,17 +423,20 @@ export function WorldMapPage() {
       {/* World Map */}
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* Daily Login Bonus Modal */}
+        <AnimatePresence>
         {showDailyBonus && currentChild && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
             className="fixed inset-0 z-[95] flex items-center justify-center px-4"
           >
             <div className="absolute inset-0 bg-black/30 backdrop-blur-sm" onClick={() => setShowDailyBonus(false)} />
             <motion.div
               initial={{ scale: 0.5, y: 40, opacity: 0 }}
               animate={{ scale: 1, y: 0, opacity: 1 }}
+              exit={{ scale: 0.8, y: 20, opacity: 0 }}
               transition={{ type: 'spring', stiffness: 300, damping: 20 }}
               className="relative z-10 bg-white rounded-3xl shadow-2xl max-w-xs w-full overflow-hidden"
             >
@@ -469,6 +472,7 @@ export function WorldMapPage() {
             </motion.div>
           </motion.div>
         )}
+        </AnimatePresence>
 
         {/* Title */}
         <motion.div

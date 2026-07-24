@@ -4,7 +4,6 @@ import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useAppStore } from '@/lib/store'
 import { AVATARS } from '@/types'
-import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 
 export function ProfileCreationPage() {
@@ -159,12 +158,13 @@ export function ProfileCreationPage() {
           className="mb-6 max-w-xs mx-auto"
         >
           <p className="text-sm font-bold text-muted-foreground mb-2">Quel est ton nom ?</p>
-          <Input
+          <input
+            type="text"
             value={name}
             onChange={(e) => { setName(e.target.value); setError('') }}
             placeholder="Ton pseudo..."
             maxLength={20}
-            className="text-center text-lg h-12 rounded-xl border-2 focus:border-coral bg-white/80"
+            className="text-center text-lg h-12 rounded-xl border-2 focus:border-coral bg-white/80 px-4 outline-none w-full"
             onKeyDown={(e) => e.key === 'Enter' && handleCreate()}
             autoFocus
           />

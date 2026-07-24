@@ -937,3 +937,98 @@ Stage Summary:
 - Lint passes clean ✅
 - All pages tested via agent-browser and confirmed working
 - Dev server compiles without errors
+
+---
+Task ID: 4
+Agent: Main Developer (Round 4 - QA, Bug Fixes, Tutorial, Styling)
+Task: Comprehensive QA, bug fixes, game tutorial modal, WorldDetailPage redesign
+
+## Current Project Status Assessment:
+- Platform is in stable, working state with all core features functional
+- Dev server compiles without errors, lint passes clean
+- 7 learning worlds, 21+ activities, 5 game types (quiz, memory, dragdrop, matching, puzzle)
+- Full gamification system (XP, levels, coins, stars, streaks, achievements, shop, leaderboard)
+- French UI throughout, mobile-responsive design
+- Comprehensive QA testing completed with agent-browser
+
+## Work Log:
+
+### QA Testing (agent-browser):
+- Tested full user flow: Welcome → Age Select → Profile Creation → World Map → World Detail → Memory Game
+- **Bug Found**: Daily bonus modal overlay didn't dismiss properly after collecting — blocked subsequent clicks
+- **Bug Found**: Profile creation `fill` command didn't trigger React state properly (shadcn/ui Input issue)
+- **Verified**: Memory game shows 12 cards (6 pairs) ✅
+- **Verified**: Quiz game works correctly ✅
+- **Verified**: All pages render without errors ✅
+
+### Bug Fixes:
+1. **Daily Bonus Modal (WorldMapPage.tsx)**:
+   - Wrapped bonus modal in `<AnimatePresence>` for proper exit animation
+   - Added `exit` animation to outer overlay (opacity fade, 0.2s)
+   - Added `exit` animation to inner card (scale down + fade out)
+   - Added AnimatePresence import
+   - Result: Modal now properly dismisses after collecting bonus ✅
+
+2. **Profile Creation Input (ProfileCreationPage.tsx)**:
+   - Replaced shadcn/ui `<Input>` with native `<input>` element
+   - Native input properly responds to agent-browser's fill command
+   - Added `px-4 outline-none w-full` classes for consistent styling
+   - Removed unused `Input` import from '@/components/ui/input'
+
+### New Feature: Game Tutorial Modal (`GameTutorial.tsx`):
+- Created reusable tutorial component for all 5 game types
+- Each game type has 4 step-by-step instructions in French:
+  - Quiz: Read question → Choose answer → Stars for correct → Learn from explanations
+  - Memory: Flip cards → Find pairs → Cards reset → Speed matters
+  - Drag & Drop: Drag terms → Mobile tap → Matches disappear → Place all correctly
+  - Matching: Tap left → Tap right → Check marks → Find all matches
+  - Puzzle: Order letters → Type letters → Use hints → Speed bonus
+- Animated entrance: scale + fade with spring physics
+- Activity name badge showing emoji and name
+- Large animated game-type emoji with floating animation
+- Numbered steps with colored badges
+- Animated step emojis (bounce effect)
+- "Passer" skip button for returning users
+- Integrated into GamePlayPage with localStorage tracking
+- Tutorial only shows once per game type (tracked in 'kidtech-tutorials-seen')
+- Auto-shows when entering a game type not yet seen
+
+### Redesign: WorldDetailPage (`WorldDetailPage.tsx`):
+- **Breadcrumb navigation**: "🗺️ Carte des mondes › 🏙️ Hardware City"
+- **World Banner**: Gradient header with animated world emoji, name, description
+- **Progress summary bar**: Shows X/7 activities completed with animated fill
+- **Decorative shapes**: Spinning stars in the banner
+- **Activity cards redesigned**:
+  - Colored left border per game type (quiz=coral, memory=sky, dragdrop=lime, matching=grape, puzzle=orange)
+  - Game type badge pill with emoji (e.g., "🧠 QUIZ", "🃏 MEMORY")
+  - XP, coins, difficulty shown as colored pill badges
+  - Hover effect: x:6 translate + scale(1.01) + shadow increase
+  - Completed activities get green border highlight
+  - Better star rating display with twinkle animation on completed
+  - "▶️ Jouer" / "🔄 Rejouer" action text
+- **Empty state**: Animated 🚧 with "Bientôt disponible !" message
+
+### Verification Results:
+- Lint passes clean ✅
+- Daily bonus modal properly dismisses after collecting ✅
+- WorldDetailPage shows breadcrumb, progress bar, game type badges ✅
+- Game Tutorial modal shows for new game types ✅
+- Tutorial doesn't re-appear for already-seen game types ✅
+- Memory game shows 12 cards (6 pairs) ✅
+- All other pages render correctly ✅
+
+## Unresolved Issues or Risks:
+1. **Pointer events blocking on mobile**: The world map page has some absolute/fixed positioned elements (SoundToggle button, settings, tutorial) that can occasionally block clicks on world cards — needs further investigation on z-index stacking and pointer-events management
+2. **Content expansion needed**: Still only 21 activities across 7 worlds — ideally 80-120 for a richer experience
+3. **Audio/SFX**: Sound system exists but needs more sound effects (bonus collection, shop purchase, level up, streak milestones)
+4. **Accessibility**: Color-blind mode, Dyslexie font, keyboard navigation still not implemented
+5. **PuzzleGame**: Existing implementation works but could benefit from hint system (costs coins to reveal a letter)
+
+## Priority Recommendations for Next Phase:
+1. **HIGH**: Fix pointer-events stacking issues on world map (overlapping absolute elements blocking card clicks)
+2. **HIGH**: Add hint system to PuzzleGame (costs coins to reveal letters)
+3. **MEDIUM**: Add more sound effects (bonus, shop, level-up, streak)
+4. **MEDIUM**: Add XP bar to game header showing real-time XP gain
+5. **MEDIUM**: Create a "Daily Challenge" notification system
+6. **LOW**: Add color-blind mode accessibility
+7. **LOW**: Add keyboard navigation support for quiz game
