@@ -324,6 +324,141 @@
   background: rgba(255, 107, 107, 0.1);
 }
 
+/* ============ 3D CARD HELPERS ============ */
+.perspective-[600px] {
+  perspective: 600px;
+}
+.transform-style-preserve-3d {
+  transform-style: preserve-3d;
+}
+.backface-hidden {
+  backface-visibility: hidden;
+}
+
+/* ============ PARTICLE BACKGROUND ============ */
+.particles-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.particle {
+  position: absolute;
+  border-radius: 50%;
+  animation: particleFloat linear infinite;
+  opacity: 0.15;
+}
+
+@keyframes particleFloat {
+  0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+  10% { opacity: 0.15; }
+  90% { opacity: 0.15; }
+  100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+}
+
+/* ============ RAINBOW BORDER ============ */
+.rainbow-border {
+  position: relative;
+}
+.rainbow-border::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  padding: 2px;
+  background: linear-gradient(135deg, #FF6B6B, #FFD93D, #6BCB77, #4D96FF, #9B59B6, #FF85A1);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: rainbowRotate 4s linear infinite;
+  background-size: 200% 200%;
+}
+
+@keyframes rainbowRotate {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* ============ GLOWING TEXT ============ */
+.glow-text {
+  text-shadow: 0 0 10px rgba(255, 107, 107, 0.3), 0 0 20px rgba(255, 107, 107, 0.15);
+}
+
+/* ============ BUBBLE ANIMATION ============ */
+.bubble {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.8), rgba(255,255,255,0.2));
+  border: 1px solid rgba(255,255,255,0.4);
+  animation: bubbleRise linear infinite;
+}
+
+@keyframes bubbleRise {
+  0% { transform: translateY(0) scale(1); opacity: 0.7; }
+  50% { opacity: 0.5; }
+  100% { transform: translateY(-100vh) scale(0.3); opacity: 0; }
+}
+
+/* ============ WORLD CARD SHINE ============ */
+.world-card-shine {
+  position: relative;
+  overflow: hidden;
+}
+.world-card-shine::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(
+    45deg,
+    transparent 40%,
+    rgba(255,255,255,0.15) 45%,
+    rgba(255,255,255,0.3) 50%,
+    rgba(255,255,255,0.15) 55%,
+    transparent 60%
+  );
+  animation: cardShine 3s ease-in-out infinite;
+}
+
+@keyframes cardShine {
+  0%, 100% { transform: translateX(-100%) rotate(0deg); }
+  50% { transform: translateX(100%) rotate(0deg); }
+}
+
+/* ============ LEVEL BADGE ============ */
+.level-badge {
+  background: linear-gradient(135deg, #FF6B6B, #FF9A3C);
+  color: white;
+  font-weight: 900;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(255, 107, 107, 0.4);
+}
+
+/* ============ TYPE BADGES ============ */
+.type-badge-quiz { background: #4D96FF20; color: #4D96FF; }
+.type-badge-memory { background: #9B59B620; color: #9B59B6; }
+.type-badge-dragdrop { background: #6BCB7720; color: #6BCB77; }
+.type-badge-matching { background: #FF9A3C20; color: #FF9A3C; }
+.type-badge-puzzle { background: #FF85A120; color: #FF85A1; }
+
+/* ============ STAR TWINKLE ============ */
+@keyframes twinkle {
+  0%, 100% { opacity: 1; transform: scale(1); filter: brightness(1); }
+  50% { opacity: 0.7; transform: scale(1.1); filter: brightness(1.3); }
+}
+
+.star-animate {
+  animation: twinkle 2s ease-in-out infinite;
+}
+
 /* ============ RESPONSIVE TWEAKS ============ */
 @media (max-width: 640px) {
   .game-card:hover {

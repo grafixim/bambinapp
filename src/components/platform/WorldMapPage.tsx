@@ -137,7 +137,7 @@ export function WorldMapPage() {
                   className={`w-full text-left game-card rounded-2xl p-5 shadow-lg transition-all duration-300 ${
                     isLocked
                       ? 'bg-gray-100 opacity-60 cursor-not-allowed'
-                      : 'bg-white hover:shadow-xl'
+                      : 'bg-white hover:shadow-xl world-card-shine'
                   } border border-border/50`}
                   style={{
                     backgroundImage: !isLocked
