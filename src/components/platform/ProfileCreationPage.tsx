@@ -32,6 +32,9 @@ export function ProfileCreationPage() {
     setError('')
 
     try {
+      const controller = new AbortController()
+      const timeout = setTimeout(() => controller.abort(), 15000)
+
       const res = await fetch('/api/child', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -40,7 +43,9 @@ export function ProfileCreationPage() {
           age: selectedAge || 7,
           avatarSeed: selectedAvatar.seed,
         }),
+        signal: controller.signal,
       })
+      clearTimeout(timeout)
 
       if (!res.ok) {
         const data = await res.json()
@@ -61,10 +66,15 @@ export function ProfileCreationPage() {
         stars: 0,
         streak: 0,
         lastPlayed: null,
+        streakDays: [],
+        bestStreak: 0,
       })
       navigate('world-map')
-    } catch {
-      setError('Erreur de connexion')
+    } catch (err) {
+      const msg = err instanceof Error && err.name === 'AbortError'
+        ? 'Délai dépassé, réessaie !'
+        : 'Erreur de connexion'
+      setError(msg)
       setIsLoading(false)
     }
   }

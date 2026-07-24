@@ -167,22 +167,18 @@ export const useAppStore = create<AppState>()(
       setCurrentActivities: (activities) => set({ currentActivities: activities }),
       setCurrentActivity: (activity) => set({ currentActivity: activity }),
 
-      showConfetti: false,
       setShowConfetti: (show) => set({ showConfetti: show }),
-      toastMessage: null,
       setToastMessage: (msg) => set({ toastMessage: msg }),
-      isLoading: false,
       setIsLoading: (loading) => set({ isLoading: loading }),
 
-      showSettings: false,
+
       setShowSettings: (show) => set({ showSettings: show }),
       soundEnabled: true,
       setSoundEnabled: (enabled) => set({ soundEnabled: enabled }),
 
-      newAchievement: null,
       setNewAchievement: (achievement) => set({ newAchievement: achievement }),
 
-      xpPopups: [],
+
       addXPPopup: (amount, type) => {
         const id = ++popupIdCounter
         set({ xpPopups: [...get().xpPopups, { id, amount, type }] })
@@ -216,9 +212,7 @@ export const useAppStore = create<AppState>()(
       setLargeText: (v) => set({ largeText: v }),
       highContrast: false,
       setHighContrast: (v) => set({ highContrast: v }),
-      reduceMotion: false,
       setReduceMotion: (v) => set({ reduceMotion: v }),
-      showTutorial: false,
       setShowTutorial: (show) => set({ showTutorial: show }),
 
       resetApp: () => set(initialState),
