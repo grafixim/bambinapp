@@ -7,6 +7,7 @@ import type { QuestionData, GameResult } from '@/types'
 import { MemoryGame } from './games/MemoryGame'
 import { DragDropGame } from './games/DragDropGame'
 import { MatchingGame } from './games/MatchingGame'
+import { playCorrect, playWrong, playWin, playClick, playLevelUp, initAudio } from '@/lib/sounds'
 
 export function GamePlayPage() {
   const currentActivity = useAppStore((s) => s.currentActivity)
@@ -27,6 +28,9 @@ export function GamePlayPage() {
   const [gameFinished, setGameFinished] = useState(false)
   const [lastResult, setLastResult] = useState<GameResult | null>(null)
   const [totalMoves, setTotalMoves] = useState(0)
+
+  // Init audio context on mount
+  useEffect(() => { initAudio() }, [])
 
   // Fetch questions
   useEffect(() => {
@@ -74,7 +78,15 @@ export function GamePlayPage() {
     setLastResult(result)
     setGameFinished(true)
 
-    if (starsEarned >= 2) setShowConfetti(true)
+    if (starsEarned >= 2) {
+      setShowConfetti(true)
+      playWin()
+      if (starsEarned === 3) playLevelUp()
+    } else if (score >= 60) {
+      playCorrect()
+    } else {
+      playWrong()
+    }
 
     // Save progress to backend
     try {

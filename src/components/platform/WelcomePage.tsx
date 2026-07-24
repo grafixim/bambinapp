@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion'
 import { useAppStore } from '@/lib/store'
 import { useMemo } from 'react'
+import { playWhoosh, playFanfare, initAudio } from '@/lib/sounds'
 
 const floatingEmojis = ['💻', '🎮', '🚀', '🤖', '🧩', '🌟', '🎨', '🔧', '🖥️', '⌨️', '🌐', '🛡️']
 const mascots = [
@@ -34,6 +35,9 @@ const particles = Array.from({ length: 20 }, (_, i) => ({
 
 export function WelcomePage() {
   const navigate = useAppStore((s) => s.navigate)
+
+  // Init audio on mount
+  useMemo(() => { initAudio() }, [])
 
   return (
     <div className="animated-bg min-h-screen flex flex-col items-center justify-center px-4 py-8 relative overflow-hidden">
