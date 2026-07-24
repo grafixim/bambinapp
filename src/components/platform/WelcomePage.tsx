@@ -261,16 +261,15 @@ export function WelcomePage() {
           transition={{ delay: 0.6 }}
           className="mb-8 glass-card rounded-3xl p-2 inline-block"
         >
-          <motion.button
+          <button
+            type="button"
             onClick={() => navigate('age-select')}
-            whileHover={{ scale: 1.06 }}
-            whileTap={{ scale: 0.95 }}
-            className="magnetic-btn breathe inline-flex items-center gap-3 px-10 py-4 rounded-2xl bg-gradient-to-r from-coral via-pink to-grape text-white font-bold text-xl shadow-xl hover:shadow-2xl transition-shadow gradient-shift squish"
+            className="magnetic-btn breathe inline-flex items-center gap-3 px-10 py-4 rounded-2xl bg-gradient-to-r from-coral via-pink to-grape text-white font-bold text-xl shadow-xl hover:shadow-2xl transition-shadow gradient-shift squish hover:scale-105 active:scale-95 cursor-pointer"
           >
             <motion.span animate={{ y: [0, -3, 0] }} transition={{ duration: 1.5, repeat: Infinity }}>🚀</motion.span>
             <span>C&apos;est parti !</span>
             <span>✨</span>
-          </motion.button>
+          </button>
         </motion.div>
 
         {/* Animated Stats Counter */}

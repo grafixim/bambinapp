@@ -1262,3 +1262,30 @@ Platform is in stable, production-ready state with extensive features and rich v
 7. **LOW**: Add i18n support for English language
 8. **LOW**: Add SVG illustrations (replace emoji-based rendering)
 9. **LOW**: Add teacher/classroom mode with multiple child accounts
+
+---
+Task ID: 1-fix-hydration
+Agent: Main Developer
+Task: Fix critical hydration mismatch causing "Commencer l'aventure" button to not work
+
+Work Log:
+- Diagnosed root cause: Zustand persist middleware + React hydration mismatch was breaking event handlers in the viewer
+- Created `/src/components/BambinApp.tsx` - extracted all page logic from page.tsx into a separate client component
+- Rewrote `/src/app/page.tsx` as a thin client component wrapper using `dynamic(() => import('@/components/BambinApp'), { ssr: false })` to completely bypass SSR
+- Changed WelcomePage CTA from `motion.button` to regular `<button type="button">` with CSS-based hover/active animations to eliminate framer-motion click event issues
+- Killed and restarted dev server with watchdog at correct bun path (/usr/local/bin/bun)
+- Full agent-browser end-to-end verification passed:
+  - ✅ WelcomePage "C'est parti !" button navigates to AgeSelectPage
+  - ✅ Age selection navigates to ProfileCreationPage
+  - ✅ "Commencer l'aventure !" button creates child and navigates to WorldMapPage
+  - ✅ World Map loads with 7 worlds, daily bonus popup
+  - ✅ World detail page loads activities (6 activities for Internet Galaxy)
+  - ✅ Quiz game loads with question and 4 answer options
+
+Stage Summary:
+- ROOT CAUSE: The `'use client'` page.tsx was being server-rendered, causing hydration mismatches between server-rendered HTML (with default Zustand state) and client-rendered DOM (with persisted Zustand state). React's error recovery from hydration mismatch was breaking event handler attachment.
+- FIX: Using `next/dynamic` with `ssr: false` makes the entire app component client-only. The server only renders a simple "Chargement..." placeholder, and the full app loads client-side with no hydration comparison.
+- FILES CHANGED:
+  - `/src/app/page.tsx` - rewritten as dynamic import wrapper
+  - `/src/components/BambinApp.tsx` - NEW: extracted all page logic
+  - `/src/components/platform/WelcomePage.tsx` - changed motion.button to regular button
