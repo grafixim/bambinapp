@@ -171,10 +171,10 @@ export function DragDropGame({ questions, color, emoji, activityName, onFinish }
               onClick={() => handleQuestionTap(q.id)}
               className={`px-4 py-3 rounded-xl font-bold text-sm shadow-lg cursor-grab active:cursor-grabbing border-2 transition-all ${
                 selectedQuestion === q.id
-                  ? `border-[${color}] bg-white ring-2 ring-offset-2`
+                  ? 'bg-white ring-2 ring-offset-2'
                   : `border-white/80 bg-white hover:shadow-xl hover:scale-105 ${draggedId === q.id ? 'opacity-50 scale-95' : ''}`
               }`}
-              style={selectedQuestion === q.id ? { borderColor: color, ringColor: color } : {}}
+              style={selectedQuestion === q.id ? { borderColor: color, '--tw-ring-color': color } as React.CSSProperties : {}}
             >
               {q.question}
             </motion.div>
@@ -202,9 +202,10 @@ export function DragDropGame({ questions, color, emoji, activityName, onFinish }
                   : zone.isCorrect === false
                   ? 'border-coral bg-coral/10'
                   : zone.questionId
-                  ? 'border-[color]/50 bg-white/50'
+                  ? 'bg-white/50'
                   : 'border-gray-300 bg-gray-50 hover:border-gray-400 hover:bg-gray-100'
               }`}
+              style={zone.questionId && zone.isCorrect === null ? { borderColor: `${color}50` } : {}}
             >
               {zone.questionId ? (
                 <motion.span

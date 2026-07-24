@@ -2,7 +2,7 @@
 
 import { motion } from 'framer-motion'
 import { useAppStore } from '@/lib/store'
-import { useMemo } from 'react'
+import { useEffect } from 'react'
 import { playWhoosh, playFanfare, initAudio } from '@/lib/sounds'
 
 const floatingEmojis = ['💻', '🎮', '🚀', '🤖', '🧩', '🌟', '🎨', '🔧', '🖥️', '⌨️', '🌐', '🛡️']
@@ -37,10 +37,10 @@ export function WelcomePage() {
   const navigate = useAppStore((s) => s.navigate)
 
   // Init audio on mount
-  useMemo(() => { initAudio() }, [])
+  useEffect(() => { initAudio() }, [])
 
   return (
-    <div className="animated-bg min-h-screen flex flex-col items-center justify-center px-4 py-8 relative overflow-hidden">
+    <div className="animated-bg page-enter min-h-screen flex flex-col items-center justify-center px-4 py-8 relative overflow-hidden">
       {/* Floating background emojis */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         {floatingEmojis.map((emoji, i) => (
@@ -129,7 +129,7 @@ export function WelcomePage() {
           transition={{ type: 'spring', stiffness: 200, damping: 15 }}
           className="mb-6"
         >
-          <div className="inline-flex items-center justify-center w-24 h-24 sm:w-32 sm:h-32 rounded-full bg-gradient-to-br from-coral to-orange shadow-2xl mb-4 rainbow-border">
+          <div className="inline-flex items-center justify-center w-24 h-24 sm:w-32 sm:h-32 rounded-full bg-gradient-to-br from-coral to-orange shadow-2xl mb-4 rainbow-border float-shadow">
             <motion.span
               className="text-5xl sm:text-6xl"
               animate={{ rotate: [0, 5, -5, 0] }}
@@ -162,9 +162,19 @@ export function WelcomePage() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.5 }}
-          className="text-sm text-muted-foreground/70 mb-8"
+          className="text-sm text-muted-foreground/70 mb-1"
         >
-          Pour les enfants de 3 à 12 ans — Quiz, Memory, Drag & Drop et plus !
+          Pour les enfants de 3 à 12 ans
+        </motion.p>
+
+        {/* Typing subtitle */}
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.55 }}
+          className="text-sm text-gradient-animate font-bold mb-8 typing-cursor"
+        >
+          Quiz • Memory • Drag & Drop • Matching
         </motion.p>
 
         {/* CTA Button */}
@@ -178,7 +188,7 @@ export function WelcomePage() {
             onClick={() => navigate('age-select')}
             whileHover={{ scale: 1.06 }}
             whileTap={{ scale: 0.95 }}
-            className="pulse-glow inline-flex items-center gap-3 px-10 py-4 rounded-2xl bg-gradient-to-r from-coral via-pink to-grape text-white font-bold text-xl shadow-xl hover:shadow-2xl transition-shadow"
+            className="breathe inline-flex items-center gap-3 px-10 py-4 rounded-2xl bg-gradient-to-r from-coral via-pink to-grape text-white font-bold text-xl shadow-xl hover:shadow-2xl transition-shadow gradient-shift"
           >
             <motion.span animate={{ y: [0, -3, 0] }} transition={{ duration: 1.5, repeat: Infinity }}>🚀</motion.span>
             <span>C&apos;est parti !</span>
@@ -200,7 +210,7 @@ export function WelcomePage() {
               animate={{ scale: 1, opacity: 1 }}
               transition={{ delay: 1 + i * 0.1, type: 'spring', stiffness: 300 }}
               whileHover={{ scale: 1.08, y: -4 }}
-              className="game-card bg-white/80 backdrop-blur-sm rounded-xl p-3 text-center shadow-md border border-border/50 cursor-default world-card-shine"
+              className="game-card card-tilt ribbon bg-white/80 backdrop-blur-sm rounded-xl p-3 text-center shadow-md border border-border/50 cursor-default world-card-shine"
             >
               <motion.span
                 className="text-2xl mb-1 block"
@@ -251,12 +261,14 @@ export function WelcomePage() {
         transition={{ delay: 2.5 }}
         className="relative z-10 mt-4"
       >
-        <button
-          onClick={() => navigate('parent-dashboard')}
-          className="text-sm text-muted-foreground hover:text-foreground transition-colors underline decoration-dashed underline-offset-4"
-        >
-          👨‍👩‍👧‍👦 Espace Parents
-        </button>
+        <div className="neon-border rounded-xl p-2">
+          <button
+            onClick={() => navigate('parent-dashboard')}
+            className="text-sm text-muted-foreground hover:text-foreground transition-colors underline decoration-dashed underline-offset-4"
+          >
+            👨‍👩‍👧‍👦 Espace Parents
+          </button>
+        </div>
       </motion.div>
     </div>
   )

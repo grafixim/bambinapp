@@ -509,3 +509,215 @@
     transform: translateY(-4px) scale(1.01);
   }
 }
+
+/* ============ PAGE TRANSITION ============ */
+.page-enter {
+  animation: pageEnter 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes pageEnter {
+  from { opacity: 0; transform: translateY(20px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ============ GRADIENT SHIFT ============ */
+.gradient-shift {
+  background-size: 200% 200%;
+  animation: gradientShift 3s ease-in-out infinite;
+}
+
+/* ============ FLOAT SHADOW ============ */
+.float-shadow {
+  animation: floatShadow 3s ease-in-out infinite;
+}
+@keyframes floatShadow {
+  0%, 100% { transform: translateY(0); box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+  50% { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(0,0,0,0.15); }
+}
+
+/* ============ GLOW PULSE ============ */
+.glow-pulse {
+  animation: glowPulse 2s ease-in-out infinite;
+}
+@keyframes glowPulse {
+  0%, 100% { box-shadow: 0 0 5px rgba(255,107,107,0.3), 0 0 10px rgba(255,107,107,0.1); }
+  50% { box-shadow: 0 0 15px rgba(255,107,107,0.5), 0 0 30px rgba(255,107,107,0.2); }
+}
+
+/* ============ JELLY BOUNCE ============ */
+.jelly-bounce {
+  animation: jellyBounce 0.6s ease;
+}
+@keyframes jellyBounce {
+  0% { transform: scale(1, 1); }
+  25% { transform: scale(0.9, 1.1); }
+  50% { transform: scale(1.1, 0.9); }
+  75% { transform: scale(0.95, 1.05); }
+  100% { transform: scale(1, 1); }
+}
+
+/* ============ SLIDE UP FADE ============ */
+.slide-up-fade {
+  animation: slideUpFade 0.5s ease-out forwards;
+}
+@keyframes slideUpFade {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============ WAVY TEXT ============ */
+.wavy-text {
+  display: inline-block;
+  animation: wavyText 2s ease-in-out infinite;
+}
+@keyframes wavyText {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+/* ============ NUMBER COUNTER ============ */
+.counter-animate {
+  animation: counterPop 0.3s ease-out;
+}
+@keyframes counterPop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+
+/* ============ RIBBON DECORATION ============ */
+.ribbon {
+  position: relative;
+}
+.ribbon::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  background: linear-gradient(135deg, #FF6B6B, #FFD93D, #4D96FF, #6BCB77, #9B59B6, #FF6B6B);
+  background-size: 300% 300%;
+  border-radius: inherit;
+  z-index: -1;
+  animation: ribbonRotate 4s linear infinite;
+}
+@keyframes ribbonRotate {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* ============ TEXT GRADIENT ANIMATE ============ */
+.text-gradient-animate {
+  background: linear-gradient(90deg, #FF6B6B, #FFD93D, #6BCB77, #4D96FF, #9B59B6, #FF6B6B);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: textGradientMove 3s linear infinite;
+}
+@keyframes textGradientMove {
+  0% { background-position: 0% center; }
+  100% { background-position: 200% center; }
+}
+
+/* ============ SKELETON LOADING ============ */
+.skeleton {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.5s ease-in-out infinite;
+  border-radius: 8px;
+}
+@keyframes skeletonShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ============ TOOLTIP BOUNCE ============ */
+.tooltip-bounce {
+  animation: tooltipBounce 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+@keyframes tooltipBounce {
+  0% { transform: scale(0); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* ============ CARD TILT (3D HOVER) ============ */
+.card-tilt {
+  transition: transform 0.3s ease;
+}
+.card-tilt:hover {
+  transform: perspective(800px) rotateY(-3deg) rotateX(2deg) translateY(-4px);
+}
+
+/* ============ NEON BORDER ============ */
+.neon-border {
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  position: relative;
+}
+.neon-border::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, #FF6B6B, #4D96FF, #6BCB77, #FFD93D);
+  background-size: 300% 300%;
+  z-index: -1;
+  animation: neonRotate 3s linear infinite;
+  border-radius: inherit;
+}
+@keyframes neonRotate {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 300% 50%; }
+}
+
+/* ============ STAR TWINKLE ============ */
+.star-twinkle {
+  animation: starTwinkle 1.5s ease-in-out infinite;
+}
+@keyframes starTwinkle {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.8); }
+}
+
+/* ============ BREATHE ============ */
+.breathe {
+  animation: breathe 4s ease-in-out infinite;
+}
+@keyframes breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+/* ============ PROGRESS GLOW (>80%) ============ */
+.progress-glow {
+  box-shadow: 0 0 8px rgba(255, 107, 107, 0.4), 0 0 16px rgba(255, 107, 107, 0.15);
+}
+
+/* ============ HEART PULSE ============ */
+.heart-pulse {
+  display: inline-block;
+  animation: heartPulse 1.2s ease-in-out infinite;
+}
+@keyframes heartPulse {
+  0%, 100% { transform: scale(1); }
+  15% { transform: scale(1.15); }
+  30% { transform: scale(1); }
+  45% { transform: scale(1.1); }
+  60% { transform: scale(1); }
+}
+
+/* ============ FLOAT EMOJI ============ */
+.float-emoji {
+  position: absolute;
+  animation: floatEmoji linear infinite;
+  pointer-events: none;
+}
+@keyframes floatEmoji {
+  0% { transform: translateY(0) rotate(0deg); opacity: 0.6; }
+  25% { transform: translateY(-8px) rotate(5deg); opacity: 0.8; }
+  50% { transform: translateY(-4px) rotate(-3deg); opacity: 0.7; }
+  75% { transform: translateY(-10px) rotate(3deg); opacity: 0.5; }
+  100% { transform: translateY(0) rotate(0deg); opacity: 0.6; }
+}

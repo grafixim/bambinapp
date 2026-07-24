@@ -3,6 +3,8 @@
 import { useState, useEffect, useCallback } from 'react'
 import { motion } from 'framer-motion'
 import { useAppStore } from '@/lib/store'
+import { RANK_EMOJIS, RANK_TITLES } from '@/lib/ranks'
+import { getAvatarEmoji } from '@/lib/utils'
 import type { WorldData, ActivityData } from '@/types'
 
 export function WorldMapPage() {
@@ -12,9 +14,12 @@ export function WorldMapPage() {
   const setCurrentActivities = useAppStore((s) => s.setCurrentActivities)
   const setCurrentActivity = useAppStore((s) => s.setCurrentActivity)
   const setWorlds = useAppStore((s) => s.setWorlds)
+  const setShowSettings = useAppStore((s) => s.setShowSettings)
   const worlds = useAppStore((s) => s.worlds)
   const [loading, setLoading] = useState(true)
   const [dailyChallenge, setDailyChallenge] = useState<{ world: WorldData; activity: ActivityData } | null>(null)
+  const [showDailyBonus, setShowDailyBonus] = useState(false)
+  const updateChildStats = useAppStore((s) => s.updateChildStats)
 
   useEffect(() => {
     const fetchWorlds = async () => {
@@ -76,8 +81,32 @@ export function WorldMapPage() {
         setLoading(false)
       }
     }
+    // Check daily login bonus
+    if (currentChild) {
+      const today = new Date().toISOString().slice(0, 10)
+      const lastPlayed = currentChild.lastPlayed ? currentChild.lastPlayed.slice(0, 10) : null
+      if (lastPlayed !== today) {
+        setTimeout(() => setShowDailyBonus(true), 800)
+      }
+    }
+
     fetchWorlds()
   }, [currentChild, setWorlds])
+
+  const handleCollectDailyBonus = useCallback(() => {
+    if (!currentChild) return
+    const bonusXP = 20
+    const bonusCoins = 10
+    updateChildStats({
+      activityId: 'daily-bonus',
+      score: 100,
+      starsEarned: 0,
+      xpGained: bonusXP,
+      coinsGained: bonusCoins,
+      completed: true,
+    })
+    setShowDailyBonus(false)
+  }, [currentChild, updateChildStats])
 
   const handleSelectWorld = useCallback((world: WorldData) => {
     setCurrentWorld(world)
@@ -123,21 +152,28 @@ export function WorldMapPage() {
     )
   }
 
-  const titles = ['Débutant', 'Débutant', 'Débutant', 'Explorateur', 'Explorateur', 'Explorateur', 'Aventurier', 'Aventurier', 'Aventurier', 'Expert', 'Expert', 'Expert', 'Maître', 'Maître', 'Maître', 'Champion', 'Champion', 'Champion', 'Légende', 'Légende', 'Légende']
-  const rankEmojis = ['🌱', '🌱', '🌱', '🪴', '🪴', '🪴', '🌿', '🌿', '🌿', '🌳', '🌳', '🌳', '⭐', '⭐', '⭐', '🌟', '🌟', '🌟', '👑', '👑', '👑']
-
   return (
-    <div className="min-h-screen relative">
+    <div className="page-enter min-h-screen relative">
       {/* Header */}
-      <div className="bg-gradient-to-r from-coral/10 via-sky/10 to-lime/10 border-b border-border sticky top-0 z-10 backdrop-blur-sm">
+      <div className="gradient-shift bg-gradient-to-r from-coral/10 via-sky/10 to-lime/10 border-b border-border sticky top-0 z-10 backdrop-blur-sm">
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
-          <button onClick={() => navigate('welcome')} className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-            ← Accueil
-          </button>
+          <div className="flex items-center gap-2">
+            <button onClick={() => navigate('welcome')} className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+              ← Accueil
+            </button>
+            <motion.button
+              whileHover={{ rotate: 90, scale: 1.1 }}
+              whileTap={{ scale: 0.9 }}
+              onClick={() => setShowSettings(true)}
+              className="w-9 h-9 rounded-xl bg-white shadow-sm border border-border/50 flex items-center justify-center text-lg hover:shadow-md transition-shadow"
+            >
+              ⚙️
+            </motion.button>
+          </div>
           {currentChild && (
             <div className="flex items-center gap-2 sm:gap-3 flex-wrap justify-end">
               <div className="flex items-center gap-1 px-2 py-1 rounded-lg bg-white/80 shadow-sm">
-                <span className="text-sm">⭐</span>
+                <span className="text-sm star-twinkle">⭐</span>
                 <span className="font-bold text-sm text-sun">{currentChild.stars}</span>
               </div>
               <div className="flex items-center gap-1 px-2 py-1 rounded-lg bg-white/80 shadow-sm">
@@ -157,7 +193,7 @@ export function WorldMapPage() {
               <div className="flex items-center gap-1 px-2 py-1 rounded-lg bg-coral/10 shadow-sm">
                 <span className="text-sm">⚡</span>
                 <span className="font-bold text-sm text-coral">
-                  {rankEmojis[Math.min(currentChild.level - 1, 20)]} Lv.{currentChild.level}
+                  {RANK_EMOJIS[Math.min(currentChild.level - 1, 20)]} Lv.{currentChild.level}
                 </span>
               </div>
               <button
@@ -174,6 +210,54 @@ export function WorldMapPage() {
 
       {/* World Map */}
       <div className="max-w-6xl mx-auto px-4 py-8">
+        {/* Daily Login Bonus Modal */}
+        {showDailyBonus && currentChild && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[95] flex items-center justify-center px-4"
+          >
+            <div className="absolute inset-0 bg-black/30 backdrop-blur-sm" onClick={() => setShowDailyBonus(false)} />
+            <motion.div
+              initial={{ scale: 0.5, y: 40, opacity: 0 }}
+              animate={{ scale: 1, y: 0, opacity: 1 }}
+              transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+              className="relative z-10 bg-white rounded-3xl shadow-2xl max-w-xs w-full overflow-hidden"
+            >
+              <div className="bg-gradient-to-br from-sun/20 via-orange/20 to-coral/20 p-6 text-center">
+                <motion.span
+                  className="text-7xl block mb-3"
+                  animate={{ y: [0, -10, 0], rotate: [-5, 5, -5] }}
+                  transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+                >
+                  🎁
+                </motion.span>
+                <h2 className="text-2xl font-black mb-1 text-gradient-animate">Bonus Journalier !</h2>
+                <p className="text-sm text-muted-foreground mb-4">Bienvenue {currentChild.name} ! Voici ta récompense du jour</p>
+                <div className="flex justify-center gap-4 mb-5">
+                  <div className="px-4 py-2 rounded-xl bg-sun/10 border border-sun/20">
+                    <span className="text-2xl">⚡</span>
+                    <div className="text-lg font-black text-sun">+20 XP</div>
+                  </div>
+                  <div className="px-4 py-2 rounded-xl bg-orange/10 border border-orange/20">
+                    <span className="text-2xl">🪙</span>
+                    <div className="text-lg font-black text-orange">+10</div>
+                  </div>
+                </div>
+                <motion.button
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={handleCollectDailyBonus}
+                  className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-sun to-orange text-white font-black text-lg shadow-lg hover:shadow-xl transition-shadow"
+                >
+                  ✨ Collecter !
+                </motion.button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+
         {/* Title */}
         <motion.div
           initial={{ y: -20, opacity: 0 }}
@@ -233,7 +317,7 @@ export function WorldMapPage() {
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   onClick={handleDailyChallenge}
-                  className="px-6 py-3 rounded-xl font-bold text-white shadow-lg hover:shadow-xl transition-shadow neon-coral gradient-animate"
+                  className="px-6 py-3 rounded-xl font-bold text-white shadow-lg hover:shadow-xl transition-all hover:scale-105 active:scale-95 glow-pulse gradient-animate"
                   style={{
                     background: `linear-gradient(135deg, ${dailyChallenge.world.color}, ${dailyChallenge.world.color}cc)`,
                   }}
@@ -264,7 +348,7 @@ export function WorldMapPage() {
                 <button
                   onClick={() => !isLocked && handleSelectWorld(world)}
                   disabled={isLocked}
-                  className={`w-full text-left game-card rounded-2xl p-5 shadow-lg transition-all duration-300 overflow-hidden ${
+                  className={`w-full text-left game-card card-tilt rounded-2xl p-5 shadow-lg transition-all duration-300 overflow-hidden ${
                     isLocked
                       ? 'bg-gray-100 opacity-50 cursor-not-allowed'
                       : isComplete
@@ -365,11 +449,11 @@ export function WorldMapPage() {
                 { emoji: '🌍', label: 'Mondes explorés', value: `${worlds.filter(w => w.completedCount > 0).length}/${worlds.length}`, color: '#4D96FF' },
                 { emoji: '🎮', label: 'Activités complétées', value: `${worlds.reduce((s, w) => s + w.completedCount, 0)}/${worlds.reduce((s, w) => s + w.activityCount, 0)}`, color: '#6BCB77' },
                 { emoji: '⭐', label: 'Total étoiles', value: String(currentChild.stars), color: '#FFD93D' },
-                { emoji: '🏆', label: 'Rang', value: `${rankEmojis[Math.min(currentChild.level - 1, 20)]} ${titles[Math.min(currentChild.level - 1, 20)]}`, color: '#FF6B6B' },
+                { emoji: '🏆', label: 'Rang', value: `${RANK_EMOJIS[Math.min(currentChild.level - 1, 20)]} ${RANK_TITLES[Math.min(currentChild.level - 1, 20)]}`, color: '#FF6B6B' },
               ].map((s, i) => (
                 <div key={s.label} className="text-center p-2 rounded-xl" style={{ backgroundColor: `${s.color}10` }}>
                   <span className="text-xl">{s.emoji}</span>
-                  <div className="text-sm font-black mt-1" style={{ color: s.color }}>{s.value}</div>
+                  <div className="text-sm font-black counter-animate" style={{ color: s.color }}>{s.value}</div>
                   <div className="text-[10px] text-muted-foreground">{s.label}</div>
                 </div>
               ))}
@@ -379,13 +463,4 @@ export function WorldMapPage() {
       </div>
     </div>
   )
-}
-
-function getAvatarEmoji(seed: string): string {
-  const map: Record<string, string> = {
-    astronaut: '👨‍🚀', robot: '🤖', ninja: '🥷', wizard: '🧙',
-    princess: '👸', pirate: '🏴‍☠️', scientist: '🧑‍🔬', dragon: '🐉',
-    unicorn: '🦄', superhero: '🦸', cat: '🐱', alien: '👽', default: '🎮',
-  }
-  return map[seed] || '🎮'
 }

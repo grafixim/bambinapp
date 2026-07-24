@@ -46,9 +46,26 @@ interface AppState {
   isLoading: boolean
   setIsLoading: (loading: boolean) => void
 
+  // Settings modal
+  showSettings: boolean
+  setShowSettings: (show: boolean) => void
+  soundEnabled: boolean
+  setSoundEnabled: (enabled: boolean) => void
+
+  // Achievement toast
+  newAchievement: { name: string; emoji: string; description: string } | null
+  setNewAchievement: (achievement: { name: string; emoji: string; description: string } | null) => void
+
+  // XP Popups
+  xpPopups: Array<{ id: number; amount: number; type: 'xp' | 'coins' | 'stars' }>
+  addXPPopup: (amount: number, type: 'xp' | 'coins' | 'stars') => void
+  removeXPPopup: (id: number) => void
+
   // Reset
   resetApp: () => void
 }
+
+let popupIdCounter = 0
 
 const initialState = {
   currentView: 'welcome' as ViewType,
@@ -62,6 +79,10 @@ const initialState = {
   showConfetti: false,
   toastMessage: null as string | null,
   isLoading: false,
+  showSettings: false,
+  soundEnabled: true,
+  newAchievement: null as { name: string; emoji: string; description: string } | null,
+  xpPopups: [] as Array<{ id: number; amount: number; type: 'xp' | 'coins' | 'stars' }>,
 }
 
 export const useAppStore = create<AppState>()(
@@ -105,6 +126,24 @@ export const useAppStore = create<AppState>()(
       isLoading: false,
       setIsLoading: (loading) => set({ isLoading: loading }),
 
+      showSettings: false,
+      setShowSettings: (show) => set({ showSettings: show }),
+      soundEnabled: true,
+      setSoundEnabled: (enabled) => set({ soundEnabled: enabled }),
+
+      newAchievement: null,
+      setNewAchievement: (achievement) => set({ newAchievement: achievement }),
+
+      xpPopups: [],
+      addXPPopup: (amount, type) => {
+        const id = ++popupIdCounter
+        set({ xpPopups: [...get().xpPopups, { id, amount, type }] })
+        setTimeout(() => {
+          set({ xpPopups: get().xpPopups.filter((p) => p.id !== id) })
+        }, 2000)
+      },
+      removeXPPopup: (id) => set({ xpPopups: get().xpPopups.filter((p) => p.id !== id) }),
+
       resetApp: () => set(initialState),
     }),
     {
@@ -112,6 +151,7 @@ export const useAppStore = create<AppState>()(
       partialize: (state) => ({
         currentChild: state.currentChild,
         selectedAge: state.selectedAge,
+        soundEnabled: state.soundEnabled,
       }),
     }
   )

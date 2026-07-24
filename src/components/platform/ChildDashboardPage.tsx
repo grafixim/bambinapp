@@ -3,6 +3,8 @@
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { useAppStore } from '@/lib/store'
+import { getRank } from '@/lib/ranks'
+import { getAvatarEmoji, getNextLevelXP } from '@/lib/utils'
 import type { WorldData, AchievementData } from '@/types'
 
 interface RecentActivity {
@@ -83,13 +85,7 @@ export function ChildDashboardPage() {
   const xpForNextLevel = getNextLevelXP(currentChild.level)
   const xpProgress = xpForNextLevel > 0 ? Math.min((currentChild.xp / xpForNextLevel) * 100, 100) : 100
 
-  const titles = ['Débutant', 'Débutant', 'Débutant', 'Explorateur', 'Explorateur', 'Explorateur', 'Aventurier', 'Aventurier', 'Aventurier', 'Expert', 'Expert', 'Expert', 'Maître', 'Maître', 'Maître', 'Champion', 'Champion', 'Champion', 'Légende', 'Légende', 'Légende']
-  const rankEmojis = ['🌱', '🌱', '🌱', '🪴', '🪴', '🪴', '🌿', '🌿', '🌿', '🌳', '🌳', '🌳', '⭐', '⭐', '⭐', '🌟', '🌟', '🌟', '👑', '👑', '👑']
-  const rankColors = ['#6BCB77', '#6BCB77', '#6BCB77', '#4D96FF', '#4D96FF', '#4D96FF', '#FF9A3C', '#FF9A3C', '#FF9A3C', '#9B59B6', '#9B59B6', '#9B59B6', '#FFD93D', '#FFD93D', '#FFD93D', '#FF6B6B', '#FF6B6B', '#FF6B6B', '#FF85A1', '#FF85A1', '#FF85A1']
-
-  const title = titles[Math.min(currentChild.level - 1, 20)]
-  const rankEmoji = rankEmojis[Math.min(currentChild.level - 1, 20)]
-  const rankColor = rankColors[Math.min(currentChild.level - 1, 20)]
+  const { title, emoji: rankEmoji, color: rankColor } = getRank(currentChild.level)
 
   if (loading) {
     return (
@@ -101,7 +97,7 @@ export function ChildDashboardPage() {
   }
 
   return (
-    <div className="min-h-screen">
+    <div className="page-enter min-h-screen">
       {/* Header */}
       <div className="bg-gradient-to-r from-coral/10 via-sky/10 to-lime/10 border-b border-border">
         <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
@@ -120,7 +116,7 @@ export function ChildDashboardPage() {
         <motion.div
           initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          className="bg-white rounded-2xl p-6 shadow-xl mb-6 relative overflow-hidden"
+          className="ribbon bg-white rounded-2xl p-6 shadow-xl mb-6 relative overflow-hidden"
         >
           {/* Decorative gradient */}
           <div className="absolute top-0 right-0 w-40 h-40 rounded-full opacity-10" style={{ background: `radial-gradient(circle, ${rankColor}, transparent)`, transform: 'translate(30%, -30%)' }} />
@@ -128,7 +124,7 @@ export function ChildDashboardPage() {
           <div className="relative flex flex-col sm:flex-row items-center gap-6">
             {/* Avatar with animated border */}
             <div className="relative">
-              <div className="w-28 h-28 rounded-full flex items-center justify-center shadow-xl p-1 gradient-animate" style={{ background: `linear-gradient(135deg, ${rankColor}, #FF6B6B, ${rankColor})` }}>
+              <div className="w-28 h-28 rounded-full flex items-center justify-center shadow-xl p-1 gradient-animate breathe" style={{ background: `linear-gradient(135deg, ${rankColor}, #FF6B6B, ${rankColor})` }}>
                 <div className="w-full h-full rounded-full bg-gradient-to-br from-coral to-pink flex items-center justify-center">
                   <span className="text-5xl">{avatarEmoji}</span>
                 </div>
@@ -182,7 +178,7 @@ export function ChildDashboardPage() {
                   whileHover={{ scale: 1.1 }}
                   className="text-center"
                 >
-                  <div className="text-2xl font-black" style={{ color: s.color }}>{s.emoji} {s.value}</div>
+                  <div className="text-2xl font-black counter-animate" style={{ color: s.color }}>{s.emoji} {s.value}</div>
                   <div className="text-[10px] text-muted-foreground">{s.label}</div>
                 </motion.div>
               ))}
@@ -204,11 +200,11 @@ export function ChildDashboardPage() {
               animate={{ scale: 1, opacity: 1 }}
               transition={{ delay: 0.2 + i * 0.1, type: 'spring' }}
               whileHover={{ y: -4, shadow: 'lg' }}
-              className="rounded-xl p-4 shadow-md text-center border border-border/30"
+              className="rounded-xl p-4 shadow-md text-center border border-border/30 card-tilt"
               style={{ background: `linear-gradient(135deg, ${stat.color}10, ${stat.color}05)` }}
             >
               <span className="text-2xl">{stat.emoji}</span>
-              <div className="text-xl font-black mt-1" style={{ color: stat.color }}>
+              <div className="text-xl font-black mt-1 counter-animate" style={{ color: stat.color }}>
                 {stat.value}{stat.total ? <span className="text-sm text-muted-foreground font-normal">/{stat.total}</span> : ''}
               </div>
               <div className="text-xs text-muted-foreground">{stat.label}</div>
@@ -289,7 +285,7 @@ export function ChildDashboardPage() {
                 whileHover={{ scale: 1.05, y: -4 }}
                 className={`rounded-xl p-3 text-center shadow-sm transition-all cursor-default ${
                   ach.unlocked
-                    ? 'bg-gradient-to-br from-sun/20 to-orange/20 border-2 border-sun/30'
+                    ? 'glow-pulse bg-gradient-to-br from-sun/20 to-orange/20 border-2 border-sun/30'
                     : 'bg-gray-50 opacity-40 border border-gray-200'
                 }`}
               >
@@ -319,7 +315,7 @@ export function ChildDashboardPage() {
                   initial={{ x: -20, opacity: 0 }}
                   animate={{ x: 0, opacity: 1 }}
                   transition={{ delay: 1.1 + i * 0.05 }}
-                  className="bg-white rounded-xl p-3 shadow-sm flex items-center gap-3 border border-border/30 hover:shadow-md transition-shadow"
+                  className="bg-white rounded-xl p-3 shadow-sm flex items-center gap-3 border border-border/30 hover:shadow-md transition-shadow float-shadow"
                 >
                   <motion.span
                     className="text-2xl shrink-0"
@@ -365,18 +361,4 @@ export function ChildDashboardPage() {
       </div>
     </div>
   )
-}
-
-function getAvatarEmoji(seed: string): string {
-  const map: Record<string, string> = {
-    astronaut: '👨‍🚀', robot: '🤖', ninja: '🥷', wizard: '🧙',
-    princess: '👸', pirate: '🏴‍☠️', scientist: '🧑‍🔬', dragon: '🐉',
-    unicorn: '🦄', superhero: '🦸', cat: '🐱', alien: '👽', default: '🎮',
-  }
-  return map[seed] || '🎮'
-}
-
-function getNextLevelXP(level: number): number {
-  const thresholds = [0, 50, 120, 220, 350, 520, 730, 1000, 1350, 1800, 2400, 3200, 4200, 5500, 7000, 9000, 11500, 14500, 18500, 24000]
-  return thresholds[level] || (level * level * 50)
 }

@@ -18,6 +18,7 @@ export function GamePlayPage() {
   const navigate = useAppStore((s) => s.navigate)
   const setToastMessage = useAppStore((s) => s.setToastMessage)
   const setIsLoading = useAppStore((s) => s.setIsLoading)
+  const addXPPopup = useAppStore((s) => s.addXPPopup)
 
   const [questions, setQuestions] = useState<QuestionData[]>([])
   const [currentIndex, setCurrentIndex] = useState(0)
@@ -77,6 +78,11 @@ export function GamePlayPage() {
 
     setLastResult(result)
     setGameFinished(true)
+
+    // Show XP popups
+    addXPPopup(result.xpGained, 'xp')
+    addXPPopup(result.coinsGained, 'coins')
+    if (result.starsEarned > 0) addXPPopup(result.starsEarned, 'stars')
 
     if (starsEarned >= 2) {
       setShowConfetti(true)
@@ -203,7 +209,7 @@ export function GamePlayPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ background: `linear-gradient(180deg, ${color}08, white 30%)` }}>
+    <div className="page-enter min-h-screen flex flex-col" style={{ background: `linear-gradient(180deg, ${color}08, white 30%)` }}>
       {/* Top bar */}
       <div className="sticky top-0 z-10 bg-white/90 backdrop-blur-sm border-b border-border">
         <div className="max-w-2xl mx-auto px-4 py-2">
@@ -228,7 +234,7 @@ export function GamePlayPage() {
           {isQuiz && (
             <div className="w-full h-2 rounded-full bg-black/5">
               <motion.div
-                className="h-full rounded-full progress-fill"
+                className={`h-full rounded-full progress-fill ${progressPercent > 80 ? 'progress-glow' : ''}`}
                 style={{ backgroundColor: color }}
                 animate={{ width: `${progressPercent}%` }}
                 transition={{ duration: 0.5 }}
@@ -363,7 +369,7 @@ function QuizEngine({
                 whileTap={!selectedAnswer ? { scale: 0.97 } : {}}
                 onClick={() => onAnswer(option)}
                 disabled={!!selectedAnswer}
-                className={`rounded-xl p-4 text-left transition-all duration-200 font-medium ${btnStyle}`}
+                className={`rounded-xl p-4 text-left transition-all duration-200 font-medium ${selectedAnswer && option === selectedAnswer ? 'jelly-bounce ' : ''}${btnStyle}`}
               >
                 <div className="flex items-center gap-3">
                   <span
@@ -416,7 +422,7 @@ function QuizEngine({
             <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="mt-6 text-center">
               <button
                 onClick={onNext}
-                className="px-8 py-3 rounded-xl font-bold text-white shadow-lg hover:shadow-xl transition-all hover:scale-105 active:scale-95"
+                className="px-8 py-3 rounded-xl font-bold text-white shadow-lg hover:shadow-xl transition-all hover:scale-105 active:scale-95 gradient-shift"
                 style={{ backgroundColor: color }}
               >
                 {currentIndex < questions.length - 1 ? 'Question suivante →' : 'Voir les résultats 🏆'}
@@ -483,7 +489,7 @@ function GameResultView({
                 initial={{ scale: 0, rotate: -180 }}
                 animate={{ scale: 1, rotate: 0 }}
                 transition={{ delay: 0.4 + s * 0.2, type: 'spring', stiffness: 300 }}
-                className={`text-4xl ${s <= result.starsEarned ? 'star-filled' : 'star-empty'}`}
+                className={`text-4xl ${s <= result.starsEarned ? 'star-filled star-twinkle' : 'star-empty'}`}
               >
                 ★
               </motion.span>
@@ -492,16 +498,16 @@ function GameResultView({
 
           {/* Stats */}
           <div className="grid grid-cols-3 gap-3 mb-6">
-            <div className="bg-lime/10 rounded-xl p-3">
-              <div className="text-xl sm:text-2xl font-black text-lime">{correctCount}/{totalQuestions}</div>
+            <div className="slide-up-fade bg-lime/10 rounded-xl p-3" style={{ animationDelay: '0.5s' }}>
+              <div className="text-xl sm:text-2xl font-black text-gradient-animate">{correctCount}/{totalQuestions}</div>
               <div className="text-[10px] sm:text-xs text-muted-foreground">Correct</div>
             </div>
-            <div className="bg-sun/10 rounded-xl p-3">
-              <div className="text-xl sm:text-2xl font-black text-sun">+{result.xpGained}</div>
+            <div className="slide-up-fade bg-sun/10 rounded-xl p-3" style={{ animationDelay: '0.65s' }}>
+              <div className="text-xl sm:text-2xl font-black text-gradient-animate">+{result.xpGained}</div>
               <div className="text-[10px] sm:text-xs text-muted-foreground">XP</div>
             </div>
-            <div className="bg-orange/10 rounded-xl p-3">
-              <div className="text-xl sm:text-2xl font-black text-orange">+{result.coinsGained}</div>
+            <div className="slide-up-fade bg-orange/10 rounded-xl p-3" style={{ animationDelay: '0.8s' }}>
+              <div className="text-xl sm:text-2xl font-black text-gradient-animate">+{result.coinsGained}</div>
               <div className="text-[10px] sm:text-xs text-muted-foreground">Pièces</div>
             </div>
           </div>

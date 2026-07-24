@@ -15,7 +15,9 @@ interface MatchingGameProps {
 export function MatchingGame({ questions, color, emoji, activityName, onFinish }: MatchingGameProps) {
   const [selectedQuestion, setSelectedQuestion] = useState<string | null>(null)
   const [matchedPairs, setMatchedPairs] = useState<Set<string>>(new Set())
+  const [matchedAnswers, setMatchedAnswers] = useState<Set<string>>(new Set())
   const [wrongPair, setWrongPair] = useState<{ q: string; a: string } | null>(null)
+  const [wrongAnswer, setWrongAnswer] = useState<string | null>(null)
   const [attempts, setAttempts] = useState(0)
   const [completed, setCompleted] = useState(false)
   const calledFinish = useRef(false)
@@ -30,7 +32,7 @@ export function MatchingGame({ questions, color, emoji, activityName, onFinish }
   }, [questions])
 
   const shuffledAnswers = useMemo(() => {
-    const answers = questions.map((q) => ({ id: q.id, answer: q.correctAnswer }))
+    const answers = questions.map((q) => q.correctAnswer)
     const shuffled = [...answers]
     for (let i = shuffled.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1))
@@ -47,40 +49,27 @@ export function MatchingGame({ questions, color, emoji, activityName, onFinish }
     setSelectedQuestion(questionId === selectedQuestion ? null : questionId)
   }, [matchedPairs, selectedQuestion])
 
-  const handleAnswerTap = useCallback((questionId: string) => {
+  const handleAnswerTap = useCallback((answerText: string) => {
     if (!selectedQuestion) return
 
     const question = questions.find((q) => q.id === selectedQuestion)
-    const isCorrect = question?.correctAnswer === questions.find((q) => q.id === questionId)?.correctAnswer
-    // Check if the selected question and tapped answer are a pair
-    const correctPair = questions.find((q) => q.id === selectedQuestion)?.correctAnswer === questions.find((q) => q.id === questionId)?.question ||
-                       questions.find((q) => q.id === selectedQuestion)?.question === questions.find((q) => q.id === questionId)?.correctAnswer
+    if (!question) return
 
     setAttempts((a) => a + 1)
 
-    // Use question ID for matching
-    const answerQuestion = questions.find((q) => q.id === questionId)
-    const selQuestion = questions.find((q) => q.id === selectedQuestion)
-
-    if (selQuestion && answerQuestion && selQuestion.correctAnswer === answerQuestion.correctAnswer && selQuestion.id !== answerQuestion.id) {
-      // Wrong - same answer
-      setWrongPair({ q: selQuestion.question, a: answerQuestion.question })
-      setTimeout(() => setWrongPair(null), 800)
-      setSelectedQuestion(null)
-      return
-    }
-
-    if (selQuestion && answerQuestion && selQuestion.id === answerQuestion.id) {
-      // Correct match - question and its own answer
+    if (question.correctAnswer === answerText) {
+      // Correct match
       setMatchedPairs((prev) => new Set([...prev, selectedQuestion]))
+      setMatchedAnswers((prev) => new Set([...prev, answerText]))
       setSelectedQuestion(null)
     } else {
       // Wrong match
-      setWrongPair({
-        q: selQuestion?.question || '',
-        a: answerQuestion?.question || '',
-      })
-      setTimeout(() => setWrongPair(null), 800)
+      setWrongPair({ q: question.question, a: answerText })
+      setWrongAnswer(answerText)
+      setTimeout(() => {
+        setWrongPair(null)
+        setWrongAnswer(null)
+      }, 800)
       setSelectedQuestion(null)
     }
   }, [selectedQuestion, questions, matchedPairs])
@@ -117,14 +106,14 @@ export function MatchingGame({ questions, color, emoji, activityName, onFinish }
 
       {/* Instructions */}
       <p className="text-center text-sm text-muted-foreground mb-4">
-        👆 Tape un terme, puis tape sa définition correspondante
+        👆 Tape une question à gauche, puis sa réponse à droite
       </p>
 
       {/* Two columns */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {/* Questions column */}
         <div>
-          <h3 className="text-sm font-bold text-muted-foreground mb-2 text-center">📌 Termes</h3>
+          <h3 className="text-sm font-bold text-muted-foreground mb-2 text-center">📌 Questions</h3>
           <div className="space-y-2">
             {shuffledQuestions.map((q, i) => {
               const isMatched = matchedPairs.has(q.id)
@@ -138,7 +127,6 @@ export function MatchingGame({ questions, color, emoji, activityName, onFinish }
                     x: 0,
                     opacity: isMatched ? 0.3 : 1,
                     scale: isSelected ? 1.05 : 1,
-                    backgroundColor: isSelected ? color : undefined,
                   }}
                   whileTap={{ scale: 0.95 }}
                   transition={{ delay: i * 0.05 }}
@@ -162,30 +150,36 @@ export function MatchingGame({ questions, color, emoji, activityName, onFinish }
 
         {/* Answers column */}
         <div>
-          <h3 className="text-sm font-bold text-muted-foreground mb-2 text-center">🎯 Définitions</h3>
+          <h3 className="text-sm font-bold text-muted-foreground mb-2 text-center">🎯 Réponses</h3>
           <div className="space-y-2">
-            {shuffledAnswers.map((a, i) => {
-              const isAnswerMatched = matchedPairs.has(a.id)
-              const q = questions.find((q) => q.id === a.id)
+            {shuffledAnswers.map((answerText, i) => {
+              const isAnswerMatched = matchedAnswers.has(answerText)
+              const isWrong = wrongAnswer === answerText
 
               return (
                 <motion.button
-                  key={`ans-${a.id}`}
+                  key={`ans-${i}`}
                   initial={{ x: 20, opacity: 0 }}
-                  animate={{ x: 0, opacity: isAnswerMatched ? 0.3 : 1 }}
+                  animate={{
+                    x: 0,
+                    opacity: isAnswerMatched ? 0.3 : 1,
+                    backgroundColor: isWrong ? '#FF6B6B' : undefined,
+                  }}
                   whileTap={{ scale: 0.95 }}
                   transition={{ delay: i * 0.05 }}
-                  onClick={() => handleAnswerTap(a.id)}
+                  onClick={() => handleAnswerTap(answerText)}
                   disabled={isAnswerMatched || !selectedQuestion}
                   className={`w-full p-4 rounded-xl text-left text-sm shadow-md transition-all border-2 ${
                     isAnswerMatched
                       ? 'border-lime/30 bg-lime/5 line-through'
+                      : isWrong
+                      ? 'border-white text-white'
                       : selectedQuestion
                       ? 'border-white/80 bg-white hover:shadow-lg hover:border-sky cursor-pointer'
                       : 'border-white/40 bg-gray-50'
                   }`}
                 >
-                  {isAnswerMatched ? '✅ ' : ''}{a.answer}
+                  {isAnswerMatched ? '✅ ' : ''}{answerText}
                 </motion.button>
               )
             })}

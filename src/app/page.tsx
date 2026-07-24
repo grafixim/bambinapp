@@ -12,6 +12,9 @@ import { ChildDashboardPage } from '@/components/platform/ChildDashboardPage'
 import { ParentDashboardPage } from '@/components/platform/ParentDashboardPage'
 import { Confetti } from '@/components/platform/Confetti'
 import { SoundToggle } from '@/components/platform/SoundToggle'
+import { SettingsModal } from '@/components/platform/SettingsModal'
+import { AchievementToast } from '@/components/platform/AchievementToast'
+import { XPPopup } from '@/components/platform/XPPopup'
 import { useEffect } from 'react'
 
 export default function Home() {
@@ -26,6 +29,9 @@ export default function Home() {
     <div className="min-h-screen flex flex-col">
       <main className="flex-1 relative">
         <SoundToggle />
+        <SettingsModal />
+        <AchievementToast />
+        <XPPopup />
         <Confetti />
         {currentView === 'welcome' && <WelcomePage />}
         {currentView === 'age-select' && <AgeSelectPage />}
@@ -36,10 +42,35 @@ export default function Home() {
         {currentView === 'child-dashboard' && <ChildDashboardPage />}
         {currentView === 'parent-dashboard' && <ParentDashboardPage />}
       </main>
-      <footer className="mt-auto py-4 text-center bg-gradient-to-r from-coral/10 via-sky/10 to-lime/10 border-t border-border">
-        <p className="text-sm text-muted-foreground">
-          🎮 KidTech World — Apprends l'informatique en jouant ! • Fait avec ❤️ pour les enfants
-        </p>
+      <footer className="mt-auto py-4 text-center relative overflow-hidden">
+        {/* Rainbow gradient top border */}
+        <div className="absolute top-0 left-0 right-0 h-1" style={{
+          background: 'linear-gradient(90deg, #FF6B6B, #FFD93D, #6BCB77, #4D96FF, #9B59B6, #FF85A1, #FF6B6B)',
+          backgroundSize: '200% 100%',
+          animation: 'textGradientMove 3s linear infinite',
+        }} />
+        <div className="bg-gradient-to-r from-coral/5 via-sky/5 to-lime/5 pt-4 pb-4 relative">
+          {/* Floating emojis */}
+          <div className="absolute inset-0 pointer-events-none overflow-hidden">
+            {['🎮', '🚀', '⭐', '🤖', '🎨', '🧩'].map((emoji, i) => (
+              <span
+                key={i}
+                className="float-emoji text-sm opacity-30"
+                style={{
+                  left: `${10 + i * 15}%`,
+                  top: `${10 + (i % 3) * 30}%`,
+                  animationDuration: `${3 + i * 0.5}s`,
+                  animationDelay: `${i * 0.7}s`,
+                }}
+              >
+                {emoji}
+              </span>
+            ))}
+          </div>
+          <p className="text-sm text-muted-foreground relative z-10">
+            🎮 KidTech World — Apprends l&apos;informatique en jouant ! • Fait avec <span className="heart-pulse">❤️</span> pour les enfants
+          </p>
+        </div>
       </footer>
     </div>
   )
