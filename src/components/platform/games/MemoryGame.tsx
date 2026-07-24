@@ -136,36 +136,43 @@ export function MemoryGame({ questions, color, emoji, activityName, onFinish }: 
       {/* Card grid */}
       <div className={`grid ${cols} gap-3`}>
         <AnimatePresence>
-          {cards.map((card, i) => (
+          {cards.map((card, i) => {
+            const isFlipped = card.isFlipped || card.isMatched
+            return (
             <motion.button
               key={card.id}
               initial={{ scale: 0, rotateY: -180 }}
               animate={{ scale: 1, rotateY: 0 }}
               transition={{ delay: i * 0.05, type: 'spring', stiffness: 300, damping: 20 }}
               onClick={() => handleCardClick(card.id)}
-              disabled={card.isFlipped || card.isMatched || isChecking}
-              className="aspect-square perspective-[600px]"
+              disabled={isFlipped || isChecking}
+              className="aspect-square rounded-xl overflow-hidden"
+              style={{ perspective: '600px' }}
             >
               <div
-                className={`relative w-full h-full transition-transform duration-500 transform-style-preserve-3d ${
-                  card.isFlipped || card.isMatched ? '[transform:rotateY(180deg)]' : ''
-                }`}
+                className="w-full h-full transition-transform duration-500"
+                style={{
+                  transformStyle: 'preserve-3d',
+                  transform: isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
+                }}
               >
-                {/* Front (hidden) */}
+                {/* Front (hidden side) */}
                 <div
-                  className="absolute inset-0 rounded-xl flex items-center justify-center shadow-lg border-2 border-white/80 cursor-pointer hover:shadow-xl transition-shadow backface-hidden"
+                  className="absolute inset-0 rounded-xl flex items-center justify-center shadow-lg border-2 border-white/80 cursor-pointer hover:shadow-xl transition-shadow"
                   style={{
+                    backfaceVisibility: 'hidden',
                     background: `linear-gradient(135deg, ${color}30, ${color}10)`,
                   }}
                 >
                   <span className="text-3xl sm:text-4xl">{card.isMatched ? '✨' : emoji}</span>
                 </div>
 
-                {/* Back (revealed) */}
+                {/* Back (revealed side) */}
                 <div
-                  className={`absolute inset-0 rounded-xl flex items-center justify-center p-2 shadow-lg border-2 backface-hidden [transform:rotateY(180deg)] ${
+                  className={`absolute inset-0 rounded-xl flex items-center justify-center p-2 shadow-lg border-2 ${
                     card.isMatched ? 'border-lime bg-lime/10' : 'border-white/80 bg-white'
                   }`}
+                  style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}
                 >
                   <span className="text-xs sm:text-sm font-bold text-center leading-tight break-words">
                     {card.content}
@@ -173,7 +180,8 @@ export function MemoryGame({ questions, color, emoji, activityName, onFinish }: 
                 </div>
               </div>
             </motion.button>
-          ))}
+            )
+          })}
         </AnimatePresence>
       </div>
 

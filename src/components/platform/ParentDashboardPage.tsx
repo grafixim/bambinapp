@@ -7,7 +7,7 @@ import type { ChildProfile, WorldData } from '@/types'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts'
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts'
 
 const COLORS = ['#FF6B6B', '#4D96FF', '#6BCB77', '#9B59B6', '#FF9A3C', '#2EC4B6', '#FF85A1']
 
@@ -33,7 +33,7 @@ export function ParentDashboardPage() {
           setChildren(data)
           if (data.length > 0) setSelectedChild(data[0])
         }
-      } catch { console.error('Failed to fetch children:', e) }
+      } catch (err) { console.error('Failed to fetch children:', err) }
       finally { setLoading(false) }
     }
     fetchChildren()
@@ -53,7 +53,7 @@ export function ParentDashboardPage() {
             activityCount: w.totalActivities || 0, completedCount: w.completedActivities || 0,
           })))
         }
-      } catch { console.error(e) }
+      } catch (err) { console.error(err) }
     }
     fetchWorlds()
   }, [selectedChild])
@@ -63,7 +63,7 @@ export function ParentDashboardPage() {
       <div className="min-h-screen flex items-center justify-center px-4 animated-bg">
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
           {['💻', '🔐', '📊', '👨‍👩‍👧‍👦', '🎓', '⭐', '🛡️'].map((e, i) => (
-            <div key={i} className="float-element absolute text-2xl opacity-15" style={{ left: `${10 + i * 12}%`, top: `${15 + (i * 11) %}%`, animationDelay: `${i * 0.7}s` }}>{e}</div>
+            <div key={i} className="float-element absolute text-2xl opacity-15" style={{ left: `${10 + i * 12}%`, top: `${15 + (i * 11) % 80}%`, animationDelay: `${i * 0.7}s` }}>{e}</div>
           ))}
         </div>
         <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="relative z-10 bg-white rounded-2xl p-8 shadow-2xl max-w-sm w-full text-center border-2 border-sky/20">
@@ -215,15 +215,19 @@ export function ParentDashboardPage() {
                             <CartesianGrid strokeDasharray="3 3 0" vertical={false} />
                             <XAxis dataKey="name" tick={{ fontSize: 10 }} interval={0} angle={-30} textAnchor="end" />
                             <YAxis tick={{ fontSize: 10 }} />
-                            <Tooltip content={({ active, payload }) => (
-                              <div className="bg-white rounded-lg shadow-lg p-2 text-xs">
-                                <p className="font-bold">{payload.name}</p>
-                                <p>{payload.completed}/{payload.total} terminés ({payload.pct}%)</p>
-                              </div>
-                            )} />
+                            <Tooltip content={({ active, payload }) => {
+                              if (!active || !payload?.length) return null
+                              const d = payload[0]?.payload
+                              return (
+                                <div className="bg-white rounded-lg shadow-lg p-2 text-xs">
+                                  <p className="font-bold">{d?.name || ''}</p>
+                                  <p>{d?.completed || 0}/{d?.total || 0} terminés ({d?.pct || 0}%)</p>
+                                </div>
+                              )
+                            }} />
                             <Bar dataKey="completed" fill="#6BCB77" radius={[4, 4, 0, 4]} name="Terminées" />
                             <Bar dataKey="total" fill="#E0E0E0" radius={[4, 4, 0, 4]} name="Total" />
-                          </CartesianGrid>
+                          </BarChart>
                         </ResponsiveContainer>
                       </CardContent>
                     </Card>
@@ -241,14 +245,18 @@ export function ParentDashboardPage() {
                             <CartesianGrid strokeDasharray="3 3 0" />
                             <XAxis type="category" tick={{ fontSize: 10 }} angle={-30} textAnchor="end" />
                             <YAxis domain={[0, 100]} tick={{ fontSize: 10 }} tickFormatter={(v) => `${v}%`} />
-                            <Tooltip content={({ active, payload }) => (
-                              <div className="bg-white rounded-lg shadow-lg p-2 text-xs">
-                                <p className="font-bold">{payload.subject}</p>
-                                <p>{payload.pct}% maîtrise</p>
-                              </div>
-                            )} />
+                            <Tooltip content={({ active, payload }) => {
+                              if (!active || !payload?.length) return null
+                              const d = payload[0]?.payload
+                              return (
+                                <div className="bg-white rounded-lg shadow-lg p-2 text-xs">
+                                  <p className="font-bold">{d?.subject || ''}</p>
+                                  <p>{d?.pct || 0}% maîtrise</p>
+                                </div>
+                              )
+                            }} />
                             <Bar dataKey="pct" fill="#4D96FF" radius={[2, 2, 0, 2]} name="Maîtrise" />
-                          </CartesianGrid>
+                          </BarChart>
                         </ResponsiveContainer>
                       </CardContent>
                     </Card>
@@ -263,26 +271,34 @@ export function ParentDashboardPage() {
                       <CardHeader className="pb-2">
                         <CardTitle className="text-sm flex items-center gap-2">📈 Progression globale</CardTitle>
                       </CardHeader>
-                      <CardContent className="h-48 flex items-center">
-                        <ResponsiveContainer width="100%" height="100%">
-                          <PieChart>
-                            <Pie data={pieData} cx="50%" cy="50%" innerRadius={55} outerRadius={80} paddingAngle={2} dataKey="value">
-                              <Cell fill="fill" stroke="none" />
-                            </Pie>
-                            <Tooltip content={({ active, payload }) => (
-                              <div className="bg-white rounded-lg shadow-lg p-2 text-xs">
-                                <p className="font-bold">{payload.name}</p>
-                                <p>{payload.value} activités</p>
-                              </div>
-                            )} />
-                          </PieChart>
-                          <div className="flex-1 flex items-center justify-center">
-                            <div>
-                              <div className="text-3xl font-black" style={{ color: overallProgress >= 80 ? '#6BCB77' : overallProgress >= 50 ? '#FFD93D' : '#FF6B6B' }}>{overallProgress}%</div>
-                              <div className="text-xs text-muted-foreground">complété</div>
-                            </div>
+                      <CardContent className="h-48">
+                        <div className="flex items-center h-full gap-4">
+                          <div className="flex-1 h-full">
+                            <ResponsiveContainer width="100%" height="100%">
+                              <PieChart>
+                                <Pie data={pieData} cx="50%" cy="50%" innerRadius={40} outerRadius={65} paddingAngle={2} dataKey="value">
+                                  {pieData.map((entry, index) => (
+                                    <Cell key={`cell-${index}`} fill={entry.fill} stroke="none" />
+                                  ))}
+                                </Pie>
+                                <Tooltip content={({ active, payload }) => {
+                                  if (!active || !payload?.length) return null
+                                  const d = payload[0]?.payload
+                                  return (
+                                    <div className="bg-white rounded-lg shadow-lg p-2 text-xs">
+                                      <p className="font-bold">{d?.name || ''}</p>
+                                      <p>{d?.value || 0} activités</p>
+                                    </div>
+                                  )
+                                }} />
+                              </PieChart>
+                            </ResponsiveContainer>
                           </div>
-                        </ResponsiveContainer>
+                          <div className="text-center shrink-0">
+                            <div className="text-3xl font-black" style={{ color: overallProgress >= 80 ? '#6BCB77' : overallProgress >= 50 ? '#FFD93D' : '#FF6B6B' }}>{overallProgress}%</div>
+                            <div className="text-xs text-muted-foreground">complété</div>
+                          </div>
+                        </div>
                       </CardContent>
                     </Card>
                   </motion.div>
@@ -299,14 +315,18 @@ export function ParentDashboardPage() {
                             <CartesianGrid strokeDasharray="3 3 0" />
                             <XAxis dataKey="day" tick={{ fontSize: 10 }} />
                             <YAxis tick={{ fontSize: 10 }} allowDecimals={false} />
-                            <Tooltip content={({ active, payload }) => (
-                              <div className="bg-white rounded-lg shadow-lg p-2 text-xs">
-                                <p className="font-bold">{payload.day}</p>
-                                <p>{payload.value} activités</p>
-                              </div>
-                            )} />
+                            <Tooltip content={({ active, payload }) => {
+                              if (!active || !payload?.length) return null
+                              const d = payload[0]?.payload
+                              return (
+                                <div className="bg-white rounded-lg shadow-lg p-2 text-xs">
+                                  <p className="font-bold">{d?.day || ''}</p>
+                                  <p>{d?.value || 0} activités</p>
+                                </div>
+                              )
+                            }} />
                             <Bar dataKey="value" fill="#4D96FF" radius={[4, 4, 0, 4]} name="Activités" />
-                          </CartesianGrid>
+                          </BarChart>
                         </ResponsiveContainer>
                       </CardContent>
                     </Card>
@@ -334,12 +354,11 @@ export function ParentDashboardPage() {
                                 <motion.div className="h-full rounded-full progress-fill" style={{ backgroundColor: world.color }} initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ delay: 0.5 + i * 0.05, duration: 1 }} />
                               </div>
                             </div>
+                            {pct === 100 && <span className="text-xs text-lime font-bold shrink-0">✓</span>}
+                            {pct > 0 && pct < 100 && <span className="text-xs font-bold shrink-0" style={{ color: world.color }}>{pct}%</span>}
                           </div>
-                          {pct === 100 && <span className="text-xs text-lime font-bold shrink-0">✓</span>}
-                          {pct > 0 && pct < 100 && <span className="text-xs font-bold shrink-0" style={{ color: world.color }}>{pct}%</span>}
-                        </div>
-                      )
-                    })}
+                        )
+                      })}
                     </CardContent>
                   </Card>
                 </motion.div>

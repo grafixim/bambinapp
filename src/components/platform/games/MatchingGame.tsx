@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo, useCallback } from 'react'
+import { useState, useMemo, useCallback, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import type { QuestionData } from '@/types'
 
@@ -18,6 +18,7 @@ export function MatchingGame({ questions, color, emoji, activityName, onFinish }
   const [wrongPair, setWrongPair] = useState<{ q: string; a: string } | null>(null)
   const [attempts, setAttempts] = useState(0)
   const [completed, setCompleted] = useState(false)
+  const calledFinish = useRef(false)
 
   const shuffledQuestions = useMemo(() => {
     const shuffled = [...questions]
@@ -85,8 +86,9 @@ export function MatchingGame({ questions, color, emoji, activityName, onFinish }
   }, [selectedQuestion, questions, matchedPairs])
 
   // Game complete
-  useMemo(() => {
-    if (matchedPairs.size === totalItems && totalItems > 0 && !completed) {
+  useEffect(() => {
+    if (matchedPairs.size === totalItems && totalItems > 0 && !completed && !calledFinish.current) {
+      calledFinish.current = true
       setCompleted(true)
       const score = Math.max(0, Math.round(100 * (totalItems / Math.max(attempts, 1))))
       setTimeout(() => onFinish(score, matchedPairs.size), 1000)

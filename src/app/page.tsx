@@ -11,6 +11,7 @@ import { GameResultPage } from '@/components/platform/GameResultPage'
 import { ChildDashboardPage } from '@/components/platform/ChildDashboardPage'
 import { ParentDashboardPage } from '@/components/platform/ParentDashboardPage'
 import { Confetti } from '@/components/platform/Confetti'
+import { SoundToggle } from '@/components/platform/SoundToggle'
 import { useEffect } from 'react'
 
 export default function Home() {
@@ -24,6 +25,7 @@ export default function Home() {
   return (
     <div className="min-h-screen flex flex-col">
       <main className="flex-1 relative">
+        <SoundToggle />
         <Confetti />
         {currentView === 'welcome' && <WelcomePage />}
         {currentView === 'age-select' && <AgeSelectPage />}

@@ -324,17 +324,6 @@
   background: rgba(255, 107, 107, 0.1);
 }
 
-/* ============ 3D CARD HELPERS ============ */
-.perspective-[600px] {
-  perspective: 600px;
-}
-.transform-style-preserve-3d {
-  transform-style: preserve-3d;
-}
-.backface-hidden {
-  backface-visibility: hidden;
-}
-
 /* ============ PARTICLE BACKGROUND ============ */
 .particles-bg {
   position: absolute;
@@ -458,6 +447,61 @@
 .star-animate {
   animation: twinkle 2s ease-in-out infinite;
 }
+
+/* ============ GLOWING BADGE ============ */
+.glowing-badge {
+  box-shadow: 0 0 8px rgba(255, 217, 61, 0.5), 0 0 16px rgba(255, 217, 61, 0.2);
+  animation: glowBadge 2s ease-in-out infinite;
+}
+@keyframes glowBadge {
+  0%, 100% { box-shadow: 0 0 8px rgba(255, 217, 61, 0.5), 0 0 16px rgba(255, 217, 61, 0.2); }
+  50% { box-shadow: 0 0 12px rgba(255, 217, 61, 0.7), 0 0 24px rgba(255, 217, 61, 0.3); }
+}
+
+/* ============ SHIMMER ============ */
+.shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.shimmer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+  animation: shimmerSlide 3s ease-in-out infinite;
+}
+@keyframes shimmerSlide {
+  0% { left: -100%; }
+  50%, 100% { left: 100%; }
+}
+
+/* ============ FLOATING BADGE ============ */
+.floating-badge {
+  animation: floatBadge 3s ease-in-out infinite;
+}
+@keyframes floatBadge {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-6px) rotate(2deg); }
+  75% { transform: translateY(3px) rotate(-1deg); }
+}
+
+/* ============ GRADIENT ANIMATION ============ */
+.gradient-animate {
+  background-size: 200% 200%;
+  animation: gradientShift 5s ease-in-out infinite;
+}
+@keyframes gradientShift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* ============ NEON GLOW ============ */
+.neon-coral { text-shadow: 0 0 8px rgba(255,107,107,0.5), 0 0 16px rgba(255,107,107,0.2); }
+.neon-sky { text-shadow: 0 0 8px rgba(77,150,255,0.5), 0 0 16px rgba(77,150,255,0.2); }
+.neon-lime { text-shadow: 0 0 8px rgba(107,203,119,0.5), 0 0 16px rgba(107,203,119,0.2); }
 
 /* ============ RESPONSIVE TWEAKS ============ */
 @media (max-width: 640px) {

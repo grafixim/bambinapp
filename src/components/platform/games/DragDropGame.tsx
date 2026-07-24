@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo, useCallback } from 'react'
+import { useState, useMemo, useCallback, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import type { QuestionData } from '@/types'
 
@@ -47,6 +47,8 @@ export function DragDropGame({ questions, color, emoji, activityName, onFinish }
   const [wrongPair, setWrongPair] = useState<{ q: string; a: string } | null>(null)
 
   const totalItems = questions.length
+  const calledFinish = useRef(false)
+
   const availableQuestions = shuffledQuestions.filter(
     (q) => !dropZones.some((z) => z.questionId === q.id)
   )
@@ -111,13 +113,13 @@ export function DragDropGame({ questions, color, emoji, activityName, onFinish }
   }
 
   // Check game complete
-  if (matchedCount === totalItems && totalItems > 0) {
-    const score = Math.max(0, Math.round(100 * (matchedCount / Math.max(attempts, 1))))
-    // Use a ref or state to prevent multiple calls
-    if (!dropZones.find((z) => !z.questionId)) {
+  useEffect(() => {
+    if (matchedCount === totalItems && totalItems > 0 && !calledFinish.current) {
+      calledFinish.current = true
+      const score = Math.max(0, Math.round(100 * (matchedCount / Math.max(attempts, 1))))
       setTimeout(() => onFinish(score, matchedCount), 500)
     }
-  }
+  }, [matchedCount, totalItems, attempts, onFinish])
 
   const progressPercent = (matchedCount / totalItems) * 100
 
