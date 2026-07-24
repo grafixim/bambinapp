@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "KidTech World - Apprends l'informatique en jouant! 🎮",
+  title: "BambinApp - L'univers tech des tout petits 🧒",
   description: "Plateforme éducative pour enfants de 3 à 12 ans. Apprends l'informatique, la programmation et la cybersécurité à travers des jeux amusants et colorés.",
   keywords: ["enfants", "informatique", "programmation", "jeux éducatifs", "kids", "coding", "apprentissage"],
   icons: {

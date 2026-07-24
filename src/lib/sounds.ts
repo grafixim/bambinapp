@@ -1,6 +1,6 @@
 'use client'
 
-// Web Audio API sound effects for KidTech World
+// Web Audio API sound effects for BambinApp
 // All sounds are generated programmatically - no external files needed
 
 const audioContext = typeof window !== 'undefined' ? (() => {

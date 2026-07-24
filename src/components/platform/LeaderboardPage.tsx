@@ -158,7 +158,7 @@ export function LeaderboardPage() {
             <span className="text-gradient-animate">🏆 Tableau d&apos;honneur 🏆</span>
           </h2>
           <p className="text-sm text-muted-foreground">
-            Les meilleurs aventuriers de KidTech World
+            Les meilleurs aventuriers de BambinApp
           </p>
         </motion.div>
 

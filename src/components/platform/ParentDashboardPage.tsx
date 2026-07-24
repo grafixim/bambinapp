@@ -842,7 +842,7 @@ export function ParentDashboardPage() {
 
                 {/* Print-only footer */}
                 <div className="hidden print:block mt-8 pt-4 border-t border-gray-300 text-center text-xs text-gray-500">
-                  <p>KidTech World - Rapport de progression généré le {new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+                  <p>BambinApp - Rapport de progression généré le {new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
                   <p className="mt-1">Total : {completedActivities}/{totalActivities} activités • {childStats?.totalXP ?? 0} XP • {childStats?.achievementsUnlocked ?? 0} succès débloqués</p>
                 </div>
               </>

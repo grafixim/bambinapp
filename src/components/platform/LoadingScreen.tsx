@@ -93,7 +93,7 @@ export function LoadingScreen() {
         transition={{ delay: 0.3 }}
         className="text-2xl sm:text-3xl font-black gradient-text mb-2"
       >
-        KidTech World
+        BambinApp
       </motion.h1>
 
       <motion.p

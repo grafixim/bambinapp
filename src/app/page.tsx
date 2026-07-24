@@ -109,7 +109,7 @@ export default function Home() {
 
           {/* Main footer text */}
           <p className="text-sm text-muted-foreground relative z-10 mt-3">
-            🎮 KidTech World — Apprends l&apos;informatique en jouant ! • Fait avec <span className="heart-pulse">❤️</span> pour les enfants
+            🧒 BambinApp — L&apos;univers tech des tout petits • Fait avec <span className="heart-pulse">❤️</span> pour les enfants
           </p>
         </div>
       </footer>

@@ -7,7 +7,7 @@ import { useAppStore } from '@/lib/store'
 const TUTORIAL_STEPS = [
   {
     emoji: '🎮',
-    title: 'Bienvenue dans KidTech World !',
+    title: 'Bienvenue dans BambinApp !',
     description: 'Explore un monde magique où tu peux apprendre l\'informatique en jouant ! Chaque jeu est une nouvelle aventure.',
     bgGradient: 'from-coral/20 via-pink/10 to-sky/20',
     animation: { rotate: [0, 5, -5, 0], scale: [1, 1.1, 1] },

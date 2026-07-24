@@ -223,7 +223,7 @@ export function WelcomePage() {
           transition={{ delay: 0.2 }}
           className="text-4xl sm:text-5xl lg:text-6xl font-black mb-3 glow-text"
         >
-          <span className="rainbow-text">KidTech World</span>
+          <span className="rainbow-text">BambinApp</span>
         </motion.h1>
 
         <motion.p
@@ -232,7 +232,7 @@ export function WelcomePage() {
           transition={{ delay: 0.4 }}
           className="text-lg sm:text-xl text-muted-foreground mb-2 max-w-lg mx-auto"
         >
-          Apprends l&apos;informatique en jouant ! 🚀
+          <span className="text-base sm:text-lg font-bold bg-gradient-to-r from-coral to-grape bg-clip-text text-transparent">L&apos;univers tech des tout petits</span>
         </motion.p>
 
         <motion.p
