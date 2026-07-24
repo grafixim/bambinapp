@@ -11,6 +11,7 @@ const GAME_TYPE_CONFIG: Record<string, { label: string; emoji: string; color: st
   dragdrop: { label: 'DRAG & DROP', emoji: '🎯', color: '#6BCB77' },
   matching: { label: 'MATCHING', emoji: '🔗', color: '#9B59B6' },
   puzzle: { label: 'PUZZLE', emoji: '🧩', color: '#FF9A3C' },
+  scramble: { label: 'MOTS MÉLANGÉS', emoji: '🔤', color: '#2EC4B6' },
 }
 
 export function WorldDetailPage() {

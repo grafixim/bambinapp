@@ -5,6 +5,7 @@ import { motion } from 'framer-motion'
 import { useAppStore } from '@/lib/store'
 import { getRank } from '@/lib/ranks'
 import { getAvatarEmoji, getNextLevelXP } from '@/lib/utils'
+import { ProgressCard } from './ProgressCard'
 import type { WorldData, AchievementData } from '@/types'
 
 interface RecentActivity {
@@ -255,9 +256,12 @@ export function ChildDashboardPage() {
             ← Monde
           </button>
           <h1 className="font-black text-lg rainbow-text">Mon Profil</h1>
-          <button onClick={() => navigate('world-map')} className="text-sm font-bold text-coral squish">
-            🗺️ Jouer
-          </button>
+          <div className="flex items-center gap-2">
+            <ProgressCard />
+            <button onClick={() => navigate('world-map')} className="text-sm font-bold text-coral squish">
+              🗺️ Jouer
+            </button>
+          </div>
         </div>
       </div>
 

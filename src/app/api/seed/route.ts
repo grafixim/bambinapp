@@ -73,7 +73,7 @@ const worldsData = [
 interface ActivityDef {
   name: string
   description: string
-  type: 'quiz' | 'memory' | 'dragdrop' | 'matching' | 'puzzle'
+  type: 'quiz' | 'memory' | 'dragdrop' | 'matching' | 'puzzle' | 'scramble'
   emoji: string
   difficulty: number
   xpReward: number
@@ -87,6 +87,7 @@ interface ActivityDef {
     options: string[]
     correctAnswer: string
     explanation: string
+    hint?: string
   }[]
 }
 
@@ -110,12 +111,14 @@ const activitiesByWorld: Record<string, ActivityDef[]> = {
           options: ['Afficher des images et du texte', 'Imprimer des documents', 'Écouter de la musique', 'Téléphoner'],
           correctAnswer: 'Afficher des images et du texte',
           explanation: 'L\'écran affiche tout ce que l\'ordinateur veut te montrer : images, textes, vidéos et jeux !',
+          hint: '💡 Indice : Pense à ce qui te permet de voir des images et du texte sur l\'ordinateur. C\'est la partie qui ressemble à une télévision !',
         },
         {
           question: 'Quelle pièce sert à taper des lettres ?',
           options: ['La souris', 'Le clavier', 'L\'écran', 'L\'imprimante'],
           correctAnswer: 'Le clavier',
           explanation: 'Le clavier a plein de touches avec des lettres et des chiffres pour écrire !',
+          hint: '💡 Indice : C\'est l\'outil qui ressemble à une grande grille avec plein de touches alphabétiques !',
         },
         {
           question: 'À quoi sert la souris ?',
@@ -196,6 +199,7 @@ const activitiesByWorld: Record<string, ActivityDef[]> = {
           options: ['L\'écran', 'Les enceintes', 'La souris', 'Le clavier'],
           correctAnswer: 'Les enceintes',
           explanation: 'Les enceintes produisent le son de l\'ordinateur : musique, effets spéciaux et voix !',
+          hint: '💡 Indice : Pense à ce qui produit du son dans l\'ordinateur, comme des petits haut-parleurs !',
         },
         {
           question: 'Je ressemble à une souris mais sans pattes. Je clique et je glisse ! Qui suis-je ?',
@@ -355,6 +359,26 @@ const activitiesByWorld: Record<string, ActivityDef[]> = {
         },
       ],
     },
+    {
+      name: 'Mots mélangés : Matériel',
+      description: 'Remets les lettres dans le bon ordre pour trouver le mot !',
+      type: 'scramble',
+      emoji: '🔤',
+      difficulty: 1,
+      xpReward: 15,
+      coinsReward: 8,
+      starsMax: 3,
+      minAge: 5,
+      maxAge: 10,
+      orderIndex: 7,
+      questions: [
+        { question: 'Tu l\'utilises pour taper du texte sur l\'ordinateur ⌨️', options: [], correctAnswer: 'CLAVIER', explanation: 'Le clavier sert à écrire et taper des commandes !', hint: 'Ca commence par C et finit par R' },
+        { question: 'Elle permet de cliquer et sélectionner des éléments à l\'écran 🖱️', options: [], correctAnswer: 'SOURIS', explanation: 'La souris est un périphérique de pointage indispensable !', hint: 'C\'est aussi un petit animal' },
+        { question: 'Tu regardes des images et des vidéos dessus 🖥️', options: [], correctAnswer: 'ECRAN', explanation: 'L\'écran affiche tout ce que fait l\'ordinateur !', hint: 'Ca commence par E' },
+        { question: 'Il stocke tous tes fichiers et tes jeux 💾', options: [], correctAnswer: 'DISQUE', explanation: 'Le disque dur conserve tes données en sécurité !', hint: 'C\'est un objet rond' },
+        { question: 'L\'ordinateur s\'en sert pour réfléchir et calculer 🧠', options: [], correctAnswer: 'MEMOIRE', explanation: 'La mémoire vive permet à l\'ordinateur de travailler rapidement !', hint: 'Ca a rapport avec le fait de se souvenir' },
+      ],
+    },
   ],
   'internet-galaxy': [
     {
@@ -375,6 +399,7 @@ const activitiesByWorld: Record<string, ActivityDef[]> = {
           options: ['Un grand réseau d\'ordinateurs connectés', 'Un seul gros ordinateur', 'Un jeu vidéo', 'Une télévision'],
           correctAnswer: 'Un grand réseau d\'ordinateurs connectés',
           explanation: 'Internet est un immense réseau qui relie des millions d\'ordinateurs dans le monde entier !',
+          hint: '💡 Indice : Imagine plein d\'ordinateurs reliés entre eux comme un grand filet invisible dans le monde entier !',
         },
         {
           question: 'Comment s\'appelle l\'adresse d\'un site web ?',
@@ -588,6 +613,7 @@ const activitiesByWorld: Record<string, ActivityDef[]> = {
           options: ['Un langage secret', 'Des instructions données à l\'ordinateur', 'Une recette de cuisine', 'Une partition de musique'],
           correctAnswer: 'Des instructions données à l\'ordinateur',
           explanation: 'Le code est comme une recette : il dit à l\'ordinateur exactement ce qu\'il doit faire !',
+          hint: '💡 Indice : Pense à une recette de cuisine, mais pour un ordinateur : ce sont des instructions étape par étape !',
         },
         {
           question: 'Comment s\'appelle quelqu\'un qui écrit du code ?',
@@ -809,6 +835,26 @@ const activitiesByWorld: Record<string, ActivityDef[]> = {
         },
       ],
     },
+    {
+      name: 'Mots mélangés : Code',
+      description: 'Remets les lettres dans le bon ordre pour trouver les mots de programmation !',
+      type: 'scramble',
+      emoji: '🔤',
+      difficulty: 2,
+      xpReward: 18,
+      coinsReward: 10,
+      starsMax: 3,
+      minAge: 6,
+      maxAge: 12,
+      orderIndex: 8,
+      questions: [
+        { question: 'Un langage de programmation très populaire nommé comme un serpent 🐍', options: [], correctAnswer: 'PYTHON', explanation: 'Python est un langage facile à apprendre et très utilisé !', hint: 'C\'est le nom d\'un animal qui rampe' },
+        { question: 'Une instruction que le programme répète plusieurs fois 🔁', options: [], correctAnswer: 'BOUCLE', explanation: 'La boucle permet de répéter des actions sans les réécrire !', hint: 'Ca fait tourner en rond...' },
+        { question: 'Une boîte qui stocke une valeur dans un programme 📦', options: [], correctAnswer: 'VARIABLE', explanation: 'Une variable peut changer de valeur pendant que le programme tourne !', hint: 'Ca commence par V et quelque chose change...' },
+        { question: 'Le travail de celui qui écrit des programmes 💻', options: [], correctAnswer: 'CODER', explanation: 'Coder, c\'est écrire des instructions pour les ordinateurs !', hint: 'On fait ça avec un clavier' },
+        { question: 'Quand le programme ne fonctionne pas comme prévu 🐛', options: [], correctAnswer: 'BUG', explanation: 'Un bug est une erreur dans le code qu\'il faut corriger !', hint: 'C\'est aussi un petit insecte' },
+      ],
+    },
   ],
   'cyber-academy': [
     {
@@ -829,6 +875,7 @@ const activitiesByWorld: Record<string, ActivityDef[]> = {
           options: ['Court comme "1234"', 'Long et difficile à deviner', 'Le même partout', 'Ton nom'],
           correctAnswer: 'Long et difficile à deviner',
           explanation: 'Un bon mot de passe est long, mélange lettres et chiffres, et n\'est pas facile à deviner !',
+          hint: '💡 Indice : Un bon mot de passe ne doit jamais être facile à deviner, et il doit mélanger des lettres, chiffres et symboles !',
         },
         {
           question: 'Si un inconnu te demande ton nom sur Internet, tu dois :',
@@ -1083,6 +1130,7 @@ const activitiesByWorld: Record<string, ActivityDef[]> = {
           options: ['Un robot qui pense comme un humain', 'Un programme qui apprend et prend des décisions', 'Un jeu vidéo', 'Un ordinateur normal'],
           correctAnswer: 'Un programme qui apprend et prend des décisions',
           explanation: 'L\'IA est un programme informatique capable d\'apprendre et de prendre des décisions !',
+          hint: '💡 Indice : C\'est un programme informatique spécial qui peut apprendre des choses et prendre des décisions tout seul !',
         },
         {
           question: 'L\'IA peut apprendre à :',
@@ -1264,6 +1312,7 @@ const activitiesByWorld: Record<string, ActivityDef[]> = {
           options: ['Un humain en costume', 'Une machine programmée pour faire des tâches', 'Un jouet seulement', 'Un animal mécanique'],
           correctAnswer: 'Une machine programmée pour faire des tâches',
           explanation: 'Un robot est une machine qu\'on programme pour accomplir différentes tâches automatiquement !',
+          hint: '💡 Indice : C\'est une machine spéciale qu\'on peut programmer pour faire des travaux automatiquement !',
         },
         {
           question: 'Où trouve-t-on des robots dans la vie de tous les jours ?',
@@ -1276,6 +1325,7 @@ const activitiesByWorld: Record<string, ActivityDef[]> = {
           options: ['Alimenter le robot', 'Percevoir l\'environnement (lumière, son, distance)', 'Déplacer le robot', 'Éteindre le robot'],
           correctAnswer: 'Percevoir l\'environnement (lumière, son, distance)',
           explanation: 'Les capteurs sont les "sens" du robot : ils détectent la lumière, le son, la chaleur et les obstacles !',
+          hint: '💡 Indice : Les capteurs sont comme les sens du robot : la vue, l\'ouïe, le toucher !',
         },
         {
           question: 'Qu\'est-ce qu\'un actionneur ?',
@@ -1484,6 +1534,7 @@ const activitiesByWorld: Record<string, ActivityDef[]> = {
           options: ['Un vrai pinceau', 'Un logiciel pour dessiner sur ordinateur', 'Une feuille de papier', 'Un crayon magique'],
           correctAnswer: 'Un logiciel pour dessiner sur ordinateur',
           explanation: 'Un outil de dessin numérique te permet de créer des œuvres d\'art sur un ordinateur ou une tablette !',
+          hint: '💡 Indice : C\'est un programme sur l\'ordinateur ou la tablette qui te permet de dessiner comme un vrai artiste !',
         },
         {
           question: 'On peut créer de la musique sur un ordinateur grâce à :',
@@ -1806,6 +1857,7 @@ export async function POST() {
                   options: JSON.stringify(qData.options),
                   correctAnswer: qData.correctAnswer,
                   explanation: qData.explanation,
+                  hint: qData.hint,
                   orderIndex: i,
                 },
                 create: {
@@ -1815,6 +1867,7 @@ export async function POST() {
                   options: JSON.stringify(qData.options),
                   correctAnswer: qData.correctAnswer,
                   explanation: qData.explanation,
+                  hint: qData.hint,
                   orderIndex: i,
                 },
               })

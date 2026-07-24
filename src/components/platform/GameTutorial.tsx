@@ -3,7 +3,7 @@
 import { motion } from 'framer-motion'
 
 interface GameTutorialProps {
-  gameType: 'quiz' | 'memory' | 'dragdrop' | 'matching' | 'puzzle'
+  gameType: 'quiz' | 'memory' | 'dragdrop' | 'matching' | 'puzzle' | 'scramble'
   onStart: () => void
   onSkip: () => void
   color: string
@@ -65,6 +65,16 @@ const TUTORIALS: Record<string, {
       { emoji: '⭐', text: 'Plus tu es rapide, plus tu gagnes d\'étoiles !' },
     ],
     cta: '🚀 Je suis prêt !',
+  },
+  scramble: {
+    title: 'Comment jouer aux Mots Mélangés ?',
+    steps: [
+      { emoji: '👀', text: 'Lis l\'indice et devine le mot caché' },
+      { emoji: '👆', text: 'Tape les lettres mélangées dans le bon ordre' },
+      { emoji: '↩️', text: 'Tape une lettre déjà placée pour la remettre' },
+      { emoji: '⭐', text: 'Moins tu fais d\'essais, plus tu gagnes de points !' },
+    ],
+    cta: '🚀 Je devine !',
   },
 }
 
@@ -144,7 +154,7 @@ export function GameTutorial({ gameType, onStart, onSkip, color, activityName, e
             }}
             className="text-6xl sm:text-7xl mb-4 relative z-10"
           >
-            {gameType === 'quiz' ? '🧠' : gameType === 'memory' ? '🃏' : gameType === 'dragdrop' ? '🎯' : gameType === 'matching' ? '🔗' : '🧩'}
+            {gameType === 'quiz' ? '🧠' : gameType === 'memory' ? '🃏' : gameType === 'dragdrop' ? '🎯' : gameType === 'matching' ? '🔗' : gameType === 'scramble' ? '🔤' : '🧩'}
           </motion.div>
 
           {/* Title */}

@@ -45,7 +45,7 @@ export interface ActivityData {
   worldId: string
   name: string
   description: string
-  type: 'quiz' | 'memory' | 'dragdrop' | 'matching' | 'puzzle'
+  type: 'quiz' | 'memory' | 'dragdrop' | 'matching' | 'puzzle' | 'scramble'
   emoji: string
   difficulty: number
   xpReward: number
@@ -65,6 +65,7 @@ export interface QuestionData {
   activityId: string
   question: string
   imageHint?: string
+  hint?: string
   options: string[]
   correctAnswer: string
   explanation?: string

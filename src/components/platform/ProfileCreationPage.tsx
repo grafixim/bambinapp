@@ -109,25 +109,28 @@ export function ProfileCreationPage() {
           transition={{ delay: 0.3 }}
           className="mb-6"
         >
-          <p className="text-sm font-bold text-muted-foreground mb-3">Choisis ton avatar :</p>
+          <p className="text-sm font-bold text-muted-foreground mb-3 float-label">✨ Choisis ton avatar :</p>
           <div className="stagger-in grid grid-cols-4 sm:grid-cols-6 gap-3 max-w-lg mx-auto">
             {AVATARS.map((avatar, i) => (
               <motion.button
                 key={avatar.seed}
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
+                initial={{ scale: 0, rotate: -15 }}
+                animate={{ scale: 1, rotate: 0 }}
                 transition={{ delay: 0.4 + i * 0.05, type: 'spring', stiffness: 300 }}
-                whileHover={{ scale: 1.15 }}
+                whileHover={{ scale: 1.15, y: -4 }}
                 whileTap={{ scale: 0.9 }}
                 onClick={() => setSelectedAvatar(avatar)}
-                className={`relative p-3 rounded-xl transition-all duration-200 ${
+                className={`relative p-3 rounded-xl transition-all duration-300 overflow-hidden ${
                   selectedAvatar.seed === avatar.seed
-                    ? 'bg-gradient-to-br from-coral to-pink shadow-lg ring-2 ring-coral scale-105'
-                    : 'bg-white/80 hover:bg-white shadow-md'
+                    ? 'bg-gradient-to-br from-coral to-pink shadow-lg ring-2 ring-coral scale-105 pulse-shadow'
+                    : 'bg-white/80 hover:bg-white shadow-md hover:shadow-lg'
                 }`}
               >
-                <span className="text-3xl sm:text-4xl">{avatar.emoji}</span>
-                <span className="block text-[10px] mt-1 font-medium text-muted-foreground truncate">
+                {selectedAvatar.seed === avatar.seed && (
+                  <div className="absolute inset-0 badge-shine rounded-xl" />
+                )}
+                <span className="text-3xl sm:text-4xl relative z-10">{avatar.emoji}</span>
+                <span className="block text-[10px] mt-1 font-medium text-muted-foreground truncate relative z-10">
                   {avatar.label}
                 </span>
               </motion.button>
@@ -137,16 +140,31 @@ export function ProfileCreationPage() {
 
         {/* Selected avatar preview */}
         <motion.div
+          layoutId="avatar-preview"
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
           transition={{ type: 'spring', stiffness: 200 }}
           className="mb-6"
         >
           <div className="inline-flex flex-col items-center">
-            <div className="glass-card w-24 h-24 rounded-full bg-gradient-to-br from-lime/30 to-sky/30 flex items-center justify-center shadow-xl mb-2">
-              <span className="text-6xl bounce-in">{selectedAvatar.emoji}</span>
-            </div>
-            <span className="text-sm font-bold text-muted-foreground">{selectedAvatar.label}</span>
+            <motion.div
+              key={selectedAvatar.seed}
+              className="glass-card w-28 h-28 rounded-full bg-gradient-to-br from-lime/30 to-sky/30 flex items-center justify-center shadow-xl mb-2 avatar-glow"
+              initial={{ rotate: -10, scale: 0.8 }}
+              animate={{ rotate: 0, scale: 1 }}
+              transition={{ type: 'spring', stiffness: 300, damping: 15 }}
+            >
+              <span className="text-7xl">{selectedAvatar.emoji}</span>
+            </motion.div>
+            <motion.span
+              key={`label-${selectedAvatar.seed}`}
+              className="text-sm font-bold text-muted-foreground"
+              initial={{ y: 10, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ duration: 0.3 }}
+            >
+              {selectedAvatar.label}
+            </motion.span>
           </div>
         </motion.div>
 

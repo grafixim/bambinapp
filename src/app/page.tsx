@@ -17,6 +17,7 @@ import { SettingsModal } from '@/components/platform/SettingsModal'
 import { AchievementToast } from '@/components/platform/AchievementToast'
 import { XPPopup } from '@/components/platform/XPPopup'
 import { TutorialOverlay } from '@/components/platform/TutorialOverlay'
+import { LoadingScreen } from '@/components/platform/LoadingScreen'
 import { useEffect, useState, useCallback, useRef } from 'react'
 
 // Educational tips that change every 5 seconds
@@ -40,16 +41,26 @@ export default function Home() {
   const largeText = useAppStore((s) => s.largeText)
   const highContrast = useAppStore((s) => s.highContrast)
   const reduceMotion = useAppStore((s) => s.reduceMotion)
+  const isLoading = useAppStore((s) => s.isLoading)
+  const [showLoading, setShowLoading] = useState(false)
 
   // Auto-seed on first visit
   useEffect(() => {
     fetch('/api/seed', { method: 'POST' }).catch(() => {})
   }, [])
 
+  // Show loading screen briefly on initial mount
+  useEffect(() => {
+    setShowLoading(true)
+    const timer = setTimeout(() => setShowLoading(false), 1800)
+    return () => clearTimeout(timer)
+  }, [])
+
   return (
     <div className={`min-h-screen flex flex-col ${largeText ? 'large-text' : ''} ${highContrast ? 'high-contrast' : ''} ${reduceMotion ? 'reduce-motion' : ''}`}>
       <a href="#main-content" className="skip-link">Aller au contenu principal</a>
-      <main id="main-content" className="flex-1 relative">
+      {showLoading && <LoadingScreen />}
+      <main id="main-content" className="flex-1 relative" style={{ visibility: showLoading ? 'hidden' : 'visible' }}>
         <TutorialOverlay />
         <SoundToggle />
         <SettingsModal />

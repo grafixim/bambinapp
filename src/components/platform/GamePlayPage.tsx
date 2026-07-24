@@ -7,6 +7,8 @@ import type { QuestionData, GameResult } from '@/types'
 import { MemoryGame } from './games/MemoryGame'
 import { DragDropGame } from './games/DragDropGame'
 import { MatchingGame } from './games/MatchingGame'
+import { HintButton, HintCard } from './games/HintButton'
+import { ScrambleGame } from './games/ScrambleGame'
 import { GameTutorial } from './GameTutorial'
 import { playCorrect, playWrong, playWin, playClick, playLevelUp, initAudio } from '@/lib/sounds'
 
@@ -32,6 +34,7 @@ export function GamePlayPage() {
   const [lastResult, setLastResult] = useState<GameResult | null>(null)
   const [totalMoves, setTotalMoves] = useState(0)
   const [showTutorial, setShowTutorial] = useState(false)
+  const [hintedQuestions, setHintedQuestions] = useState<number[]>([])
 
   // Init audio context on mount
   useEffect(() => { initAudio() }, [])
@@ -204,6 +207,7 @@ export function GamePlayPage() {
           setSelectedAnswer(null)
           setShowExplanation(false)
           setTotalMoves(0)
+          setHintedQuestions([])
           // Re-shuffle by re-fetching
           const fetchQ = async () => {
             try {
@@ -293,6 +297,19 @@ export function GamePlayPage() {
             </div>
           )}
 
+          {/* Hint badge counter */}
+          {isQuiz && questions.filter((q) => q.hint).length > 0 && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="flex items-center gap-1"
+            >
+              <span className="text-xs font-medium px-2 py-0.5 rounded-full" style={{ backgroundColor: `${color}15`, color }}>
+                💡 {questions.filter((q) => q.hint && !hintedQuestions.includes(questions.indexOf(q))).length} indices disponibles
+              </span>
+            </motion.div>
+          )}
+
           {/* Streak indicator */}
           {isQuiz && streak > 1 && (
             <motion.div
@@ -322,8 +339,10 @@ export function GamePlayPage() {
             currentQuestion={questions[currentIndex]}
             isCorrect={selectedAnswer === questions[currentIndex]?.correctAnswer}
             streak={streak}
+            hintedQuestions={hintedQuestions}
             onAnswer={handleAnswer}
             onNext={handleNext}
+            onHintReveal={(qIndex) => setHintedQuestions((prev) => [...prev, qIndex])}
           />
         )}
         {gameType === 'memory' && (
@@ -362,6 +381,15 @@ export function GamePlayPage() {
             onFinish={handleGameFinish}
           />
         )}
+        {gameType === 'scramble' && (
+          <ScrambleGame
+            questions={questions}
+            color={color}
+            emoji={currentActivity.emoji}
+            activityName={currentActivity.name}
+            onFinish={handleGameFinish}
+          />
+        )}
       </div>
     </div>
   )
@@ -371,7 +399,7 @@ export function GamePlayPage() {
 
 function QuizEngine({
   questions, currentIndex, selectedAnswer, showExplanation, color,
-  currentQuestion, isCorrect, streak, onAnswer, onNext
+  currentQuestion, isCorrect, streak, hintedQuestions, onAnswer, onNext, onHintReveal
 }: {
   questions: QuestionData[]
   currentIndex: number
@@ -381,8 +409,10 @@ function QuizEngine({
   currentQuestion: QuestionData
   isCorrect: boolean
   streak: number
+  hintedQuestions: number[]
   onAnswer: (answer: string) => void
   onNext: () => void
+  onHintReveal: (qIndex: number) => void
 }) {
   // Determine answer card class based on state
   const getAnswerCardClass = (option: string, optionIndex: number) => {
@@ -437,6 +467,24 @@ function QuizEngine({
             </motion.div>
           )}
         </div>
+
+        {/* Hint system */}
+        {currentQuestion.hint && (
+          <div>
+            {hintedQuestions.includes(currentIndex) ? (
+              <HintCard hint={currentQuestion.hint} color={color} />
+            ) : (
+              <HintButton
+                hint={currentQuestion.hint}
+                cost={hintedQuestions.length === 0 ? 3 : 5}
+                revealed={false}
+                onReveal={() => onHintReveal(currentIndex)}
+                disabled={!!selectedAnswer}
+                color={color}
+              />
+            )}
+          </div>
+        )}
 
         {/* Options with left border color coding */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

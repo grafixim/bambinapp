@@ -32,7 +32,7 @@ const seedRand = (seed: number) => {
 const COLORS = ['#FF6B6B', '#FFD93D', '#4D96FF', '#6BCB77', '#9B59B6', '#FF85A1']
 const particles = Array.from({ length: 20 }, (_, i) => ({
   id: i,
-  size: 4 + seedRand(i + 1) * 8,
+  size: `${Math.round(4 + seedRand(i + 1) * 8)}px`,
   left: seedRand(i + 11) * 100,
   delay: seedRand(i + 21) * 15,
   duration: 10 + seedRand(i + 31) * 20,
@@ -46,7 +46,7 @@ const starFieldDots = Array.from({ length: 40 }, (_, i) => ({
   top: seedRand(i + 200) * 100,
   delay: seedRand(i + 300) * 5,
   duration: 2 + seedRand(i + 400) * 4,
-  size: 1 + seedRand(i + 500) * 2,
+  size: `${Math.max(1, Math.round(1 + seedRand(i + 500) * 2))}px`,
 }))
 
 // Stats to show below CTA

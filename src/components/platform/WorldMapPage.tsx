@@ -426,13 +426,20 @@ export function WorldMapPage() {
         <AnimatePresence>
         {showDailyBonus && currentChild && (
           <motion.div
+            key="daily-bonus"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: 0.3 }}
             className="fixed inset-0 z-[95] flex items-center justify-center px-4"
+            onClick={(e) => { if (e.target === e.currentTarget) setShowDailyBonus(false) }}
           >
-            <div className="absolute inset-0 bg-black/30 backdrop-blur-sm" onClick={() => setShowDailyBonus(false)} />
+            <motion.div
+              className="absolute inset-0 bg-black/30 backdrop-blur-sm"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+            />
             <motion.div
               initial={{ scale: 0.5, y: 40, opacity: 0 }}
               animate={{ scale: 1, y: 0, opacity: 1 }}
@@ -460,14 +467,12 @@ export function WorldMapPage() {
                     <div className="text-lg font-black text-orange">+10</div>
                   </div>
                 </div>
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
+                <button
                   onClick={handleCollectDailyBonus}
-                  className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-sun to-orange text-white font-black text-lg shadow-lg hover:shadow-xl transition-shadow squish"
+                  className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-sun to-orange text-white font-black text-lg shadow-lg hover:shadow-xl hover:scale-[1.03] active:scale-[0.97] transition-all duration-200 squish cursor-pointer"
                 >
                   ✨ Collecter !
-                </motion.button>
+                </button>
               </div>
             </motion.div>
           </motion.div>

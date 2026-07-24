@@ -64,6 +64,7 @@ interface AppState {
   // Shop
   purchasedItems: string[]
   purchaseItem: (itemId: string, cost: number) => boolean
+  spendCoins: (amount: number) => boolean
 
   // Accessibility
   largeText: boolean
@@ -201,6 +202,13 @@ export const useAppStore = create<AppState>()(
           purchasedItems: [...purchased, itemId],
           currentChild: { ...child, coins: child.coins - cost },
         })
+        return true
+      },
+      spendCoins: (amount) => {
+        const child = get().currentChild
+        if (!child) return false
+        if (child.coins < amount) return false
+        set({ currentChild: { ...child, coins: child.coins - amount } })
         return true
       },
 

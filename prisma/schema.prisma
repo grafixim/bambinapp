@@ -76,6 +76,7 @@ model ActivityQuestion {
   activityId String
   question   String
   imageHint  String?
+  hint       String?
   options    String   // JSON array of options
   correctAnswer String // correct answer
   explanation  String?
