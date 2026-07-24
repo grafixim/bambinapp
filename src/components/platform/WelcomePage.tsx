@@ -88,15 +88,16 @@ function CountUpNumber({ target, duration = 2000 }: { target: number; duration?:
 
 export function WelcomePage() {
   const navigate = useAppStore((s) => s.navigate)
+  const [mounted, setMounted] = useState(false)
 
   // Init audio on mount
-  useEffect(() => { initAudio() }, [])
+  useEffect(() => { initAudio(); setMounted(true) }, [])
 
   return (
     <div className="animated-bg gradient-mesh page-enter min-h-screen flex flex-col items-center justify-center px-4 py-8 relative overflow-hidden">
-      {/* Star field background */}
+      {/* Star field background - client only to avoid hydration mismatch */}
       <div className="star-field">
-        {starFieldDots.map((dot) => (
+        {mounted && starFieldDots.map((dot) => (
           <div
             key={dot.id}
             className="star-field-dot"
@@ -117,9 +118,9 @@ export function WelcomePage() {
       <div className="morph-blob parallax-blob" style={{ top: '60%', right: '5%', background: 'linear-gradient(135deg, rgba(77,150,255,0.12), rgba(107,203,119,0.12))', animationDelay: '-3s', width: '250px', height: '250px' }} />
       <div className="morph-blob parallax-blob" style={{ bottom: '10%', left: '30%', background: 'linear-gradient(135deg, rgba(255,217,61,0.1), rgba(155,89,182,0.1))', animationDelay: '-5s', width: '200px', height: '200px' }} />
 
-      {/* Floating background emojis */}
+      {/* Floating background emojis - client only */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        {floatingEmojis.map((emoji, i) => (
+        {mounted && floatingEmojis.map((emoji, i) => (
           <div
             key={i}
             className="float-element absolute text-2xl sm:text-3xl opacity-20 select-none trail-effect"
@@ -134,9 +135,9 @@ export function WelcomePage() {
         ))}
       </div>
 
-      {/* Particle background */}
+      {/* Particle background - client only */}
       <div className="particles-bg">
-        {particles.map((p) => (
+        {mounted && particles.map((p) => (
           <div
             key={p.id}
             className="particle"
