@@ -1316,3 +1316,26 @@ Stage Summary:
   - /src/app/page.tsx - simplified to mounted state check (no dynamic import)
   - /src/components/BambinApp.tsx - removed LoadingScreen and TutorialOverlay imports/renders
   - /src/components/platform/ProfileCreationPage.tsx - replaced shadcn Button with plain HTML button, removed motion.div wrapper
+
+---
+Task ID: 2-local-install-package
+Agent: Main Developer
+Task: Create production-ready local installation package for children's PC
+
+Work Log:
+- Removed `output: "standalone"` from next.config.ts to simplify deployment (no file copying needed)
+- Fixed package.json scripts: build is now just `next build`, start is `next start -p 3000`, added `start:dev`
+- Rewrote install.bat (Windows): checks Node.js >=18, npm install, prisma generate, db push, build. No Unix commands.
+- Rewrote start.bat (Windows): shows URL, opens browser after 5s, runs `npx next start -p 3000`
+- Rewrote install.sh (Mac/Linux): same steps with colors, checks node/bun
+- Rewrote start.sh (Mac/Linux): detects OS for browser open, runs `npx next start -p 3000`
+- Created .env.example with DATABASE_URL template
+- Generated bun.lock for reproducible installs
+- Created BambinApp-install.tar.gz (285KB) with all necessary files (no node_modules, no .next)
+- Package includes: src/, prisma/, public/, db/, package.json, bun.lock, config files, install/start scripts
+
+Stage Summary:
+- Package location: /tmp/BambinApp-install.tar.gz (285KB)
+- Installation on PC: extract zip → double-click install.bat (Windows) or run install.sh (Mac/Linux) → double-click start.bat
+- Only requirement: Node.js 18+ (installed from nodejs.org)
+- All scripts use npm/npx (no bun dependency on target machine)
