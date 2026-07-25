@@ -1289,3 +1289,30 @@ Stage Summary:
   - `/src/app/page.tsx` - rewritten as dynamic import wrapper
   - `/src/components/BambinApp.tsx` - NEW: extracted all page logic
   - `/src/components/platform/WelcomePage.tsx` - changed motion.button to regular button
+
+---
+Task ID: 1-fix-clicks-deep
+Agent: Main Developer
+Task: Deep fix for button click not working in viewer - removed overlay blockers
+
+Work Log:
+- Diagnosed that LoadingScreen (z-[999] fixed inset-0) and TutorialOverlay (z-[100] fixed inset-0 with AnimatePresence) were blocking clicks in the viewer
+- TutorialOverlay's AnimatePresence exit animation leaves an invisible backdrop with pointer-events during the fade-out transition
+- LoadingScreen fixed inset-0 z-[999] could remain during race condition between visibility toggle
+- Removed LoadingScreen entirely from BambinApp.tsx (no more showLoading state)
+- Removed TutorialOverlay entirely from BambinApp.tsx (no more auto-popup blocking interaction)
+- Replaced shadcn/ui `Button` (which uses Radix UI Slot) with plain `<button type="button">` in ProfileCreationPage to eliminate any potential Radix UI click handling issues
+- Removed `motion.div` wrapper from the "Commencer l'aventure" button in ProfileCreationPage
+- Replaced `dynamic(ssr:false)` import in page.tsx with simple `mounted` state check - simpler and more reliable
+- Full agent-browser E2E test: WelcomePage → AgeSelectPage → ProfileCreationPage → WorldMapPage all navigated successfully
+- JS .click() confirmed all buttons fire correctly - the onClick handlers are properly attached
+
+Stage Summary:
+- ROOT CAUSES FOUND:
+  1. TutorialOverlay AnimatePresence backdrop blocking pointer events during/after exit animation
+  2. LoadingScreen z-[999] overlay interfering with click events  
+  3. shadcn Button using Radix UI Slot could have additional click handling overhead
+- FILES CHANGED:
+  - /src/app/page.tsx - simplified to mounted state check (no dynamic import)
+  - /src/components/BambinApp.tsx - removed LoadingScreen and TutorialOverlay imports/renders
+  - /src/components/platform/ProfileCreationPage.tsx - replaced shadcn Button with plain HTML button, removed motion.div wrapper

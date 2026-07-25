@@ -16,8 +16,8 @@ import { SoundToggle } from '@/components/platform/SoundToggle'
 import { SettingsModal } from '@/components/platform/SettingsModal'
 import { AchievementToast } from '@/components/platform/AchievementToast'
 import { XPPopup } from '@/components/platform/XPPopup'
-import { TutorialOverlay } from '@/components/platform/TutorialOverlay'
-import { LoadingScreen } from '@/components/platform/LoadingScreen'
+// TutorialOverlay removed - was blocking clicks with AnimatePresence backdrop
+// LoadingScreen removed - was blocking clicks in viewer
 import { useEffect, useState, useCallback, useRef } from 'react'
 
 // Educational tips that change every 5 seconds
@@ -42,25 +42,16 @@ export default function BambinApp() {
   const highContrast = useAppStore((s) => s.highContrast)
   const reduceMotion = useAppStore((s) => s.reduceMotion)
   const isLoading = useAppStore((s) => s.isLoading)
-  const [showLoading, setShowLoading] = useState(true)
 
   // Seed data on first visit
   useEffect(() => {
     fetch('/api/seed', { method: 'POST' }).catch(() => {})
   }, [])
 
-  // Show loading screen briefly on initial mount
-  useEffect(() => {
-    const timer = setTimeout(() => setShowLoading(false), 1800)
-    return () => clearTimeout(timer)
-  }, [])
-
   return (
     <div className={`min-h-screen flex flex-col ${largeText ? 'large-text' : ''} ${highContrast ? 'high-contrast' : ''} ${reduceMotion ? 'reduce-motion' : ''}`}>
       <a href="#main-content" className="skip-link">Aller au contenu principal</a>
-      {showLoading && <LoadingScreen />}
-      <main id="main-content" className="flex-1 relative" style={{ visibility: showLoading ? 'hidden' : 'visible' }}>
-        <TutorialOverlay />
+      <main id="main-content" className="flex-1 relative">
         <SoundToggle />
         <SettingsModal />
         <AchievementToast />

@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useAppStore } from '@/lib/store'
 import { AVATARS } from '@/types'
-import { Button } from '@/components/ui/button'
+// Button removed - using plain HTML to avoid Radix UI click issues
 
 export function ProfileCreationPage() {
   const navigate = useAppStore((s) => s.navigate)
@@ -208,28 +208,22 @@ export function ProfileCreationPage() {
         </motion.div>
 
         {/* Create Button */}
-        <motion.div
-          initial={{ y: 20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.8 }}
+        <button
+          type="button"
+          onClick={handleCreate}
+          disabled={isLoading || !name.trim()}
+          className="magnetic-btn px-10 py-6 rounded-2xl bg-gradient-to-r from-coral to-pink text-white font-bold text-lg shadow-xl hover:shadow-2xl hover:scale-105 transition-all duration-300 disabled:opacity-50 disabled:scale-100 cursor-pointer"
         >
-          <Button
-            onClick={handleCreate}
-            disabled={isLoading || !name.trim()}
-            size="lg"
-            className="magnetic-btn px-10 py-6 rounded-2xl bg-gradient-to-r from-coral to-pink text-white font-bold text-lg shadow-xl hover:shadow-2xl hover:scale-105 transition-all duration-300 disabled:opacity-50 disabled:scale-100"
-          >
-            {isLoading ? (
-              <span className="flex items-center gap-2">
-                <span className="animate-spin">⏳</span> Création...
-              </span>
-            ) : (
-              <span className="flex items-center gap-2">
-                🚀 Commencer l&apos;aventure !
-              </span>
-            )}
-          </Button>
-        </motion.div>
+          {isLoading ? (
+            <span className="flex items-center gap-2">
+              <span className="animate-spin">⏳</span> Création...
+            </span>
+          ) : (
+            <span className="flex items-center gap-2">
+              🚀 Commencer l&apos;aventure !
+            </span>
+          )}
+        </button>
       </div>
     </div>
   )
