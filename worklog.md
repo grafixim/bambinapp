@@ -54,6 +54,49 @@ BambinApp is a Next.js 16 educational app for children (3-12 years) deployed on 
 - Sound effects system, confetti animations, XP/coins/stars rewards
 - Parent dashboard with progress tracking
 - Settings modal with accessibility options
+- TTS voice for quiz questions (auto-read + speaker button)
+
+### Task 3: PWA Conversion (Mobile/Tablet App)
+- **Status**: ✅ Completed & Deployed
+- **User Request**: "est possible de faire une version application mobile pour tablette enfant et telephone, si oui cette version doit être compatible avec le mode paysage et portrait"
+- **Implementation**:
+  1. **App Icons**: Generated custom AI icon (coral-to-sky gradient with game controller + stars) in 192x192 and 512x512 sizes using image-generation skill
+  2. **manifest.json**: Created PWA manifest with app name, icons, theme color (#FF6B6B), standalone display mode, orientation: "any" (supports both portrait & landscape)
+  3. **Service Worker (sw.js)**: Offline support with smart caching:
+     - Network-first for HTML navigation (cache fallback when offline)
+     - Cache-first for static assets (JS, CSS, fonts, images)
+     - Automatic cache versioning and cleanup
+  4. **usePWA hook**: Detects install state, online/offline status, and captures beforeinstallprompt event
+  5. **PWAInstallPrompt component**: Animated banner inviting users to install the app (A2HS - Add to Home Screen)
+  6. **PWALoadingIndicator**: Orange banner showing "Hors ligne — Tu peux continuer à jouer !" when offline
+  7. **Layout meta tags**: Added Apple touch icon, apple-mobile-web-app-capable, theme-color, viewport-fit=cover for notched devices
+  8. **Landscape tablet optimizations** in globals.css:
+     - Quiz: side-by-side question/options layout in landscape (`.quiz-landscape-layout`)
+     - Welcome page: compact mode for low-height landscape screens
+     - World map: 4-column grid in landscape
+     - Safe area insets for iPhone notch / Android navigation bar
+     - Standalone mode adjustments (hide install prompt when already installed)
+     - Larger touch targets (48px min) for tablet coarse pointers
+- **Commit**: `5a7a1b5` pushed to `grafixim/bambinapp` main → Vercel auto-deploys
+
+### Files Modified/Created
+- `public/icon-192.png`, `public/icon-512.png` (new - AI generated)
+- `public/manifest.json` (new)
+- `public/sw.js` (new - Service Worker)
+- `src/app/layout.tsx` (PWA meta tags, viewport)
+- `src/app/globals.css` (landscape CSS, safe area, standalone mode)
+- `src/lib/usePWA.ts` (new - PWA hook)
+- `src/components/platform/PWAInstallPrompt.tsx` (new - install banner + offline indicator)
+- `src/components/BambinApp.tsx` (added PWA components, safe-area footer)
+- `src/components/platform/GamePlayPage.tsx` (landscape quiz layout)
+- `src/components/platform/WelcomePage.tsx` (welcome-compact class)
+
+### How to Install on Tablet/Phone
+1. Open the Vercel URL in Chrome/Edge (Android) or Safari (iOS)
+2. Browser will show "Install" button or menu option "Add to Home screen"
+3. App appears on home screen with custom icon
+4. Opens in full-screen standalone mode (no browser chrome)
+5. Works offline after first visit
 
 ---
 
