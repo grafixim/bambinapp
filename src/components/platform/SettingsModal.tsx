@@ -15,6 +15,8 @@ export function SettingsModal() {
   const setHighContrast = useAppStore((s) => s.setHighContrast)
   const reduceMotion = useAppStore((s) => s.reduceMotion)
   const setReduceMotion = useAppStore((s) => s.setReduceMotion)
+  const voiceEnabled = useAppStore((s) => s.voiceEnabled)
+  const setVoiceEnabled = useAppStore((s) => s.setVoiceEnabled)
 
   // Sync with SoundToggle's localStorage on mount
   const [mounted, setMounted] = useState(false)
@@ -170,6 +172,25 @@ export function SettingsModal() {
                       <motion.div
                         className="absolute top-0.5 w-5 h-5 rounded-full bg-white shadow-md"
                         animate={{ left: reduceMotion ? '1.375rem' : '0.125rem' }}
+                        transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+                      />
+                    </button>
+                  </div>
+
+                  {/* Voice / TTS Toggle */}
+                  <div className="flex items-center justify-between py-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-lg">🗣️</span>
+                      <span className="text-sm font-medium">Voix (lecture des questions)</span>
+                    </div>
+                    <button
+                      onClick={() => setVoiceEnabled(!voiceEnabled)}
+                      className={`relative w-11 h-6 rounded-full transition-colors duration-200 ${voiceEnabled ? 'bg-sky' : 'bg-gray-300'}`}
+                      aria-label={voiceEnabled ? 'Désactiver la voix' : 'Activer la voix'}
+                    >
+                      <motion.div
+                        className="absolute top-0.5 w-5 h-5 rounded-full bg-white shadow-md"
+                        animate={{ left: voiceEnabled ? '1.375rem' : '0.125rem' }}
                         transition={{ type: 'spring', stiffness: 500, damping: 30 }}
                       />
                     </button>

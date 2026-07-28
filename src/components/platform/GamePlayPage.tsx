@@ -12,6 +12,7 @@ import { HintButton, HintCard } from './games/HintButton'
 import { ScrambleGame } from './games/ScrambleGame'
 import { GameTutorial } from './GameTutorial'
 import { playCorrect, playWrong, playWin, playClick, playLevelUp, initAudio } from '@/lib/sounds'
+import { useTTS } from '@/lib/useTTS'
 
 export function GamePlayPage() {
   const currentActivity = useAppStore((s) => s.currentActivity)
@@ -401,6 +402,31 @@ function QuizEngine({
   onNext: () => void
   onHintReveal: (qIndex: number) => void
 }) {
+  const voiceEnabled = useAppStore((s) => s.voiceEnabled)
+  const { speak, stop, isSpeaking } = useTTS({ rate: 0.8, pitch: 1.1, lang: 'fr-FR' })
+
+  // Auto-read question when it changes
+  useEffect(() => {
+    if (!voiceEnabled || !currentQuestion) return
+    // Build text: question + options
+    const optionLabels = currentQuestion.options.map((opt, i) =>
+      `${String.fromCharCode(65 + i)} : ${opt}`
+    ).join('. ')
+    const fullText = `${currentQuestion.question}. ${optionLabels}`
+    // Small delay so the animation finishes first
+    const timer = setTimeout(() => speak(fullText), 400)
+    return () => {
+      clearTimeout(timer)
+      stop()
+    }
+  }, [currentIndex])
+
+  // Speak explanation after answer
+  useEffect(() => {
+    if (!voiceEnabled || !showExplanation || !currentQuestion.explanation) return
+    const prefix = isCorrect ? 'Bravo ! ' : 'Pas tout à fait. '
+    speak(prefix + currentQuestion.explanation)
+  }, [showExplanation, isCorrect, voiceEnabled, currentQuestion, speak])
   // Determine answer card class based on state
   const getAnswerCardClass = (option: string, optionIndex: number) => {
     let base = 'answer-card rounded-xl p-4 text-left transition-all duration-200 font-medium shadow-md hover:shadow-lg bg-white border-2 border-transparent'
@@ -440,9 +466,39 @@ function QuizEngine({
           <div className="inline-block px-3 py-1 rounded-full text-xs font-bold mb-3 magic-sparkle" style={{ backgroundColor: `${color}15`, color }}>
             Question {currentIndex + 1} sur {questions.length}
           </div>
-          <h2 className="text-xl sm:text-2xl font-black leading-relaxed">
-            {currentQuestion.question}
-          </h2>
+          <div className="flex items-start justify-center gap-3">
+            <h2 className="text-xl sm:text-2xl font-black leading-relaxed">
+              {currentQuestion.question}
+            </h2>
+            {/* Speaker button to re-read question */}
+            {voiceEnabled && (
+              <motion.button
+                whileTap={{ scale: 0.85 }}
+                onClick={() => {
+                  stop()
+                  const optionLabels = currentQuestion.options.map((opt, i) =>
+                    `${String.fromCharCode(65 + i)} : ${opt}`
+                  ).join('. ')
+                  speak(`${currentQuestion.question}. ${optionLabels}`)
+                }}
+                className="shrink-0 mt-1 w-9 h-9 rounded-full flex items-center justify-center text-lg transition-all hover:scale-110 active:scale-90 shadow-md border border-border/50"
+                style={{ backgroundColor: isSpeaking ? `${color}20` : `${color}10` }}
+                aria-label={isSpeaking ? 'Arrêter la lecture' : 'Écouter la question'}
+                title={isSpeaking ? 'Arrêter' : 'Écouter la question'}
+              >
+                {isSpeaking ? (
+                  <motion.span
+                    animate={{ scale: [1, 1.2, 1] }}
+                    transition={{ duration: 0.8, repeat: Infinity }}
+                  >
+                    🔊
+                  </motion.span>
+                ) : (
+                  <span>🗣️</span>
+                )}
+              </motion.button>
+            )}
+          </div>
           {currentQuestion.imageHint && (
             <motion.div
               initial={{ scale: 0 }}

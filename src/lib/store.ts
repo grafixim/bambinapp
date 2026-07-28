@@ -73,6 +73,8 @@ interface AppState {
   setHighContrast: (v: boolean) => void
   reduceMotion: boolean
   setReduceMotion: (v: boolean) => void
+  voiceEnabled: boolean
+  setVoiceEnabled: (v: boolean) => void
 
   // Tutorial
   showTutorial: boolean
@@ -104,6 +106,7 @@ const initialState = {
   largeText: false,
   highContrast: false,
   reduceMotion: false,
+  voiceEnabled: true,
   showTutorial: false,
 }
 
@@ -213,6 +216,8 @@ export const useAppStore = create<AppState>()(
       highContrast: false,
       setHighContrast: (v) => set({ highContrast: v }),
       setReduceMotion: (v) => set({ reduceMotion: v }),
+      voiceEnabled: true,
+      setVoiceEnabled: (v) => set({ voiceEnabled: v }),
       setShowTutorial: (show) => set({ showTutorial: show }),
 
       resetApp: () => set(initialState),
@@ -227,6 +232,7 @@ export const useAppStore = create<AppState>()(
         largeText: state.largeText,
         highContrast: state.highContrast,
         reduceMotion: state.reduceMotion,
+        voiceEnabled: state.voiceEnabled,
       }),
     }
   )
