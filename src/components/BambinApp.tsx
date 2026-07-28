@@ -16,6 +16,7 @@ import { SoundToggle } from '@/components/platform/SoundToggle'
 import { SettingsModal } from '@/components/platform/SettingsModal'
 import { AchievementToast } from '@/components/platform/AchievementToast'
 import { XPPopup } from '@/components/platform/XPPopup'
+import { PWAInstallPrompt, PWALoadingIndicator } from '@/components/platform/PWAInstallPrompt'
 // TutorialOverlay removed - was blocking clicks with AnimatePresence backdrop
 // LoadingScreen removed - was blocking clicks in viewer
 import { useEffect, useState, useCallback, useRef } from 'react'
@@ -74,6 +75,8 @@ export default function BambinApp() {
         <AchievementToast />
         <XPPopup />
         <Confetti />
+        <PWALoadingIndicator />
+        <PWAInstallPrompt />
         {currentView === 'welcome' && <WelcomePage />}
         {currentView === 'age-select' && <AgeSelectPage />}
         {currentView === 'create-profile' && <ProfileCreationPage />}
@@ -85,7 +88,7 @@ export default function BambinApp() {
         {currentView === 'shop' && <ShopPage />}
         {currentView === 'leaderboard' && <LeaderboardPage />}
       </main>
-      <footer className="mt-auto relative overflow-hidden">
+      <footer className="mt-auto relative overflow-hidden pwa-safe-bottom">
         {/* Rainbow gradient top border */}
         <div className="absolute top-0 left-0 right-0 h-1" style={{
           background: 'linear-gradient(90deg, #FF6B6B, #FFD93D, #6BCB77, #4D96FF, #9B59B6, #FF85A1, #2EC4B6, #FF6B6B)',

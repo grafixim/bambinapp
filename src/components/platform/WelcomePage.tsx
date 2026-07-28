@@ -94,7 +94,7 @@ export function WelcomePage() {
   useEffect(() => { initAudio(); setMounted(true) }, [])
 
   return (
-    <div className="animated-bg gradient-mesh page-enter min-h-screen flex flex-col items-center justify-center px-4 py-8 relative overflow-hidden">
+    <div className="animated-bg gradient-mesh page-enter min-h-screen flex flex-col items-center justify-center px-4 py-8 relative overflow-hidden welcome-compact">
       {/* Star field background - client only to avoid hydration mismatch */}
       <div className="star-field">
         {mounted && starFieldDots.map((dot) => (
