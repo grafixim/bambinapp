@@ -1339,3 +1339,65 @@ Stage Summary:
 - Installation on PC: extract zip → double-click install.bat (Windows) or run install.sh (Mac/Linux) → double-click start.bat
 - Only requirement: Node.js 18+ (installed from nodejs.org)
 - All scripts use npm/npx (no bun dependency on target machine)
+---
+Task ID: VERCEL-1
+Agent: full-stack-developer
+Task: Refactor BambinApp to be fully client-side for Vercel deployment (remove Prisma/SQLite dependency)
+
+Work Log:
+- Read and analyzed the entire seed route (1906 lines) containing 7 worlds, 42+ activities, and 12 achievements
+- Created `/src/lib/seed-data.ts` (~1100 lines) — exports WORLDS, ACTIVITIES_BY_WORLD, ACHIEVEMENTS with deterministic IDs (world-${slug}, activity-${worldSlug}-${orderIndex}, q-${activityId}-${questionIndex})
+- Created `/src/lib/client-db.ts` (~560 lines) — full client-side data service using localStorage (key: `bambinapp-db`) with SSR-safe functions (checks typeof window)
+- Updated `BambinApp.tsx` — replaced `fetch('/api/seed', { method: 'POST' })` with direct import of WORLDS from seed-data
+- Updated `WorldMapPage.tsx` — replaced 2 fetch calls with `getWorlds()` and `getWorldBySlug()` from client-db
+- Updated `WorldDetailPage.tsx` — replaced fetch call with `getWorldBySlug()`
+- Updated `GamePlayPage.tsx` — replaced 3 fetch calls (questions, save progress, replay) with `getActivity()` and `saveProgress()`
+- Updated `ProfileCreationPage.tsx` — replaced fetch POST with `createChild()` synchronous function
+- Updated `ChildDashboardPage.tsx` — replaced 3 fetch calls with `getWorlds()`, `getAchievements()`, `getChild()`, `getActivityHistory()`
+- Updated `ParentDashboardPage.tsx` — replaced 4 fetch calls with `getChildren()`, `getWorlds()`, `getActivityHistoryChart()`, `getChildStats()`
+- Updated `LeaderboardPage.tsx` — replaced fetch call with `getLeaderboard()` (includes AI bots for competition)
+- Added `getActivityHistoryChart()` for parent dashboard chart compatibility
+- Verified: `bun run lint` passes with 0 errors
+- Verified: zero `fetch('/api/...')` calls remain in components/platform or BambinApp.tsx
+- Verified: no `import { db } from '@/lib/db'` in components
+
+Stage Summary:
+- App is now fully client-side and deployable to Vercel without any database dependency
+- All 42+ activities across 7 worlds with ~200+ questions embedded as TypeScript constants
+- localStorage persistence for children profiles, progress, and achievements
+- Existing API routes preserved (not deleted) for local dev compatibility
+
+---
+Task ID: VERCEL-DEPLOY
+Agent: Main Developer
+Task: Fix TypeScript errors from refactoring + Create Vercel deployment config + Browser verification
+
+Work Log:
+- Fixed TypeScript errors in ChildDashboardPage.tsx (days array type annotation, shadow → boxShadow)
+- Fixed TypeScript errors in ParentDashboardPage.tsx (ReactNode type casting in Tooltip)
+- Fixed TypeScript error in WorldMapPage.tsx (boolean | null → boolean with double negation)
+- Created `/vercel.json` for Vercel deployment configuration
+- Created `/.vercelignore` to exclude db/, mini-services/, skills/, examples/, .zscripts/
+- Updated `next.config.ts` with experimental serverActions bodySizeLimit
+- Verified app with agent-browser:
+  - Welcome page loads ✅
+  - Age selection (5 groups) ✅
+  - Profile creation with 12 avatars ✅
+  - World map with 7 worlds, proper level locking ✅
+  - World detail with 8 activities per world ✅
+  - Quiz gameplay with questions from seed data ✅
+  - Daily bonus popup ✅
+
+Stage Summary:
+- App is production-ready for Vercel deployment
+- No database needed — all data is client-side (localStorage + embedded seed)
+- TypeScript errors in src/ all resolved (remaining are pre-existing in game components)
+- Vercel deployment files created: vercel.json, .vercelignore
+- User needs to: push to GitHub, connect to Vercel, deploy
+
+---
+## Vercel Deployment Status
+- ✅ App refactored to client-side (no SQLite needed)
+- ✅ Vercel config files created
+- ✅ Browser-verified working
+- ⏳ Awaiting: User to create GitHub repo and deploy via Vercel

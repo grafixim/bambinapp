@@ -1,0 +1,60 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Testing
+coverage/
+
+# Next.js
+.next/
+out/
+
+# Production
+build/
+
+# Misc
+.DS_Store
+*.pem
+.env
+.env*.local
+
+# Debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Vercel
+.vercel
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# Database (not needed on Vercel - using client-side localStorage)
+db/
+*.db
+*.db-journal
+
+# Prisma migrations (not needed on Vercel)
+prisma/migrations/
+
+# Mini services (not deployed)
+mini-services/
+
+# Skills (not deployed)
+skills/
+
+# Examples (not deployed)
+examples/
+
+# Z scripts (local dev only)
+.zscripts/
+
+# Tools
+tool-results/
+
+# Dev/install scripts
+JOUER.bat
+JOUER.sh
+BambinApp-install.zip

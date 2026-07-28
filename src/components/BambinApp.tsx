@@ -19,6 +19,8 @@ import { XPPopup } from '@/components/platform/XPPopup'
 // TutorialOverlay removed - was blocking clicks with AnimatePresence backdrop
 // LoadingScreen removed - was blocking clicks in viewer
 import { useEffect, useState, useCallback, useRef } from 'react'
+import { WORLDS } from '@/lib/seed-data'
+import type { WorldData } from '@/types'
 
 // Educational tips that change every 5 seconds
 const educationalTips = [
@@ -42,11 +44,26 @@ export default function BambinApp() {
   const highContrast = useAppStore((s) => s.highContrast)
   const reduceMotion = useAppStore((s) => s.reduceMotion)
   const isLoading = useAppStore((s) => s.isLoading)
+  const setWorlds = useAppStore((s) => s.setWorlds)
 
-  // Seed data on first visit
+  // Load worlds from embedded seed data on first visit
   useEffect(() => {
-    fetch('/api/seed', { method: 'POST' }).catch(() => {})
-  }, [])
+    const worldsData: WorldData[] = WORLDS.map((w) => ({
+      id: w.id,
+      name: w.name,
+      slug: w.slug,
+      description: w.description,
+      emoji: w.emoji,
+      color: w.color,
+      minAge: w.minAge,
+      maxAge: w.maxAge,
+      orderIndex: w.orderIndex,
+      unlockLevel: w.unlockLevel,
+      activityCount: 0,
+      completedCount: 0,
+    }))
+    setWorlds(worldsData)
+  }, [setWorlds])
 
   return (
     <div className={`min-h-screen flex flex-col ${largeText ? 'large-text' : ''} ${highContrast ? 'high-contrast' : ''} ${reduceMotion ? 'reduce-motion' : ''}`}>

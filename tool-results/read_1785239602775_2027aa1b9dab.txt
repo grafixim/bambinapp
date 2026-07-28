@@ -1,0 +1,708 @@
+     1→'use client'
+     2→
+     3→import { useState, useEffect, useCallback } from 'react'
+     4→import { motion, AnimatePresence } from 'framer-motion'
+     5→import { useAppStore } from '@/lib/store'
+     6→import type { QuestionData, GameResult } from '@/types'
+     7→import { MemoryGame } from './games/MemoryGame'
+     8→import { DragDropGame } from './games/DragDropGame'
+     9→import { MatchingGame } from './games/MatchingGame'
+    10→import { HintButton, HintCard } from './games/HintButton'
+    11→import { ScrambleGame } from './games/ScrambleGame'
+    12→import { GameTutorial } from './GameTutorial'
+    13→import { playCorrect, playWrong, playWin, playClick, playLevelUp, initAudio } from '@/lib/sounds'
+    14→
+    15→export function GamePlayPage() {
+    16→  const currentActivity = useAppStore((s) => s.currentActivity)
+    17→  const currentChild = useAppStore((s) => s.currentChild)
+    18→  const currentWorld = useAppStore((s) => s.currentWorld)
+    19→  const setShowConfetti = useAppStore((s) => s.setShowConfetti)
+    20→  const setCurrentActivity = useAppStore((s) => s.setCurrentActivity)
+    21→  const navigate = useAppStore((s) => s.navigate)
+    22→  const setToastMessage = useAppStore((s) => s.setToastMessage)
+    23→  const setIsLoading = useAppStore((s) => s.setIsLoading)
+    24→  const addXPPopup = useAppStore((s) => s.addXPPopup)
+    25→
+    26→  const [questions, setQuestions] = useState<QuestionData[]>([])
+    27→  const [currentIndex, setCurrentIndex] = useState(0)
+    28→  const [correctCount, setCorrectCount] = useState(0)
+    29→  const [streak, setStreak] = useState(0)
+    30→  const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null)
+    31→  const [showExplanation, setShowExplanation] = useState(false)
+    32→  const [loading, setLoading] = useState(true)
+    33→  const [gameFinished, setGameFinished] = useState(false)
+    34→  const [lastResult, setLastResult] = useState<GameResult | null>(null)
+    35→  const [totalMoves, setTotalMoves] = useState(0)
+    36→  const [showTutorial, setShowTutorial] = useState(false)
+    37→  const [hintedQuestions, setHintedQuestions] = useState<number[]>([])
+    38→
+    39→  // Init audio context on mount
+    40→  useEffect(() => { initAudio() }, [])
+    41→
+    42→  // Check if tutorial has been seen for this game type
+    43→  useEffect(() => {
+    44→    if (!currentActivity || loading) return
+    45→    const seen = JSON.parse(localStorage.getItem('kidtech-tutorials-seen') || '{}')
+    46→    if (!seen[currentActivity.type]) {
+    47→      setShowTutorial(true)
+    48→    }
+    49→  }, [currentActivity, loading])
+    50→
+    51→  const handleDismissTutorial = useCallback(() => {
+    52→    setShowTutorial(false)
+    53→    if (currentActivity) {
+    54→      const seen = JSON.parse(localStorage.getItem('kidtech-tutorials-seen') || '{}')
+    55→      seen[currentActivity.type] = true
+    56→      localStorage.setItem('kidtech-tutorials-seen', JSON.stringify(seen))
+    57→    }
+    58→  }, [currentActivity])
+    59→
+    60→  // Fetch questions
+    61→  useEffect(() => {
+    62→    if (!currentActivity) return
+    63→    const fetchQuestions = async () => {
+    64→      setLoading(true)
+    65→      try {
+    66→        const res = await fetch(`/api/activities/${currentActivity.id}`)
+    67→        if (res.ok) {
+    68→          const data = await res.json()
+    69→          const qs: QuestionData[] = (data.questions || []).map((q: any) => ({
+    70→            ...q,
+    71→            options: JSON.parse(q.options),
+    72→          }))
+    73→          setQuestions(qs)
+    74→        }
+    75→      } catch (e) {
+    76→        console.error('Failed to fetch questions:', e)
+    77→        setToastMessage('Erreur de chargement')
+    78→      } finally {
+    79→        setLoading(false)
+    80→      }
+    81→    }
+    82→    fetchQuestions()
+    83→  }, [currentActivity, setToastMessage])
+    84→
+    85→  // Generic finish handler for all game types
+    86→  const handleGameFinish = useCallback((score: number, matched: number) => {
+    87→    if (!currentChild || !currentActivity || gameFinished) return
+    88→
+    89→    setCorrectCount(matched)
+    90→    const starsEarned = score >= 90 ? 3 : score >= 70 ? 2 : score >= 50 ? 1 : 0
+    91→    const xpGained = Math.round(currentActivity.xpReward * (score / 100))
+    92→    const coinsGained = Math.round(currentActivity.coinsReward * (score / 100))
+    93→
+    94→    const result: GameResult = {
+    95→      activityId: currentActivity.id,
+    96→      score,
+    97→      starsEarned,
+    98→      xpGained: Math.max(xpGained, starsEarned > 0 ? currentActivity.xpReward / 3 : 0),
+    99→      coinsGained: Math.max(coinsGained, starsEarned > 0 ? currentActivity.coinsReward / 3 : 0),
+   100→      completed: score >= 60,
+   101→    }
+   102→
+   103→    setLastResult(result)
+   104→    setGameFinished(true)
+   105→
+   106→    // Show XP popups
+   107→    addXPPopup(result.xpGained, 'xp')
+   108→    addXPPopup(result.coinsGained, 'coins')
+   109→    if (result.starsEarned > 0) addXPPopup(result.starsEarned, 'stars')
+   110→
+   111→    if (starsEarned >= 2) {
+   112→      setShowConfetti(true)
+   113→      playWin()
+   114→      if (starsEarned === 3) playLevelUp()
+   115→    } else if (score >= 60) {
+   116→      playCorrect()
+   117→    } else {
+   118→      playWrong()
+   119→    }
+   120→
+   121→    // Save progress to backend
+   122→    try {
+   123→      setIsLoading(true)
+   124→      fetch('/api/progress', {
+   125→        method: 'POST',
+   126→        headers: { 'Content-Type': 'application/json' },
+   127→        body: JSON.stringify({
+   128→          childId: currentChild.id,
+   129→          activityId: currentActivity.id,
+   130→          score,
+   131→          starsEarned,
+   132→        }),
+   133→      }).finally(() => setIsLoading(false))
+   134→    } catch {
+   135→      setIsLoading(false)
+   136→    }
+   137→  }, [currentChild, currentActivity, gameFinished, setShowConfetti, setIsLoading])
+   138→
+   139→  // Quiz-specific handlers
+   140→  const handleAnswer = useCallback((answer: string) => {
+   141→    if (selectedAnswer || !questions[currentIndex]) return
+   142→    setSelectedAnswer(answer)
+   143→    setShowExplanation(true)
+   144→
+   145→    const isCorrect = answer === questions[currentIndex].correctAnswer
+   146→    if (isCorrect) {
+   147→      setCorrectCount((c) => c + 1)
+   148→      setStreak((s) => s + 1)
+   149→    } else {
+   150→      setStreak(0)
+   151→    }
+   152→  }, [selectedAnswer, questions, currentIndex])
+   153→
+   154→  const handleNext = useCallback(() => {
+   155→    if (currentIndex < questions.length - 1) {
+   156→      setCurrentIndex((i) => i + 1)
+   157→      setSelectedAnswer(null)
+   158→      setShowExplanation(false)
+   159→    } else {
+   160→      // Quiz finished - calculate score
+   161→      const finalScore = correctCount > 0 ? Math.round((correctCount / questions.length) * 100) : 0
+   162→      handleGameFinish(finalScore, correctCount)
+   163→    }
+   164→  }, [currentIndex, questions.length, correctCount, handleGameFinish])
+   165→
+   166→  if (!currentActivity || !currentWorld) {
+   167→    navigate('world-map')
+   168→    return null
+   169→  }
+   170→
+   171→  const color = currentWorld.color
+   172→  const gameType = currentActivity.type
+   173→  const isQuiz = gameType === 'quiz'
+   174→  const progressPercent = isQuiz && questions.length > 0
+   175→    ? ((currentIndex + (selectedAnswer ? 1 : 0)) / questions.length) * 100
+   176→    : 0
+   177→
+   178→  if (loading) {
+   179→    return (
+   180→      <div className="min-h-screen flex flex-col items-center justify-center" style={{ background: `linear-gradient(180deg, ${color}08, white 30%)` }}>
+   181→        <motion.div animate={{ rotate: 360 }} transition={{ duration: 2, repeat: Infinity, ease: 'linear' }} className="text-6xl mb-4">
+   182→          {currentActivity.emoji}
+   183→        </motion.div>
+   184→        <motion.p animate={{ opacity: [0.5, 1, 0.5] }} transition={{ duration: 1.5, repeat: Infinity }} className="text-muted-foreground font-medium">
+   185→          Chargement...
+   186→        </motion.p>
+   187→      </div>
+   188→    )
+   189→  }
+   190→
+   191→  if (gameFinished && lastResult) {
+   192→    return (
+   193→      <GameResultView
+   194→        result={lastResult}
+   195→        activityName={currentActivity.name}
+   196→        activityEmoji={currentActivity.emoji}
+   197→        totalQuestions={isQuiz ? questions.length : questions.length}
+   198→        correctCount={correctCount}
+   199→        color={color}
+   200→        streak={streak}
+   201→        onReplay={() => {
+   202→          setGameFinished(false)
+   203→          setLastResult(null)
+   204→          setCurrentIndex(0)
+   205→          setCorrectCount(0)
+   206→          setStreak(0)
+   207→          setSelectedAnswer(null)
+   208→          setShowExplanation(false)
+   209→          setTotalMoves(0)
+   210→          setHintedQuestions([])
+   211→          // Re-shuffle by re-fetching
+   212→          const fetchQ = async () => {
+   213→            try {
+   214→              const res = await fetch(`/api/activities/${currentActivity.id}`)
+   215→              if (res.ok) {
+   216→                const data = await res.json()
+   217→                setQuestions((data.questions || []).map((q: any) => ({ ...q, options: JSON.parse(q.options) })))
+   218→              }
+   219→            } catch {}
+   220→          }
+   221→          fetchQ()
+   222→        }}
+   223→        onBack={() => { setCurrentActivity(null); navigate('world-detail') }}
+   224→        onNextWorld={() => { setCurrentActivity(null); navigate('world-map') }}
+   225→      />
+   226→    )
+   227→  }
+   228→
+   229→  if (questions.length === 0) {
+   230→    return (
+   231→      <div className="min-h-screen flex items-center justify-center">
+   232→        <div className="text-center">
+   233→          <span className="text-6xl block mb-4">🚧</span>
+   234→          <p className="text-muted-foreground">Aucune question disponible</p>
+   235→          <button onClick={() => navigate('world-detail')} className="mt-4 text-coral font-bold">← Retour</button>
+   236→        </div>
+   237→      </div>
+   238→    )
+   239→  }
+   240→
+   241→  return (
+   242→    <div className="page-enter min-h-screen flex flex-col" style={{ background: `linear-gradient(180deg, ${color}08, white 30%)` }}>
+   243→      {/* Game Tutorial Modal */}
+   244→      <AnimatePresence>
+   245→        {showTutorial && currentActivity && !loading && (
+   246→          <GameTutorial
+   247→            gameType={currentActivity.type}
+   248→            onStart={handleDismissTutorial}
+   249→            onSkip={handleDismissTutorial}
+   250→            color={color}
+   251→            activityName={currentActivity.name}
+   252→            emoji={currentActivity.emoji}
+   253→          />
+   254→        )}
+   255→      </AnimatePresence>
+   256→
+   257→      {/* Top bar */}
+   258→      <div className="sticky top-0 z-10 bg-white/90 backdrop-blur-sm border-b border-border">
+   259→        <div className="max-w-2xl mx-auto px-4 py-2">
+   260→          <div className="flex items-center justify-between mb-1">
+   261→            <button
+   262→              onClick={() => { setCurrentActivity(null); navigate('world-detail') }}
+   263→              className="text-sm text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1"
+   264→            >
+   265→              ← Retour
+   266→            </button>
+   267→            <span className="text-sm font-bold flex items-center gap-1.5" style={{ color }}>
+   268→              <span>{currentActivity.emoji}</span>
+   269→              <span className="hidden sm:inline">{currentActivity.name}</span>
+   270→              <span className="sm:hidden">{currentActivity.name.slice(0, 20)}…</span>
+   271→            </span>
+   272→            <div className="flex items-center gap-2">
+   273→              {/* Animated timer icon */}
+   274→              <span className="ticking-timer text-lg" title="Temps">⏱️</span>
+   275→              <span className="text-xs font-bold px-2 py-0.5 rounded-full uppercase" style={{ backgroundColor: `${color}20`, color }}>
+   276→                {gameType}
+   277→              </span>
+   278→            </div>
+   279→          </div>
+   280→          {/* Enhanced progress bar with gradient and glow */}
+   281→          {isQuiz && (
+   282→            <div className="flex items-center gap-3">
+   283→              <div className="flex-1 h-3 rounded-full bg-black/5 progress-bar-gradient overflow-hidden">
+   284→                <motion.div
+   285→                  className="h-full rounded-full shimmer-progress"
+   286→                  style={{ 
+   287→                    background: `linear-gradient(90deg, ${color}, ${color}cc, ${color})`,
+   288→                    width: `${progressPercent}%`,
+   289→                  }}
+   290→                  animate={{ width: `${progressPercent}%` }}
+   291→                  transition={{ duration: 0.5 }}
+   292→                />
+   293→              </div>
+   294→              <span className="text-xs font-bold shrink-0" style={{ color }}>
+   295→                {currentIndex + (selectedAnswer ? 1 : 0)}/{questions.length}
+   296→              </span>
+   297→            </div>
+   298→          )}
+   299→
+   300→          {/* Hint badge counter */}
+   301→          {isQuiz && questions.filter((q) => q.hint).length > 0 && (
+   302→            <motion.div
+   303→              initial={{ opacity: 0 }}
+   304→              animate={{ opacity: 1 }}
+   305→              className="flex items-center gap-1"
+   306→            >
+   307→              <span className="text-xs font-medium px-2 py-0.5 rounded-full" style={{ backgroundColor: `${color}15`, color }}>
+   308→                💡 {questions.filter((q) => q.hint && !hintedQuestions.includes(questions.indexOf(q))).length} indices disponibles
+   309→              </span>
+   310→            </motion.div>
+   311→          )}
+   312→
+   313→          {/* Streak indicator */}
+   314→          {isQuiz && streak > 1 && (
+   315→            <motion.div
+   316→              initial={{ opacity: 0, y: -10 }}
+   317→              animate={{ opacity: 1, y: 0 }}
+   318→              className="mt-1"
+   319→            >
+   320→              <div className="streak-fire">
+   321→                <span className="text-sm">🔥</span>
+   322→                <span className="text-xs font-bold text-coral">{streak} suite !</span>
+   323→                <span className="text-sm">✨</span>
+   324→              </div>
+   325→            </motion.div>
+   326→          )}
+   327→        </div>
+   328→      </div>
+   329→
+   330→      {/* Game area */}
+   331→      <div className="flex-1 flex items-center justify-center px-4 py-6">
+   332→        {isQuiz && (
+   333→          <QuizEngine
+   334→            questions={questions}
+   335→            currentIndex={currentIndex}
+   336→            selectedAnswer={selectedAnswer}
+   337→            showExplanation={showExplanation}
+   338→            color={color}
+   339→            currentQuestion={questions[currentIndex]}
+   340→            isCorrect={selectedAnswer === questions[currentIndex]?.correctAnswer}
+   341→            streak={streak}
+   342→            hintedQuestions={hintedQuestions}
+   343→            onAnswer={handleAnswer}
+   344→            onNext={handleNext}
+   345→            onHintReveal={(qIndex) => setHintedQuestions((prev) => [...prev, qIndex])}
+   346→          />
+   347→        )}
+   348→        {gameType === 'memory' && (
+   349→          <MemoryGame
+   350→            questions={questions}
+   351→            color={color}
+   352→            emoji={currentActivity.emoji}
+   353→            activityName={currentActivity.name}
+   354→            onFinish={handleGameFinish}
+   355→          />
+   356→        )}
+   357→        {gameType === 'dragdrop' && (
+   358→          <DragDropGame
+   359→            questions={questions}
+   360→            color={color}
+   361→            emoji={currentActivity.emoji}
+   362→            activityName={currentActivity.name}
+   363→            onFinish={handleGameFinish}
+   364→          />
+   365→        )}
+   366→        {gameType === 'matching' && (
+   367→          <MatchingGame
+   368→            questions={questions}
+   369→            color={color}
+   370→            emoji={currentActivity.emoji}
+   371→            activityName={currentActivity.name}
+   372→            onFinish={handleGameFinish}
+   373→          />
+   374→        )}
+   375→        {gameType === 'puzzle' && (
+   376→          <MatchingGame
+   377→            questions={questions}
+   378→            color={color}
+   379→            emoji={currentActivity.emoji}
+   380→            activityName={currentActivity.name}
+   381→            onFinish={handleGameFinish}
+   382→          />
+   383→        )}
+   384→        {gameType === 'scramble' && (
+   385→          <ScrambleGame
+   386→            questions={questions}
+   387→            color={color}
+   388→            emoji={currentActivity.emoji}
+   389→            activityName={currentActivity.name}
+   390→            onFinish={handleGameFinish}
+   391→          />
+   392→        )}
+   393→      </div>
+   394→    </div>
+   395→  )
+   396→}
+   397→
+   398→// ============ Quiz Engine (inline) ============
+   399→
+   400→function QuizEngine({
+   401→  questions, currentIndex, selectedAnswer, showExplanation, color,
+   402→  currentQuestion, isCorrect, streak, hintedQuestions, onAnswer, onNext, onHintReveal
+   403→}: {
+   404→  questions: QuestionData[]
+   405→  currentIndex: number
+   406→  selectedAnswer: string | null
+   407→  showExplanation: boolean
+   408→  color: string
+   409→  currentQuestion: QuestionData
+   410→  isCorrect: boolean
+   411→  streak: number
+   412→  hintedQuestions: number[]
+   413→  onAnswer: (answer: string) => void
+   414→  onNext: () => void
+   415→  onHintReveal: (qIndex: number) => void
+   416→}) {
+   417→  // Determine answer card class based on state
+   418→  const getAnswerCardClass = (option: string, optionIndex: number) => {
+   419→    let base = 'answer-card rounded-xl p-4 text-left transition-all duration-200 font-medium shadow-md hover:shadow-lg bg-white border-2 border-transparent'
+   420→
+   421→    if (selectedAnswer) {
+   422→      if (option === currentQuestion.correctAnswer) {
+   423→        base += ' answer-card-correct'
+   424→      } else if (option === selectedAnswer && !isCorrect) {
+   425→        base += ' answer-card-wrong shake'
+   426→      } else {
+   427→        base += ' opacity-50 border-2 border-border/30'
+   428→      }
+   429→    } else {
+   430→      // Add left border color coding for unselected options
+   431→      const answerColors = ['#FF6B6B', '#4D96FF', '#6BCB77', '#FF9A3C']
+   432→      base += ` border-l-4`
+   433→      base += ` hover:border-l-[${answerColors[optionIndex]}]`
+   434→    }
+   435→
+   436→    return base
+   437→  }
+   438→
+   439→  return (
+   440→    <AnimatePresence mode="wait">
+   441→      <motion.div
+   442→        key={currentIndex}
+   443→        initial={{ x: 50, opacity: 0 }}
+   444→        animate={{ x: 0, opacity: 1 }}
+   445→        exit={{ x: -50, opacity: 0 }}
+   446→        transition={{ duration: 0.3 }}
+   447→        className="w-full max-w-2xl"
+   448→      >
+   449→        {/* Question */}
+   450→        <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-xl mb-6 text-center relative overflow-hidden">
+   451→          {/* Decorative corner accent */}
+   452→          <div className="absolute top-0 right-0 w-20 h-20 rounded-bl-full opacity-10" style={{ background: color }} />
+   453→          <div className="inline-block px-3 py-1 rounded-full text-xs font-bold mb-3 magic-sparkle" style={{ backgroundColor: `${color}15`, color }}>
+   454→            Question {currentIndex + 1} sur {questions.length}
+   455→          </div>
+   456→          <h2 className="text-xl sm:text-2xl font-black leading-relaxed">
+   457→            {currentQuestion.question}
+   458→          </h2>
+   459→          {currentQuestion.imageHint && (
+   460→            <motion.div
+   461→              initial={{ scale: 0 }}
+   462→              animate={{ scale: 1 }}
+   463→              transition={{ type: 'spring', stiffness: 300 }}
+   464→              className="mt-4 text-5xl celebrate"
+   465→            >
+   466→              {currentQuestion.imageHint}
+   467→            </motion.div>
+   468→          )}
+   469→        </div>
+   470→
+   471→        {/* Hint system */}
+   472→        {currentQuestion.hint && (
+   473→          <div>
+   474→            {hintedQuestions.includes(currentIndex) ? (
+   475→              <HintCard hint={currentQuestion.hint} color={color} />
+   476→            ) : (
+   477→              <HintButton
+   478→                hint={currentQuestion.hint}
+   479→                cost={hintedQuestions.length === 0 ? 3 : 5}
+   480→                revealed={false}
+   481→                onReveal={() => onHintReveal(currentIndex)}
+   482→                disabled={!!selectedAnswer}
+   483→                color={color}
+   484→              />
+   485→            )}
+   486→          </div>
+   487→        )}
+   488→
+   489→        {/* Options with left border color coding */}
+   490→        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+   491→          {currentQuestion.options.map((option, i) => {
+   492→            const answerColors = ['#FF6B6B', '#4D96FF', '#6BCB77', '#FF9A3C']
+   493→            const isSelectedCorrect = selectedAnswer && option === currentQuestion.correctAnswer
+   494→            const isSelectedWrong = selectedAnswer && option === selectedAnswer && !isCorrect
+   495→
+   496→            return (
+   497→              <motion.button
+   498→                key={i}
+   499→                initial={{ scale: 0.9, opacity: 0 }}
+   500→                animate={{ scale: 1, opacity: 1 }}
+   501→                transition={{ delay: i * 0.08 }}
+   502→                whileTap={!selectedAnswer ? { scale: 0.97 } : {}}
+   503→                onClick={() => onAnswer(option)}
+   504→                disabled={!!selectedAnswer}
+   505→                className={`rounded-xl p-4 text-left transition-all duration-200 font-medium ${
+   506→                  selectedAnswer && isSelectedCorrect ? 'celebrate ' : ''
+   507→                }${
+   508→                  selectedAnswer && isSelectedWrong ? 'shake ' : ''
+   509→                }${
+   510→                  !selectedAnswer ? 'squish ' : ''
+   511→                }${
+   512→                  isSelectedCorrect 
+   513→                    ? 'border-2 border-lime bg-lime/10 shadow-lg answer-card-correct' 
+   514→                    : isSelectedWrong 
+   515→                    ? 'border-2 border-coral bg-coral/10 answer-card-wrong' 
+   516→                    : selectedAnswer 
+   517→                    ? 'opacity-50 border-2 border-border/30' 
+   518→                    : 'bg-white shadow-md hover:shadow-lg hover:scale-[1.02]'
+   519→                }`}
+   520→                style={!selectedAnswer ? { borderLeft: `4px solid ${answerColors[i]}` } as React.CSSProperties : undefined}
+   521→              >
+   522→                <div className="flex items-center gap-3">
+   523→                  <span
+   524→                    className="w-9 h-9 rounded-lg flex items-center justify-center text-sm font-bold shrink-0 transition-colors"
+   525→                    style={{
+   526→                      backgroundColor: selectedAnswer
+   527→                        ? option === currentQuestion.correctAnswer ? '#6BCB77' : option === selectedAnswer ? '#FF6B6B' : '#e0e0e0'
+   528→                        : `${answerColors[i]}20`,
+   529→                      color: selectedAnswer
+   530→                        ? (option === currentQuestion.correctAnswer || option === selectedAnswer) ? 'white' : '#999'
+   531→                        : answerColors[i],
+   532→                    }}
+   533→                  >
+   534→                    {String.fromCharCode(65 + i)}
+   535→                  </span>
+   536→                  <span className="flex-1 text-sm sm:text-base">{option}</span>
+   537→                  {selectedAnswer && option === currentQuestion.correctAnswer && (
+   538→                    <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className="text-xl">✅</motion.span>
+   539→                  )}
+   540→                  {selectedAnswer && option === selectedAnswer && !isCorrect && option !== currentQuestion.correctAnswer && (
+   541→                    <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className="text-xl">❌</motion.span>
+   542→                  )}
+   543→                </div>
+   544→              </motion.button>
+   545→            )
+   546→          })}
+   547→        </div>
+   548→
+   549→        {/* Explanation */}
+   550→        <AnimatePresence>
+   551→          {showExplanation && currentQuestion.explanation && (
+   552→            <motion.div
+   553→              initial={{ y: 20, opacity: 0 }}
+   554→              animate={{ y: 0, opacity: 1 }}
+   555→              exit={{ opacity: 0 }}
+   556→              className="mt-4 bg-white rounded-xl p-4 shadow-md border border-border/50"
+   557→            >
+   558→              <p className="text-sm">
+   559→                <span className="font-bold">💡 {isCorrect ? 'Bravo !' : 'Pas tout à fait...'}</span>
+   560→                <br />
+   561→                <span className="text-muted-foreground">{currentQuestion.explanation}</span>
+   562→              </p>
+   563→            </motion.div>
+   564→          )}
+   565→        </AnimatePresence>
+   566→
+   567→        {/* Next button */}
+   568→        <AnimatePresence>
+   569→          {selectedAnswer && (
+   570→            <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="mt-6 text-center">
+   571→              <button
+   572→                onClick={onNext}
+   573→                className="px-8 py-3 rounded-xl font-bold text-white shadow-lg hover:shadow-xl transition-all hover:scale-105 active:scale-95 gradient-shift squish"
+   574→                style={{ backgroundColor: color }}
+   575→              >
+   576→                {currentIndex < questions.length - 1 ? 'Question suivante →' : 'Voir les résultats 🏆'}
+   577→              </button>
+   578→            </motion.div>
+   579→          )}
+   580→        </AnimatePresence>
+   581→      </motion.div>
+   582→    </AnimatePresence>
+   583→  )
+   584→}
+   585→
+   586→// ============ Game Result View ============
+   587→
+   588→function GameResultView({
+   589→  result, activityName, activityEmoji, totalQuestions, correctCount, color,
+   590→  streak, onReplay, onBack, onNextWorld,
+   591→}: {
+   592→  result: GameResult
+   593→  activityName: string
+   594→  activityEmoji: string
+   595→  totalQuestions: number
+   596→  correctCount: number
+   597→  color: string
+   598→  streak: number
+   599→  onReplay: () => void
+   600→  onBack: () => void
+   601→  onNextWorld: () => void
+   602→}) {
+   603→  const titles = ['💪 Continue !', '👍 Pas mal !', '🎉 Super !', '🏆 Parfait !']
+   604→  const messages = [
+   605→    "Ne te décourage pas ! L'entraînement fait la différence !",
+   606→    "Bien joué ! Essaie encore pour avoir plus d'étoiles !",
+   607→    "Excellent travail ! Tu peux encore mieux faire !",
+   608→    "Tu es un vrai champion ! Toutes les réponses sont correctes !",
+   609→  ]
+   610→
+   611→  return (
+   612→    <div className="min-h-screen flex items-center justify-center px-4 py-8" style={{ background: `linear-gradient(180deg, ${color}10, white 40%)` }}>
+   613→      <motion.div
+   614→        initial={{ scale: 0.5, opacity: 0 }}
+   615→        animate={{ scale: 1, opacity: 1 }}
+   616→        transition={{ type: 'spring', stiffness: 200, damping: 15 }}
+   617→        className="max-w-md w-full"
+   618→      >
+   619→        <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-2xl text-center border border-border/50 relative overflow-hidden">
+   620→          {/* Decorative gradient corner */}
+   621→          <div className="absolute top-0 right-0 w-32 h-32 rounded-bl-full opacity-10" style={{ background: color }} />
+   622→          <div className="absolute bottom-0 left-0 w-24 h-24 rounded-tr-full opacity-5" style={{ background: color }} />
+   623→
+   624→          {/* Trophy */}
+   625→          <motion.div
+   626→            initial={{ y: -20, scale: 0 }}
+   627→            animate={{ y: 0, scale: 1 }}
+   628→            transition={{ delay: 0.2, type: 'spring', stiffness: 300 }}
+   629→            className="mb-4 relative"
+   630→          >
+   631→            {result.starsEarned >= 2 && <div className="celebrate" style={{ position: 'relative' }}><span className="text-7xl block">{result.starsEarned >= 2 ? '🏆' : result.starsEarned === 1 ? '⭐' : '💪'}</span></div>}
+   632→            {result.starsEarned < 2 && <span className="text-7xl block">{result.starsEarned >= 2 ? '🏆' : result.starsEarned === 1 ? '⭐' : '💪'}</span>}
+   633→          </motion.div>
+   634→
+   635→          <h1 className="text-3xl font-black mb-2" style={{ color }}>{titles[result.starsEarned]}</h1>
+   636→          <p className="text-muted-foreground mb-4 text-sm">{messages[result.starsEarned]}</p>
+   637→
+   638→          {/* Streak display */}
+   639→          {streak > 2 && (
+   640→            <motion.div
+   641→              initial={{ scale: 0, opacity: 0 }}
+   642→              animate={{ scale: 1, opacity: 1 }}
+   643→              transition={{ delay: 0.3, type: 'spring' }}
+   644→              className="mb-4 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-coral/10 border border-coral/20 streak-fire"
+   645→            >
+   646→              <span>🔥</span>
+   647→              <span className="font-bold text-sm text-coral">{streak} réponses correctes d&apos;affilée !</span>
+   648→              <span>✨</span>
+   649→            </motion.div>
+   650→          )}
+   651→
+   652→          {/* Stars */}
+   653→          <div className="flex justify-center gap-3 mb-6">
+   654→            {[1, 2, 3].map((s) => (
+   655→              <motion.span
+   656→                key={s}
+   657→                initial={{ scale: 0, rotate: -180 }}
+   658→                animate={{ scale: 1, rotate: 0 }}
+   659→                transition={{ delay: 0.4 + s * 0.2, type: 'spring', stiffness: 300 }}
+   660→                className={`text-4xl ${s <= result.starsEarned ? 'star-filled star-twinkle' : 'star-empty'}`}
+   661→              >
+   662→                ★
+   663→              </motion.span>
+   664→            ))}
+   665→          </div>
+   666→
+   667→          {/* Stats */}
+   668→          <div className="grid grid-cols-3 gap-3 mb-6">
+   669→            <div className="slide-up-fade bg-lime/10 rounded-xl p-3 stat-card-colored" style={{ animationDelay: '0.5s' }}>
+   670→              <div className="absolute top-0 left-0 w-1 h-full rounded-l-xl bg-lime" />
+   671→              <div className="text-xl sm:text-2xl font-black text-gradient-animate">{correctCount}/{totalQuestions}</div>
+   672→              <div className="text-[10px] sm:text-xs text-muted-foreground">Correct</div>
+   673→            </div>
+   674→            <div className="slide-up-fade bg-sun/10 rounded-xl p-3 stat-card-colored" style={{ animationDelay: '0.65s' }}>
+   675→              <div className="absolute top-0 left-0 w-1 h-full rounded-l-xl bg-sun" />
+   676→              <div className="text-xl sm:text-2xl font-black text-gradient-animate">+{result.xpGained}</div>
+   677→              <div className="text-[10px] sm:text-xs text-muted-foreground">XP</div>
+   678→            </div>
+   679→            <div className="slide-up-fade bg-orange/10 rounded-xl p-3 stat-card-colored" style={{ animationDelay: '0.8s' }}>
+   680→              <div className="absolute top-0 left-0 w-1 h-full rounded-l-xl bg-orange" />
+   681→              <div className="text-xl sm:text-2xl font-black text-gradient-animate">+{result.coinsGained}</div>
+   682→              <div className="text-[10px] sm:text-xs text-muted-foreground">Pièces</div>
+   683→            </div>
+   684→          </div>
+   685→
+   686→          {/* Activity info */}
+   687→          <div className="text-sm text-muted-foreground mb-6">
+   688→            {activityEmoji} <span className="font-bold">{activityName}</span> — {result.score}%
+   689→          </div>
+   690→
+   691→          {/* Actions */}
+   692→          <div className="flex flex-col gap-2.5">
+   693→            <button onClick={onReplay} className="w-full py-3 rounded-xl font-bold text-white shadow-lg hover:shadow-xl transition-all hover:scale-[1.02] active:scale-95 squish" style={{ backgroundColor: color }}>
+   694→              🔄 Rejouer
+   695→            </button>
+   696→            <button onClick={onBack} className="w-full py-3 rounded-xl font-bold bg-muted hover:bg-muted/80 transition-all">
+   697→              ← Autres activités
+   698→            </button>
+   699→            <button onClick={onNextWorld} className="w-full py-3 rounded-xl font-bold text-muted-foreground hover:text-foreground transition-all">
+   700→              🗺️ Carte des mondes
+   701→            </button>
+   702→          </div>
+   703→        </div>
+   704→      </motion.div>
+   705→    </div>
+   706→  )
+   707→}
+   708→

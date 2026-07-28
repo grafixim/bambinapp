@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useAppStore } from '@/lib/store'
+import { getChildren, getWorlds, getActivityHistoryChart, getChildStats } from '@/lib/client-db'
 import type { ChildProfile, WorldData } from '@/types'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -130,69 +131,57 @@ export function ParentDashboardPage() {
   }
 
   useEffect(() => {
-    const fetchChildren = async () => {
+    const loadChildren = () => {
       try {
-        const res = await fetch('/api/child')
-        if (res.ok) {
-          const data = await res.json()
-          setChildren(data)
-          if (data.length > 0) setSelectedChild(data[0])
-        }
-      } catch (err) { console.error('Failed to fetch children:', err) }
+        const data = getChildren()
+        setChildren(data)
+        if (data.length > 0) setSelectedChild(data[0])
+      } catch (err) { console.error('Failed to load children:', err) }
       finally { setLoading(false) }
     }
-    fetchChildren()
+    loadChildren()
   }, [])
 
   useEffect(() => {
     if (!selectedChild) return
-    const fetchWorlds = async () => {
+    const loadWorlds = () => {
       try {
-        const res = await fetch(`/api/worlds?childId=${selectedChild.id}`)
-        if (res.ok) {
-          const data = await res.json()
-          setWorlds(data.map((w: Record<string, unknown>) => ({
-            id: w.id as string, name: w.name as string, slug: w.slug as string,
-            description: w.description as string, emoji: w.emoji as string,
-            color: w.color as string, minAge: w.minAge as number, maxAge: w.maxAge as number,
-            orderIndex: w.orderIndex as number, unlockLevel: w.unlockLevel as number,
-            activityCount: (w.totalActivities as number) || 0,
-            completedCount: (w.completedActivities as number) || 0,
-          })))
-        }
+        const data = getWorlds(selectedChild.id)
+        setWorlds(data.map((w) => ({
+          id: w.id as string, name: w.name as string, slug: w.slug as string,
+          description: w.description as string, emoji: w.emoji as string,
+          color: w.color as string, minAge: w.minAge as number, maxAge: w.maxAge as number,
+          orderIndex: w.orderIndex as number, unlockLevel: w.unlockLevel as number,
+          activityCount: (w.activityCount as number) || 0,
+          completedCount: (w.completedCount as number) || 0,
+        })))
       } catch (err) { console.error(err) }
     }
-    fetchWorlds()
+    loadWorlds()
   }, [selectedChild])
 
-  // Fetch activity history
+  // Load activity history (chart format)
   useEffect(() => {
     if (!selectedChild || !isAuthenticated) return
-    const fetchHistory = async () => {
+    const loadHistory = () => {
       try {
-        const res = await fetch(`/api/activity-history?childId=${selectedChild.id}`)
-        if (res.ok) {
-          const data = await res.json()
-          setActivityHistory(data)
-        }
-      } catch (err) { console.error('Failed to fetch activity history:', err) }
+        const data = getActivityHistoryChart(selectedChild.id)
+        setActivityHistory(data)
+      } catch (err) { console.error('Failed to load activity history:', err) }
     }
-    fetchHistory()
+    loadHistory()
   }, [selectedChild, isAuthenticated])
 
-  // Fetch child stats
+  // Load child stats
   useEffect(() => {
     if (!selectedChild || !isAuthenticated) return
-    const fetchStats = async () => {
+    const loadStats = () => {
       try {
-        const res = await fetch(`/api/child/${selectedChild.id}/stats`)
-        if (res.ok) {
-          const data = await res.json()
-          setChildStats(data)
-        }
-      } catch (err) { console.error('Failed to fetch child stats:', err) }
+        const data = getChildStats(selectedChild.id)
+        setChildStats(data)
+      } catch (err) { console.error('Failed to load child stats:', err) }
     }
-    fetchStats()
+    loadStats()
   }, [selectedChild, isAuthenticated])
 
   // PIN Gate with animated lock
@@ -502,8 +491,8 @@ export function ParentDashboardPage() {
                               const d = payload[0]?.payload as Record<string, unknown> | undefined
                               return (
                                 <div className="bg-white rounded-lg shadow-xl p-2 text-xs border border-border/50">
-                                  <p className="font-bold">{d?.name || ''}</p>
-                                  <p>{d?.completed || 0}/{d?.total || 0} terminés ({d?.pct || 0}%)</p>
+                                  <p className="font-bold">{String(d?.name || '')}</p>
+                                  <p>{String(d?.completed || 0)}/{String(d?.total || 0)} terminés ({String(d?.pct || 0)}%)</p>
                                 </div>
                               )
                             }} />

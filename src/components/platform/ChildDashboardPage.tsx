@@ -6,6 +6,7 @@ import { useAppStore } from '@/lib/store'
 import { getRank } from '@/lib/ranks'
 import { getAvatarEmoji, getNextLevelXP } from '@/lib/utils'
 import { ProgressCard } from './ProgressCard'
+import { getWorlds, getAchievements, getChild, getActivityHistory } from '@/lib/client-db'
 import type { WorldData, AchievementData } from '@/types'
 
 interface RecentActivity {
@@ -53,7 +54,7 @@ function StreakCalendar({ streakDays, bestStreak, currentStreak }: { streakDays:
 
   // Generate this week's 7 days (Mon to Sun)
   const weekDays = useMemo(() => {
-    const days = []
+    const days: { date: string; label: string; dayNum: number; isToday: boolean; isPlayed: boolean; isActive: boolean }[] = []
     for (let i = 0; i < 7; i++) {
       const d = new Date(today)
       d.setDate(today.getDate() - mondayOffset + i)
@@ -178,44 +179,34 @@ export function ChildDashboardPage() {
 
   useEffect(() => {
     if (!currentChild) return
-    const fetchData = async () => {
+    const fetchData = () => {
       setLoading(true)
       try {
-        const [worldsRes, achRes, childRes] = await Promise.all([
-          fetch(`/api/worlds?childId=${currentChild.id}`),
-          fetch(`/api/achievements?childId=${currentChild.id}`),
-          fetch(`/api/child/${currentChild.id}`),
-        ])
-        if (worldsRes.ok) {
-          const data = await worldsRes.json()
-          setWorlds(data.map((w: any) => ({
-            id: w.id, name: w.name, slug: w.slug, description: w.description,
-            emoji: w.emoji, color: w.color, minAge: w.minAge, maxAge: w.maxAge,
-            orderIndex: w.orderIndex, unlockLevel: w.unlockLevel,
-            activityCount: w.totalActivities || 0, completedCount: w.completedActivities || 0,
-          })))
-        }
-        if (achRes.ok) {
-          const data = await achRes.json()
-          setAchievements(data.map((a: any) => ({
-            id: a.id, name: a.name, description: a.description,
-            emoji: a.emoji, unlocked: !!a.unlockedAt, unlockedAt: a.unlockedAt,
-          })))
-        }
-        if (childRes.ok) {
-          const childData = await childRes.json()
-          const progress = childData.progress || []
-          setRecentActivities(progress.slice(0, 5).map((p: any) => ({
-            activityId: p.activityId,
-            activityName: p.activity?.name || 'Activité',
-            activityEmoji: p.activity?.emoji || '🎮',
-            score: p.bestScore || 0,
-            starsEarned: p.starsEarned || 0,
-            updatedAt: p.updatedAt || p.createdAt,
+        const worldsData = getWorlds(currentChild.id)
+        setWorlds(worldsData.map((w) => ({
+          id: w.id, name: w.name, slug: w.slug, description: w.description,
+          emoji: w.emoji, color: w.color, minAge: w.minAge, maxAge: w.maxAge,
+          orderIndex: w.orderIndex, unlockLevel: w.unlockLevel,
+          activityCount: w.activityCount || 0, completedCount: w.completedCount || 0,
+        })))
+
+        const achResult = getAchievements(currentChild.id)
+        setAchievements([...achResult.unlocked, ...achResult.locked])
+
+        const childData = getChild(currentChild.id)
+        if (childData) {
+          const history = getActivityHistory(currentChild.id)
+          setRecentActivities(history.slice(0, 5).map((h) => ({
+            activityId: h.activityId,
+            activityName: h.activityName,
+            activityEmoji: h.activityEmoji,
+            score: h.score,
+            starsEarned: h.starsEarned,
+            updatedAt: h.playedAt,
           })))
         }
       } catch (e) {
-        console.error('Failed to fetch dashboard data:', e)
+        console.error('Failed to load dashboard data:', e)
       } finally {
         setLoading(false)
       }
@@ -358,7 +349,7 @@ export function ChildDashboardPage() {
               initial={{ scale: 0, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ delay: 0.2 + i * 0.1, type: 'spring' }}
-              whileHover={{ y: -4, shadow: 'lg' }}
+              whileHover={{ y: -4, boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)' }}
               className={`rounded-xl p-4 shadow-md text-center border border-border/30 card-tilt squish bg-gradient-to-br ${stat.bgColor} stat-card-colored relative overflow-hidden`}
             >
               <div className="absolute top-0 left-0 w-1 h-full rounded-l-xl" style={{ backgroundColor: stat.color }} />

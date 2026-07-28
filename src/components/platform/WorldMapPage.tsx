@@ -5,6 +5,7 @@ import { motion, AnimatePresence, useMotionValue, useSpring, useTransform } from
 import { useAppStore } from '@/lib/store'
 import { RANK_EMOJIS, RANK_TITLES } from '@/lib/ranks'
 import { getAvatarEmoji, getNextLevelXP } from '@/lib/utils'
+import { getWorlds, getWorldBySlug } from '@/lib/client-db'
 import type { WorldData, ActivityData } from '@/types'
 
 // Parallax tilt card wrapper
@@ -161,61 +162,62 @@ export function WorldMapPage() {
   }, [])
 
   useEffect(() => {
-    const fetchWorlds = async () => {
+    const loadWorlds = () => {
       try {
-        const res = await fetch(`/api/worlds${currentChild ? `?childId=${currentChild.id}` : ''}`)
-        if (res.ok) {
-          const data: WorldData[] = await res.json()
-          const mapped = data.map((w: any) => ({
-            id: w.id,
-            name: w.name,
-            slug: w.slug,
-            description: w.description,
-            emoji: w.emoji,
-            color: w.color,
-            minAge: w.minAge,
-            maxAge: w.maxAge,
-            orderIndex: w.orderIndex,
-            unlockLevel: w.unlockLevel,
-            activityCount: w.totalActivities || w._count?.activities || 0,
-            completedCount: w.completedActivities || 0,
-          }))
-          setWorlds(mapped)
+        const data = getWorlds(currentChild?.id)
+        const mapped: WorldData[] = data.map((w) => ({
+          id: w.id,
+          name: w.name,
+          slug: w.slug,
+          description: w.description,
+          emoji: w.emoji,
+          color: w.color,
+          minAge: w.minAge,
+          maxAge: w.maxAge,
+          orderIndex: w.orderIndex,
+          unlockLevel: w.unlockLevel,
+          activityCount: w.activityCount,
+          completedCount: w.completedCount,
+        }))
+        setWorlds(mapped)
 
-          // Pick daily challenge (use date as seed for consistency)
-          const today = new Date().toISOString().slice(0, 10)
-          const dayNum = today.split('-').reduce((a, b) => a + parseInt(b), 0)
-          const eligibleWorlds = mapped.filter((w: WorldData) => !currentChild || w.unlockLevel <= (currentChild?.level || 1))
-          if (eligibleWorlds.length > 0) {
-            const worldIdx = dayNum % eligibleWorlds.length
-            const selectedWorld = eligibleWorlds[worldIdx]
-            // Fetch activities for this world
-            const worldRes = await fetch(`/api/worlds/${selectedWorld.slug}${currentChild ? `?childId=${currentChild.id}` : ''}`)
-            if (worldRes.ok) {
-              const worldData = await worldRes.json()
-              const activities: ActivityData[] = (worldData.activities || []).map((a: any) => ({
-                id: a.id,
-                name: a.name,
-                description: a.description,
-                emoji: a.emoji,
-                type: a.type,
-                difficulty: a.difficulty,
-                xpReward: a.xpReward,
-                coinsReward: a.coinsReward,
-                orderIndex: a.orderIndex,
-                bestScore: a.progress?.[0]?.bestScore || 0,
-                starsEarned: a.progress?.[0]?.starsEarned || 0,
-                worldSlug: selectedWorld.slug,
-              }))
-              if (activities.length > 0) {
-                const actIdx = dayNum % activities.length
-                setDailyChallenge({ world: selectedWorld, activity: activities[actIdx] })
-              }
+        // Pick daily challenge (use date as seed for consistency)
+        const today = new Date().toISOString().slice(0, 10)
+        const dayNum = today.split('-').reduce((a, b) => a + parseInt(b), 0)
+        const eligibleWorlds = mapped.filter((w) => !currentChild || w.unlockLevel <= (currentChild?.level || 1))
+        if (eligibleWorlds.length > 0) {
+          const worldIdx = dayNum % eligibleWorlds.length
+          const selectedWorld = eligibleWorlds[worldIdx]
+          // Get activities for this world from client-db
+          const worldResult = getWorldBySlug(selectedWorld.slug, currentChild?.id)
+          if (worldResult) {
+            const activities: ActivityData[] = worldResult.activities.map((a) => ({
+              id: a.id,
+              name: a.name,
+              description: a.description,
+              emoji: a.emoji,
+              type: a.type,
+              difficulty: a.difficulty,
+              xpReward: a.xpReward,
+              coinsReward: a.coinsReward,
+              starsMax: a.starsMax,
+              minAge: a.minAge,
+              maxAge: a.maxAge,
+              orderIndex: a.orderIndex,
+              bestScore: a.bestScore,
+              bestStars: a.bestStars,
+              completed: a.completed,
+              attempts: a.attempts,
+              worldId: a.worldId,
+            }))
+            if (activities.length > 0) {
+              const actIdx = dayNum % activities.length
+              setDailyChallenge({ world: selectedWorld, activity: activities[actIdx] })
             }
           }
         }
       } catch (e) {
-        console.error('Failed to fetch worlds:', e)
+        console.error('Failed to load worlds:', e)
       } finally {
         setLoading(false)
       }
@@ -229,7 +231,7 @@ export function WorldMapPage() {
       }
     }
 
-    fetchWorlds()
+    loadWorlds()
   }, [currentChild, setWorlds])
 
   const handleCollectDailyBonus = useCallback(() => {
@@ -255,31 +257,33 @@ export function WorldMapPage() {
   const handleDailyChallenge = useCallback(() => {
     if (!dailyChallenge) return
     setCurrentWorld(dailyChallenge.world)
-    // Fetch full activities list for the world
-    fetch(`/api/worlds/${dailyChallenge.world.slug}${currentChild ? `?childId=${currentChild.id}` : ''}`)
-      .then(res => res.ok ? res.json() : null)
-      .then(data => {
-        if (data?.activities) {
-          const activities: ActivityData[] = data.activities.map((a: any) => ({
-            id: a.id,
-            name: a.name,
-            description: a.description,
-            emoji: a.emoji,
-            type: a.type,
-            difficulty: a.difficulty,
-            xpReward: a.xpReward,
-            coinsReward: a.coinsReward,
-            orderIndex: a.orderIndex,
-            bestScore: a.progress?.[0]?.bestScore || 0,
-            starsEarned: a.progress?.[0]?.starsEarned || 0,
-            worldSlug: dailyChallenge.world.slug,
-          }))
-          setCurrentActivities(activities)
-          const act = activities.find(a => a.id === dailyChallenge.activity.id) || activities[0]
-          if (act) setCurrentActivity(act)
-          navigate('play-game')
-        }
-      })
+    // Get full activities list for the world from client-db
+    const worldResult = getWorldBySlug(dailyChallenge.world.slug, currentChild?.id)
+    if (worldResult) {
+      const activities: ActivityData[] = worldResult.activities.map((a) => ({
+        id: a.id,
+        name: a.name,
+        description: a.description,
+        emoji: a.emoji,
+        type: a.type,
+        difficulty: a.difficulty,
+        xpReward: a.xpReward,
+        coinsReward: a.coinsReward,
+        starsMax: a.starsMax,
+        minAge: a.minAge,
+        maxAge: a.maxAge,
+        orderIndex: a.orderIndex,
+        bestScore: a.bestScore,
+        bestStars: a.bestStars,
+        completed: a.completed,
+        attempts: a.attempts,
+        worldId: a.worldId,
+      }))
+      setCurrentActivities(activities)
+      const act = activities.find(a => a.id === dailyChallenge.activity.id) || activities[0]
+      if (act) setCurrentActivity(act)
+      navigate('play-game')
+    }
   }, [dailyChallenge, currentChild, setCurrentWorld, setCurrentActivities, setCurrentActivity, navigate])
 
   if (loading) {
@@ -553,7 +557,7 @@ export function WorldMapPage() {
         {/* World Grid */}
         <div className="stagger-in grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
           {worlds.map((world, i) => {
-            const isLocked = currentChild && world.unlockLevel > currentChild.level
+            const isLocked = !!(currentChild && world.unlockLevel > currentChild.level)
             const progress = world.activityCount > 0
               ? Math.round((world.completedCount / world.activityCount) * 100)
               : 0

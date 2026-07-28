@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { useAppStore } from '@/lib/store'
+import { getWorldBySlug } from '@/lib/client-db'
 import type { ActivityData } from '@/types'
 
 const GAME_TYPE_CONFIG: Record<string, { label: string; emoji: string; color: string }> = {
@@ -25,13 +26,12 @@ export function WorldDetailPage() {
 
   useEffect(() => {
     if (!currentWorld) return
-    const fetchActivities = async () => {
+    const loadActivities = () => {
       setLoading(true)
       try {
-        const res = await fetch(`/api/worlds/${currentWorld.slug}${currentChild ? `?childId=${currentChild.id}` : ''}`)
-        if (res.ok) {
-          const data = await res.json()
-          const activities: ActivityData[] = (data.activities || data || []).map((a: any) => ({
+        const data = getWorldBySlug(currentWorld.slug, currentChild?.id)
+        if (data) {
+          const activities: ActivityData[] = data.activities.map((a) => ({
             id: a.id,
             worldId: a.worldId,
             name: a.name,
@@ -45,20 +45,20 @@ export function WorldDetailPage() {
             minAge: a.minAge,
             maxAge: a.maxAge,
             orderIndex: a.orderIndex,
-            bestScore: a.progress?.bestScore || 0,
-            bestStars: a.progress?.bestStars || 0,
-            completed: a.progress?.completed || false,
-            attempts: a.progress?.attempts || 0,
+            bestScore: a.bestScore || 0,
+            bestStars: a.bestStars || 0,
+            completed: a.completed || false,
+            attempts: a.attempts || 0,
           }))
           setCurrentActivities(activities)
         }
       } catch (e) {
-        console.error('Failed to fetch activities:', e)
+        console.error('Failed to load activities:', e)
       } finally {
         setLoading(false)
       }
     }
-    fetchActivities()
+    loadActivities()
   }, [currentWorld, currentChild, setCurrentActivities])
 
   const handlePlay = (activity: ActivityData) => {

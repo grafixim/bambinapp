@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useAppStore } from '@/lib/store'
 import { AVATARS } from '@/types'
+import { createChild } from '@/lib/client-db'
 // Button removed - using plain HTML to avoid Radix UI click issues
 
 export function ProfileCreationPage() {
@@ -32,29 +33,11 @@ export function ProfileCreationPage() {
     setError('')
 
     try {
-      const controller = new AbortController()
-      const timeout = setTimeout(() => controller.abort(), 15000)
-
-      const res = await fetch('/api/child', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: name.trim(),
-          age: selectedAge || 7,
-          avatarSeed: selectedAvatar.seed,
-        }),
-        signal: controller.signal,
+      const child = createChild({
+        name: name.trim(),
+        age: selectedAge || 7,
+        avatarSeed: selectedAvatar.seed,
       })
-      clearTimeout(timeout)
-
-      if (!res.ok) {
-        const data = await res.json()
-        setError(data.error || 'Erreur lors de la création')
-        setIsLoading(false)
-        return
-      }
-
-      const child = await res.json()
       setCurrentChild({
         id: child.id,
         name: child.name,
@@ -69,12 +52,10 @@ export function ProfileCreationPage() {
         streakDays: [],
         bestStreak: 0,
       })
+      setIsLoading(false)
       navigate('world-map')
     } catch (err) {
-      const msg = err instanceof Error && err.name === 'AbortError'
-        ? 'Délai dépassé, réessaie !'
-        : 'Erreur de connexion'
-      setError(msg)
+      setError('Erreur lors de la création')
       setIsLoading(false)
     }
   }

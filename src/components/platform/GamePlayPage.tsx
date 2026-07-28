@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useAppStore } from '@/lib/store'
+import { getActivity, saveProgress } from '@/lib/client-db'
 import type { QuestionData, GameResult } from '@/types'
 import { MemoryGame } from './games/MemoryGame'
 import { DragDropGame } from './games/DragDropGame'
@@ -57,30 +58,25 @@ export function GamePlayPage() {
     }
   }, [currentActivity])
 
-  // Fetch questions
+  // Load questions from client-db
   useEffect(() => {
     if (!currentActivity) return
-    const fetchQuestions = async () => {
+    const loadQuestions = () => {
       setLoading(true)
       try {
-        const res = await fetch(`/api/activities/${currentActivity.id}`)
-        if (res.ok) {
-          const data = await res.json()
-          const qs: QuestionData[] = (data.questions || []).map((q: any) => ({
-            ...q,
-            options: JSON.parse(q.options),
-          }))
-          setQuestions(qs)
+        const data = getActivity(currentActivity.id)
+        if (data) {
+          const qs: QuestionData[] = data.questions
+          setQuestions([...qs].sort(() => Math.random() - 0.5))
         }
       } catch (e) {
-        console.error('Failed to fetch questions:', e)
-        setToastMessage('Erreur de chargement')
+        console.error('Failed to load questions:', e)
       } finally {
         setLoading(false)
       }
     }
-    fetchQuestions()
-  }, [currentActivity, setToastMessage])
+    loadQuestions()
+  }, [currentActivity])
 
   // Generic finish handler for all game types
   const handleGameFinish = useCallback((score: number, matched: number) => {
@@ -118,19 +114,16 @@ export function GamePlayPage() {
       playWrong()
     }
 
-    // Save progress to backend
+    // Save progress to client-db
     try {
       setIsLoading(true)
-      fetch('/api/progress', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          childId: currentChild.id,
-          activityId: currentActivity.id,
-          score,
-          starsEarned,
-        }),
-      }).finally(() => setIsLoading(false))
+      saveProgress(currentChild.id, currentActivity.id, {
+        score,
+        starsEarned,
+        xpGained,
+        coinsGained,
+      })
+      setIsLoading(false)
     } catch {
       setIsLoading(false)
     }
@@ -208,17 +201,11 @@ export function GamePlayPage() {
           setShowExplanation(false)
           setTotalMoves(0)
           setHintedQuestions([])
-          // Re-shuffle by re-fetching
-          const fetchQ = async () => {
-            try {
-              const res = await fetch(`/api/activities/${currentActivity.id}`)
-              if (res.ok) {
-                const data = await res.json()
-                setQuestions((data.questions || []).map((q: any) => ({ ...q, options: JSON.parse(q.options) })))
-              }
-            } catch {}
+          // Re-shuffle by re-loading from client-db
+          const data = getActivity(currentActivity.id)
+          if (data) {
+            setQuestions([...data.questions].sort(() => Math.random() - 0.5))
           }
-          fetchQ()
         }}
         onBack={() => { setCurrentActivity(null); navigate('world-detail') }}
         onNextWorld={() => { setCurrentActivity(null); navigate('world-map') }}

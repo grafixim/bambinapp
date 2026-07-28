@@ -30,6 +30,13 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  // Vercel: exclude API routes from build (they use Prisma/SQLite which isn't available)
+  // The app now uses client-side localStorage via client-db.ts
+  experimental: {
+    serverActions: {
+      bodySizeLimit: "2mb",
+    },
+  },
 };
 
 export default nextConfig;

@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useAppStore } from '@/lib/store'
 import { getAvatarEmoji } from '@/lib/utils'
 import { getRank } from '@/lib/ranks'
+import { getLeaderboard } from '@/lib/client-db'
 
 interface LeaderboardEntry {
   id: string
@@ -75,21 +76,17 @@ export function LeaderboardPage() {
   const [loading, setLoading] = useState(true)
   const [period, setPeriod] = useState<Period>('all')
 
-  const fetchLeaderboard = useCallback(async () => {
+  const fetchLeaderboard = useCallback(() => {
     setLoading(true)
     try {
-      const query = period === 'all' ? '' : `?period=${period}`
-      const res = await fetch(`/api/leaderboard${query}`)
-      if (res.ok) {
-        const data = await res.json()
-        setLeaderboard(data)
-      }
+      const data = getLeaderboard(currentChild?.id)
+      setLeaderboard(data)
     } catch (e) {
-      console.error('Failed to fetch leaderboard:', e)
+      console.error('Failed to load leaderboard:', e)
     } finally {
       setLoading(false)
     }
-  }, [period])
+  }, [currentChild])
 
   useEffect(() => {
     fetchLeaderboard()
