@@ -316,7 +316,7 @@ export function GamePlayPage() {
       </div>
 
       {/* Game area */}
-      <div className="flex-1 flex items-center justify-center px-4 py-6 game-area-landscape">
+      <div className="flex-1 flex items-center justify-center px-4 py-6">
         {isQuiz && (
           <QuizEngine
             questions={questions}
@@ -457,10 +457,10 @@ function QuizEngine({
         animate={{ x: 0, opacity: 1 }}
         exit={{ x: -50, opacity: 0 }}
         transition={{ duration: 0.3 }}
-        className="w-full max-w-2xl quiz-landscape-layout"
+        className="w-full max-w-2xl"
       >
         {/* Question */}
-        <div className="quiz-landscape-question bg-white rounded-2xl p-6 sm:p-8 shadow-xl mb-6 text-center relative overflow-hidden">
+        <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-xl mb-6 text-center relative overflow-hidden">
           {/* Decorative corner accent */}
           <div className="absolute top-0 right-0 w-20 h-20 rounded-bl-full opacity-10" style={{ background: color }} />
           <div className="inline-block px-3 py-1 rounded-full text-xs font-bold mb-3 magic-sparkle" style={{ backgroundColor: `${color}15`, color }}>
@@ -530,7 +530,7 @@ function QuizEngine({
         )}
 
         {/* Options with left border color coding */}
-        <div className="quiz-landscape-options grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {currentQuestion.options.map((option, i) => {
             const answerColors = ['#FF6B6B', '#4D96FF', '#6BCB77', '#FF9A3C']
             const isSelectedCorrect = selectedAnswer && option === currentQuestion.correctAnswer

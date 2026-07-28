@@ -1874,53 +1874,6 @@ button:focus-visible, a:focus-visible {
 
 /* ========== PWA & Landscape Tablet Optimizations ========== */
 
-/* Landscape orientation styles for tablets */
-@media (orientation: landscape) and (min-width: 768px) {
-  /* Quiz game: use side-by-side layout in landscape */
-  .quiz-landscape-layout {
-    display: flex;
-    flex-direction: row;
-    gap: 2rem;
-    align-items: flex-start;
-    max-width: 60rem;
-    margin: 0 auto;
-    width: 100%;
-  }
-
-  .quiz-landscape-question {
-    flex: 1;
-    min-width: 0;
-    position: sticky;
-    top: 5rem;
-  }
-
-  .quiz-landscape-options {
-    flex: 1;
-    min-width: 0;
-  }
-
-  /* World map grid: more columns in landscape */
-  .world-grid-landscape {
-    grid-template-columns: repeat(4, 1fr) !important;
-  }
-
-  /* Feature cards in welcome: wider in landscape */
-  .features-landscape {
-    grid-template-columns: repeat(4, 1fr) !important;
-  }
-
-  /* Stats counter: horizontal in landscape */
-  .stats-landscape {
-    flex-direction: row !important;
-  }
-
-  /* Reduce vertical padding in landscape to fit content */
-  .game-area-landscape {
-    padding-top: 1rem;
-    padding-bottom: 1rem;
-  }
-}
-
 /* Safe area insets for notched devices */
 @supports (padding: max(0px)) {
   .pwa-safe-bottom {
@@ -1967,28 +1920,4 @@ button:focus-visible, a:focus-visible {
     transform: scale(0.85);
     transform-origin: center center;
   }
-}
-
-/* Smooth orientation change transition (apply to main layout containers only) */
-.welcome-compact,
-.quiz-landscape-layout,
-.quiz-landscape-question,
-.quiz-landscape-options,
-.world-grid-landscape,
-.features-landscape {
-  transition: all 0.3s ease;
-}
-
-/* Prevent text selection in game areas (reduce accidental selections on tablet) */
-.game-area-landscape,
-.quiz-landscape-layout {
-  -webkit-user-select: none;
-  user-select: none;
-}
-
-/* Allow text selection for question text (accessibility) */
-.quiz-landscape-layout h2,
-.quiz-landscape-layout p {
-  -webkit-user-select: text;
-  user-select: text;
 }
