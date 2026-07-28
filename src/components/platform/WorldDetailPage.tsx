@@ -1,9 +1,10 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { motion } from 'framer-motion'
 import { useAppStore } from '@/lib/store'
 import { getWorldBySlug } from '@/lib/client-db'
+import { getLessonsForWorld } from '@/lib/lesson-data'
 import type { ActivityData } from '@/types'
 
 const GAME_TYPE_CONFIG: Record<string, { label: string; emoji: string; color: string }> = {
@@ -65,6 +66,20 @@ export function WorldDetailPage() {
     setCurrentActivity(activity)
     navigate('play-game')
   }
+
+  const handleStartLesson = () => {
+    navigate('lessons')
+  }
+
+  const completedLessons = useAppStore((s) => s.completedLessons)
+  const setCurrentLesson = useAppStore((s) => s.setCurrentLesson)
+
+  const worldLessons = useMemo(() => {
+    if (!currentWorld) return []
+    return getLessonsForWorld(currentWorld.id)
+  }, [currentWorld])
+
+  const completedWorldLessons = worldLessons.filter(l => completedLessons.includes(l.id)).length
 
   if (!currentWorld) {
     navigate('world-map')
@@ -177,6 +192,131 @@ export function WorldDetailPage() {
         <div className="absolute bottom-2 right-16 text-3xl opacity-10 animate-[spin_15s_linear_infinite_reverse]">✧</div>
       </motion.div>
 
+      {/* Lessons Section */}
+      {worldLessons.length > 0 && (
+        <div className="max-w-4xl mx-auto px-4 pt-6 sm:pt-8">
+          <motion.div
+            initial={{ y: -10, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            className="rounded-3xl overflow-hidden shadow-lg mb-6"
+            style={{
+              background: `linear-gradient(135deg, ${color}12, ${color}05)`,
+              border: `2px solid ${color}25`,
+            }}
+          >
+            <div className="p-5 sm:p-6">
+              <div className="flex items-center gap-3 mb-3">
+                <motion.span
+                  animate={{ rotate: [0, 15, -15, 0] }}
+                  transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
+                  className="text-4xl"
+                >
+                  📚
+                </motion.span>
+                <div className="flex-1">
+                  <h2 className="text-lg sm:text-xl font-black" style={{ color }}>
+                    Cours — Apprends avant de jouer !
+                  </h2>
+                  <p className="text-xs sm:text-sm text-muted-foreground">
+                    Lis les leçons pour mieux réussir les quiz
+                  </p>
+                </div>
+                <span className="text-sm font-bold px-3 py-1.5 rounded-full" style={{
+                  backgroundColor: completedWorldLessons === worldLessons.length ? '#6BCB7720' : `${color}15`,
+                  color: completedWorldLessons === worldLessons.length ? '#6BCB77' : color,
+                }}>
+                  {completedWorldLessons}/{worldLessons.length} terminées
+                </span>
+              </div>
+
+              {/* Lesson cards */}
+              <div className="space-y-2">
+                {worldLessons.map((lesson, i) => {
+                  const isCompleted = completedLessons.includes(lesson.id)
+                  return (
+                    <motion.button
+                      key={lesson.id}
+                      initial={{ x: -30, opacity: 0 }}
+                      animate={{ x: 0, opacity: 1 }}
+                      transition={{ delay: 0.05 + i * 0.06, type: 'spring', stiffness: 200, damping: 20 }}
+                      whileHover={{ x: 4, scale: 1.01 }}
+                      whileTap={{ scale: 0.99 }}
+                      onClick={() => {
+                        setCurrentLesson(lesson)
+                        handleStartLesson()
+                      }}
+                      className={`w-full text-left rounded-2xl p-3 sm:p-4 flex items-center gap-3 transition-all ${
+                        isCompleted
+                          ? 'border-2 border-lime/30 bg-lime-50/50'
+                          : 'border-2 border-border/30 bg-white hover:border-border/60 hover:shadow-md'
+                      }`}
+                    >
+                      <div
+                        className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center text-xl sm:text-2xl shrink-0"
+                        style={{ background: `linear-gradient(135deg, ${color}15, ${color}08)` }}
+                      >
+                        {lesson.emoji}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2">
+                          <h3 className="font-black text-sm sm:text-base truncate">Leçon {i + 1} : {lesson.title}</h3>
+                        </div>
+                        <p className="text-xs text-muted-foreground line-clamp-1">{lesson.description}</p>
+                        <div className="flex items-center gap-2 mt-1 text-xs">
+                          <span className="px-2 py-0.5 rounded-md font-bold" style={{
+                            backgroundColor: `${color}10`,
+                            color,
+                          }}>
+                            📖 {lesson.slides.length} diapositives
+                          </span>
+                        </div>
+                      </div>
+                      <div className="flex flex-col items-end gap-1 shrink-0">
+                        {isCompleted ? (
+                          <span className="text-lg">✅</span>
+                        ) : (
+                          <motion.span
+                            className="text-lg"
+                            animate={{ scale: [1, 1.2, 1] }}
+                            transition={{ duration: 1.5, repeat: Infinity }}
+                          >
+                            🆕
+                          </motion.span>
+                        )}
+                        <span className="text-xs font-bold" style={{ color }}>
+                          {isCompleted ? 'Relire' : 'Commencer'} →
+                        </span>
+                      </div>
+                    </motion.button>
+                  )
+                })}
+              </div>
+
+              {/* Quick start button */}
+              <div className="mt-4 flex justify-center">
+                <motion.button
+                  whileHover={{ scale: 1.03 }}
+                  whileTap={{ scale: 0.97 }}
+                  onClick={() => {
+                    // Start from first incomplete lesson, or first lesson
+                    const nextLesson = worldLessons.find(l => !completedLessons.includes(l.id)) || worldLessons[0]
+                    setCurrentLesson(nextLesson)
+                    handleStartLesson()
+                  }}
+                  className="flex items-center gap-2 px-6 py-3 rounded-2xl text-sm font-bold text-white shadow-lg"
+                  style={{
+                    background: `linear-gradient(135deg, ${color}, ${color}dd)`,
+                    boxShadow: `0 4px 16px ${color}40`,
+                  }}
+                >
+                  📚 {completedWorldLessons > 0 ? 'Continuer les cours' : 'Commencer les cours'}
+                </motion.button>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      )}
+
       {/* Activities */}
       <div className="flex-1 max-w-4xl mx-auto px-4 py-6 sm:py-8">
         <motion.h2
@@ -184,7 +324,7 @@ export function WorldDetailPage() {
           animate={{ y: 0, opacity: 1 }}
           className="text-xl font-black mb-5 flex items-center gap-2"
         >
-          🎯 Choisis ton activité
+          🎯 Teste tes connaissances
         </motion.h2>
 
         <div className="space-y-3">

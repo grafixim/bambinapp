@@ -105,3 +105,97 @@ BambinApp is a Next.js 16 educational app for children (3-12 years) deployed on 
 2. **Other game types**: TTS currently only implemented for Quiz games. Memory, DragDrop, Matching, and Scramble games don't have TTS yet.
 3. **Welcome page decorative elements**: Some absolute-positioned emojis/mascots may overlap on very small screens. Consider responsive adjustments.
 4. **Performance**: Many animated elements on welcome page (particles, floating emojis, stars, clouds) may impact performance on low-end devices. Consider reducing based on device capability.
+
+---
+
+## Session: 2026-07-28 (continued)
+
+### Task 4: Lessons / Courses Feature
+- **Status**: ✅ Completed
+- **User Request**: "intégration d'un cours (plusieurs leçons) pour chaque module avec des images du texte et de l'audio avant que l'enfant ne passe aux différents quiz pour tester ses connaissances, aussi intégrer les images des éléments dont on parle pour faciliter l'assimilation surtout chez les 3 - 6 ans"
+- **Implementation**:
+
+  1. **Types** (`src/types/index.ts`):
+     - Added `LessonSlide` interface: `{ id, title, content, emoji, image?, funFact? }`
+     - Added `LessonData` interface: `{ id, worldId, title, description, emoji, orderIndex, slides[] }`
+     - Added `'lessons'` to `ViewType` union
+
+  2. **Lesson Seed Data** (`src/lib/lesson-data.ts` — NEW, ~590 lines):
+     - 14 lessons across all 7 worlds (2 lessons each)
+     - Each lesson has 3-5 slides with educational content in French
+     - Every slide has: title, content text, emoji, optional image, optional "Le savais-tu ?" fun fact
+     - Topics per world:
+       - Hardware City: "Les pièces de l'ordinateur" (5 slides), "Les périphériques" (5 slides)
+       - Internet Galaxy: "Qu'est-ce qu'Internet ?" (4 slides), "Naviguer sur le web" (4 slides)
+       - Code Island: "Les bases du code" (4 slides), "Les algorithmes" (4 slides)
+       - Cyber Academy: "La sécurité en ligne" (4 slides), "Les bons réflexes" (4 slides)
+       - AI Lab: "Qu'est-ce que l'IA ?" (4 slides), "L'IA créative" (3 slides)
+       - Robot Factory: "Les bases de la robotique" (4 slides), "Les capteurs" (3 slides)
+       - Creator Studio: "La création numérique" (4 slides), "Les formats et le partage" (3 slides)
+     - Helper function `getLessonsForWorld(worldId)` to filter by world
+
+  3. **Illustrative Images** (generated via AI image generation, stored in `public/lessons/`):
+     - `monitor.png`, `keyboard.png`, `mouse.png`, `cpu.png` — Hardware City
+     - `internet.png`, `browser.png`, `wifi.png` — Internet Galaxy
+     - `code.png` — Code Island
+     - `security.png` — Cyber Academy
+     - `ai-brain.png` — AI Lab
+     - `robot.png` — Robot Factory
+     - `digital-art.png` — Creator Studio
+     - All images: 1024x1024, cute cartoon kawaii style, white background, no text
+
+  4. **State Management** (`src/lib/store.ts`):
+     - Added `currentLesson: LessonData | null` + `setCurrentLesson()`
+     - Added `completedLessons: string[]` + `markLessonCompleted(lessonId)` with dedup
+     - Both persisted to localStorage (completedLessons survives page reloads)
+     - Added to `initialState` for proper `resetApp()` behavior
+
+  5. **LessonPage Component** (`src/components/platform/LessonPage.tsx` — NEW, ~540 lines):
+     - Slide-based viewer with AnimatePresence transitions (left/right swipe feel)
+     - Each slide: image section (clickable to enlarge) + emoji fallback + title + content + fun fact box
+     - TTS auto-read (toggle on/off) — reads slide title + content + fun fact
+     - Manual read-aloud button (🗣️/🔊) for each slide
+     - Progress bar with clickable dots
+     - Navigation buttons: Précédent / Suivant / Terminer la leçon
+     - Lesson selector tabs at top for switching between lessons in the same world
+     - Completion tracking: marks lesson as completed when "Terminer" is clicked
+     - Keyboard navigation: ArrowLeft, ArrowRight, Space, Escape (closes modal or goes back)
+     - Image modal: click image to view full-size in a dialog overlay
+     - "Autres leçons" quick-access section at bottom
+     - Responsive design: sm/md breakpoints for padding, font sizes, image heights
+     - ARIA: aria-pressed on auto-play toggle, aria-modal on image dialog, aria-labels
+
+  6. **WorldDetailPage Integration** (`src/components/platform/WorldDetailPage.tsx`):
+     - New "📚 Cours — Apprends avant de jouer !" section appears before activities
+     - Shows completion progress (N/M terminées)
+     - Lists all lessons with emoji, title, description, slide count
+     - Visual badges: ✅ for completed, 🆕 pulsing for new
+     - "Commencer les cours" / "Continuer les cours" quick-start button
+     - Smart resume: starts from first incomplete lesson
+
+  7. **Routing** (`src/components/BambinApp.tsx`):
+     - Added `LessonPage` import and `{currentView === 'lessons' && <LessonPage />}`
+
+- **User Flow**: WorldMap → WorldDetail → (NEW) Lessons Section → LessonPage → Quiz Activities
+- **Commit**: Ready to push to `grafixim/bambinapp` main branch
+
+### Files Created
+- `src/lib/lesson-data.ts` (14 lessons with educational content)
+- `src/components/platform/LessonPage.tsx` (lesson viewer component)
+- `public/lessons/monitor.png`, `keyboard.png`, `mouse.png`, `cpu.png`
+- `public/lessons/internet.png`, `browser.png`, `wifi.png`
+- `public/lessons/code.png`, `security.png`, `ai-brain.png`
+- `public/lessons/robot.png`, `digital-art.png`
+
+### Files Modified
+- `src/types/index.ts` (LessonSlide, LessonData types, 'lessons' ViewType)
+- `src/lib/store.ts` (lesson state management, localStorage persistence)
+- `src/components/platform/WorldDetailPage.tsx` (lessons section before activities)
+- `src/components/BambinApp.tsx` (LessonPage routing)
+
+### Technical Notes
+- All lesson content is in French, age-appropriate for 3-12 years
+- TTS uses rate 0.75 (slower than quiz rate 0.8) for better comprehension
+- Images are kawaii cartoon style for children's appeal
+- No backend needed — all data embedded client-side
+- Completed lessons persist across sessions via localStorage

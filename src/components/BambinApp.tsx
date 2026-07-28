@@ -7,6 +7,7 @@ import { ProfileCreationPage } from '@/components/platform/ProfileCreationPage'
 import { WorldMapPage } from '@/components/platform/WorldMapPage'
 import { WorldDetailPage } from '@/components/platform/WorldDetailPage'
 import { GamePlayPage } from '@/components/platform/GamePlayPage'
+import { LessonPage } from '@/components/platform/LessonPage'
 import { ChildDashboardPage } from '@/components/platform/ChildDashboardPage'
 import { ParentDashboardPage } from '@/components/platform/ParentDashboardPage'
 import { ShopPage } from '@/components/platform/ShopPage'
@@ -82,6 +83,7 @@ export default function BambinApp() {
         {currentView === 'create-profile' && <ProfileCreationPage />}
         {currentView === 'world-map' && <WorldMapPage />}
         {currentView === 'world-detail' && <WorldDetailPage />}
+        {currentView === 'lessons' && <LessonPage />}
         {currentView === 'play-game' && <GamePlayPage />}
         {currentView === 'child-dashboard' && <ChildDashboardPage />}
         {currentView === 'parent-dashboard' && <ParentDashboardPage />}

@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { ViewType, ChildProfile, WorldData, ActivityData, GameResult } from '@/types'
+import type { ViewType, ChildProfile, WorldData, ActivityData, GameResult, LessonData } from '@/types'
 
 interface AppState {
   // Navigation
@@ -33,6 +33,12 @@ interface AppState {
   // Current activity being played
   currentActivity: ActivityData | null
   setCurrentActivity: (activity: ActivityData | null) => void
+
+  // Lessons
+  currentLesson: LessonData | null
+  setCurrentLesson: (lesson: LessonData | null) => void
+  completedLessons: string[]
+  markLessonCompleted: (lessonId: string) => void
 
   // Confetti animation trigger
   showConfetti: boolean
@@ -95,6 +101,8 @@ const initialState = {
   currentWorld: null as WorldData | null,
   currentActivities: [] as ActivityData[],
   currentActivity: null as ActivityData | null,
+  currentLesson: null as LessonData | null,
+  completedLessons: [] as string[],
   showConfetti: false,
   toastMessage: null as string | null,
   isLoading: false,
@@ -170,6 +178,15 @@ export const useAppStore = create<AppState>()(
       setCurrentActivities: (activities) => set({ currentActivities: activities }),
       setCurrentActivity: (activity) => set({ currentActivity: activity }),
 
+      setCurrentLesson: (lesson) => set({ currentLesson: lesson }),
+      completedLessons: get().completedLessons || [],
+      markLessonCompleted: (lessonId) => {
+        const completed = get().completedLessons
+        if (!completed.includes(lessonId)) {
+          set({ completedLessons: [...completed, lessonId] })
+        }
+      },
+
       setShowConfetti: (show) => set({ showConfetti: show }),
       setToastMessage: (msg) => set({ toastMessage: msg }),
       setIsLoading: (loading) => set({ isLoading: loading }),
@@ -233,6 +250,7 @@ export const useAppStore = create<AppState>()(
         highContrast: state.highContrast,
         reduceMotion: state.reduceMotion,
         voiceEnabled: state.voiceEnabled,
+        completedLessons: state.completedLessons,
       }),
     }
   )

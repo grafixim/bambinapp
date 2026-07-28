@@ -4,6 +4,7 @@ export type ViewType =
   | 'create-profile'
   | 'world-map'
   | 'world-detail'
+  | 'lessons'
   | 'play-game'
   | 'child-dashboard'
   | 'parent-dashboard'
@@ -79,6 +80,25 @@ export interface AchievementData {
   emoji: string
   unlocked: boolean
   unlockedAt?: string
+}
+
+export interface LessonSlide {
+  id: string
+  title: string
+  content: string
+  emoji: string
+  image?: string // path to image in /lessons/ folder
+  funFact?: string
+}
+
+export interface LessonData {
+  id: string
+  worldId: string
+  title: string
+  description: string
+  emoji: string
+  orderIndex: number
+  slides: LessonSlide[]
 }
 
 export interface GameResult {
