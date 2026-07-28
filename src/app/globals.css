@@ -120,6 +120,7 @@
 .animated-bg {
   position: relative;
   overflow: hidden;
+  isolation: isolate;
 }
 
 .animated-bg::before {
@@ -133,14 +134,8 @@
               radial-gradient(circle at 80% 70%, rgba(77, 150, 255, 0.08) 0%, transparent 50%),
               radial-gradient(circle at 50% 50%, rgba(255, 217, 61, 0.06) 0%, transparent 50%);
   animation: bgFloat 20s ease-in-out infinite;
-  z-index: 0;
+  z-index: -1;
   pointer-events: none;
-}
-
-/* Ensure content sits above the animated background overlay */
-.animated-bg > * {
-  position: relative;
-  z-index: 1;
 }
 
 @keyframes bgFloat {
