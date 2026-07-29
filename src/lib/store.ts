@@ -179,7 +179,6 @@ export const useAppStore = create<AppState>()(
       setCurrentActivity: (activity) => set({ currentActivity: activity }),
 
       setCurrentLesson: (lesson) => set({ currentLesson: lesson }),
-      completedLessons: get().completedLessons || [],
       markLessonCompleted: (lessonId) => {
         const completed = get().completedLessons
         if (!completed.includes(lessonId)) {
