@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
   reactStrictMode: false,
   allowedDevOrigins: [
     "preview-chat-b4f3a94a-3f4b-4835-be22-d212ceb26281.space-z.ai",
+    "127.0.0.1",
+    "localhost",
   ],
   async headers() {
     return [
