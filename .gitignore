@@ -55,10 +55,29 @@ examples/
 # Tools
 tool-results/
 
+# Uploads (user screenshots)
+upload/
+
+# Downloads (agent screenshots)
+download/
+
+# Agent context
+agent-ctx/
+
 # Dev/install scripts
 JOUER.bat
 JOUER.sh
 BambinApp-install.zip
+install.bat
+install.sh
+start.sh
+start.bat
+start-server.sh
+SETUP.md
+
+# Tests
+tests/
+test*.txt
 
 # Worklog
 worklog.md
